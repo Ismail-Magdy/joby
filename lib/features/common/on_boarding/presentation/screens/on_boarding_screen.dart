@@ -34,7 +34,7 @@ class OnBoardingScreen extends StatelessWidget {
                 verticalSpace(25),
                 // WelCome
                 Text(
-                  "Welcome to Joby",
+                  "Welcome To Joby",
                   style: TextStyle(
                     fontSize: 26.sp,
                     fontWeight: .bold,
@@ -47,7 +47,7 @@ class OnBoardingScreen extends StatelessWidget {
                 // Small Text
                 Text(
                   textAlign: .center,
-                  "Let's customize your experience. Tell us who you are.",
+                  "Let's Customize Your Experience, Tell Us Who You Are",
                   style: TextStyle(
                     fontSize: 14.sp,
                     color: Colors.grey.shade600,
@@ -66,7 +66,7 @@ class OnBoardingScreen extends StatelessWidget {
                         // Seeker Card
                         UserTypeCard(
                           title: "Job Seeker",
-                          subtitle: "I am looking for my next career move.",
+                          subtitle: "I am Looking For My Next Career Move",
                           icon: FontAwesomeIcons.userTie,
                           isSelected: cubit.currentSelectedType == .seeker,
                           onTap: () => cubit.selectUserType(.seeker),
@@ -76,7 +76,7 @@ class OnBoardingScreen extends StatelessWidget {
                         // Company Card
                         UserTypeCard(
                           title: "Company",
-                          subtitle: "I want to hire top talent.",
+                          subtitle: "I Want To Hire Top Talent",
                           icon: FontAwesomeIcons.buildingUser,
                           isSelected: cubit.currentSelectedType == .company,
                           onTap: () => cubit.selectUserType(.company),

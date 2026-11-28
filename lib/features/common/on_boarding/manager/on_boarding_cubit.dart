@@ -18,7 +18,7 @@ class OnBoardingCubit extends Cubit<OnBoardingState> {
 
   Future<void> saveSelection() async {
     if (currentSelectedType == null) {
-      emit(const SaveUserTypeError("Please select an option first"));
+      emit(const SaveUserTypeError("Please Select An Option First"));
       return;
     }
 
