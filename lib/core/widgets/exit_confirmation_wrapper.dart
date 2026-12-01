@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:joby/core/helpers/spacing.dart';
 import 'package:joby/core/themes/app_colors.dart';
 
 class ExitConfirmationWrapper extends StatelessWidget {
@@ -25,12 +26,12 @@ class ExitConfirmationWrapper extends StatelessWidget {
           ),
         ),
         content: Text(
-          "Are you sure you want to exit the application?",
+          "Are You Sure You Want to Exit the Application?",
           style: TextStyle(fontSize: 14.sp, color: Colors.grey.shade700),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
+          GestureDetector(
+            onTap: () => Navigator.of(context).pop(false),
             child: Text(
               "Cancel",
               style: TextStyle(
@@ -40,8 +41,9 @@ class ExitConfirmationWrapper extends StatelessWidget {
               ),
             ),
           ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
+          horizontalSpace(10),
+          GestureDetector(
+            onTap: () => Navigator.of(context).pop(true),
             child: Text(
               "Exit",
               style: TextStyle(

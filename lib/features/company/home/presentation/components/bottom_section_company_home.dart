@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:joby/core/helpers/spacing.dart';
 import 'package:joby/core/widgets/app_skeletonizer.dart';
 import 'package:joby/core/widgets/error_screen.dart';
 import 'package:joby/features/company/home/manager/company_home_cubit.dart';
@@ -90,32 +89,46 @@ class _BottomSectionCompanyHomeState extends State<BottomSectionCompanyHome> {
           // Loaded State
           else if (state is CompanyHomeLoaded) {
             if (state.seekers.isEmpty) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: .center,
-                  children: [
-                    //
-                    Lottie.asset(
-                      alignment: .center,
-                      "assets/lotties/no_data.json",
-                      width: 200.w,
-                      height: 200.h,
-                      fit: .cover,
-                      repeat: true,
-                    ),
-                    //
-                    verticalSpace(5),
-                    //
-                    Text(
-                      textAlign: .center,
-                      "No Talents Found Matching Your Criteria",
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        color: Colors.grey.shade600,
+              return RefreshIndicator(
+                onRefresh: () =>
+                    context.read<CompanyHomeCubit>().fetchSeekers(),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    return SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: Center(
+                          child: Padding(
+                            padding: .symmetric(horizontal: 32.w),
+                            child: Column(
+                              mainAxisAlignment: .center,
+                              children: [
+                                Lottie.asset(
+                                  "assets/lotties/no_data.json",
+                                  width: 200.w,
+                                  height: 200.h,
+                                  fit: .contain,
+                                  repeat: true,
+                                ),
+                                Text(
+                                  "No Candidates Yet",
+                                  textAlign: .center,
+                                  style: TextStyle(
+                                    fontSize: 18.sp,
+                                    fontWeight: .bold,
+                                    color: const Color(0xFF1E293B),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    //
-                  ],
+                    );
+                  },
                 ),
               );
             }
@@ -123,26 +136,35 @@ class _BottomSectionCompanyHomeState extends State<BottomSectionCompanyHome> {
             final itemCount =
                 state.seekers.length + (state.isLoadingMore ? 1 : 0);
 
-            return ListView.builder(
-              controller: _scrollController,
-              padding: .only(top: 24.h, left: 24.w, right: 24.w, bottom: 120.h),
-              itemCount: itemCount,
-              itemBuilder: (context, index) {
-                if (index >= state.seekers.length) {
-                  return Padding(
-                    padding: .symmetric(vertical: 16.h),
-                    child: const Center(child: CupertinoActivityIndicator()),
-                  );
-                }
+            return RefreshIndicator(
+              onRefresh: () => context.read<CompanyHomeCubit>().fetchSeekers(),
+              child: ListView.builder(
+                controller: _scrollController,
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: .only(
+                  top: 16.h,
+                  left: 24.w,
+                  right: 24.w,
+                  bottom: 120.h,
+                ),
+                itemCount: itemCount,
+                itemBuilder: (context, index) {
+                  if (index >= state.seekers.length) {
+                    return Padding(
+                      padding: .symmetric(vertical: 16.h),
+                      child: const Center(child: CupertinoActivityIndicator()),
+                    );
+                  }
 
-                final seeker = state.seekers[index];
-                final isSaved = state.savedSeekerIds.contains(seeker.id);
-                return SeekerCard(
-                  key: ValueKey(seeker.id),
-                  seeker: seeker,
-                  isSaved: isSaved,
-                );
-              },
+                  final seeker = state.seekers[index];
+                  final isSaved = state.savedSeekerIds.contains(seeker.id);
+                  return SeekerCard(
+                    key: ValueKey(seeker.id),
+                    seeker: seeker,
+                    isSaved: isSaved,
+                  );
+                },
+              ),
             );
           }
 

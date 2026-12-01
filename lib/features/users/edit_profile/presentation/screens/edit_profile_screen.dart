@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl_phone_field/countries.dart';
 import 'package:ionicons/ionicons.dart';
 import 'package:joby/core/helpers/extensions.dart';
+import 'package:joby/core/helpers/job_suggestions.dart';
 import 'package:joby/core/helpers/spacing.dart';
 import 'package:joby/core/themes/app_colors.dart';
 import 'package:joby/core/widgets/custom_feedback_dialog.dart';
@@ -35,7 +36,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   // Personal info controllers
   final _nameController = TextEditingController();
-  final _jobTitleController = TextEditingController();
 
   // Social link controllers
   final _linkedinController = TextEditingController();
@@ -48,6 +48,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Country? _selectedCountry;
 
   // Dropdown selections
+  String? _selectedJobCategory;
+  String? _selectedJobTitle;
   String? _selectedLevel;
   String? _selectedWorkType;
 
@@ -59,7 +61,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   // Track initial values for change detection
   late final String _initialName;
-  late final String _initialJobTitle;
+  late final String? _initialJobCategory;
+  late final String? _initialJobTitle;
   late final String _initialWhatsapp;
   late final String _initialLinkedin;
   late final String _initialGithub;
@@ -100,7 +103,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final user = widget.currentUserInfo;
     if (user != null) {
       _nameController.text = user.name;
-      _jobTitleController.text = user.jobTitle;
+
+      // Gracefully validate legacy category and title against JobSuggestions
+      if (JobSuggestions.categories.contains(user.jobCategory)) {
+        _selectedJobCategory = user.jobCategory;
+        final validTitles = JobSuggestions.titlesForCategory(
+          _selectedJobCategory,
+        );
+        if (validTitles.contains(user.jobTitle)) {
+          _selectedJobTitle = user.jobTitle;
+        }
+      }
 
       _completeWhatsappNumber = _getInitialWhatsapp(user.whatsapp);
       _isPhoneEmpty = user.whatsapp.isEmpty;
@@ -120,7 +133,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     // Store initial values for change detection
     _initialName = _nameController.text;
-    _initialJobTitle = _jobTitleController.text;
+    _initialJobCategory = _selectedJobCategory;
+    _initialJobTitle = _selectedJobTitle;
     _initialWhatsapp = _completeWhatsappNumber;
     _initialLinkedin = _linkedinController.text;
     _initialGithub = _githubController.text;
@@ -132,7 +146,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   /// Check if any field has been modified from its initial value
   bool get _hasUnsavedChanges {
     return _nameController.text != _initialName ||
-        _jobTitleController.text != _initialJobTitle ||
+        _selectedJobCategory != _initialJobCategory ||
+        _selectedJobTitle != _initialJobTitle ||
         _completeWhatsappNumber != _initialWhatsapp ||
         _linkedinController.text != _initialLinkedin ||
         _githubController.text != _initialGithub ||
@@ -238,7 +253,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
     context.read<EditProfileCubit>().saveChanges(
       name: _nameController.text,
-      jobTitle: _jobTitleController.text,
+      jobCategory: _selectedJobCategory ?? "",
+      jobTitle: _selectedJobTitle ?? "",
       level: _selectedLevel ?? "",
       typeOfWork: _selectedWorkType ?? "",
       whatsapp: _completeWhatsappNumber,
@@ -252,7 +268,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   void dispose() {
     _nameController.dispose();
-    _jobTitleController.dispose();
     _linkedinController.dispose();
     _githubController.dispose();
     _behanceController.dispose();
@@ -402,22 +417,63 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     //
                     verticalSpace(15),
                     //
-                    // Job Title
-                    EditProfileTextField(
-                      controller: _jobTitleController,
-                      label: "Job Title",
-                      hint: "eg. Flutter Developer",
+                    // Job Category Dropdown
+                    _buildSectionLabel("Job Category"),
+                    //
+                    verticalSpace(8),
+                    //
+                    EditProfileDropDown(
+                      value: _selectedJobCategory,
+                      hint: "Select Your Job Category",
+                      icon: Icons.category_outlined,
+                      items: JobSuggestions.categories,
+                      validator: (val) => (val == null || val.isEmpty)
+                          ? "Please Select a Job Category"
+                          : null,
+                      onChanged: (val) {
+                        setState(() {
+                          _selectedJobCategory = val;
+                          final validTitles = JobSuggestions.titlesForCategory(
+                            val,
+                          );
+                          if (!validTitles.contains(_selectedJobTitle)) {
+                            _selectedJobTitle = null;
+                          }
+                        });
+                      },
+                    ),
+                    //
+                    verticalSpace(15),
+                    //
+                    // Job Title Dropdown (cascading from Job Category)
+                    _buildSectionLabel("Job Title"),
+                    //
+                    verticalSpace(8),
+                    //
+                    EditProfileDropDown(
+                      key: ValueKey(
+                        "job_title_${_selectedJobCategory ?? 'none'}",
+                      ),
+                      value: _selectedJobTitle,
+                      hint: _selectedJobCategory == null
+                          ? "Select a Job Category first"
+                          : "Select Your Job Title",
                       icon: Ionicons.briefcaseOutline,
-                      iconColor: AppColors.primaryColor,
-                      autovalidateMode: .onUserInteraction,
+                      items: JobSuggestions.titlesForCategory(
+                        _selectedJobCategory,
+                      ),
                       validator: (val) {
-                        final v = val?.trim() ?? "";
-                        if (v.isEmpty) return "Please Enter Your Job Title";
-                        if (v.length < 2) {
-                          return "Job Title Must be at Least 2 Characters";
+                        if (_selectedJobCategory == null) {
+                          return "Select a Job Category first";
+                        }
+                        if (val == null || val.isEmpty) {
+                          return "Please Select a Job Title";
                         }
                         return null;
                       },
+                      onChanged: _selectedJobCategory == null
+                          ? null
+                          : (val) => setState(() => _selectedJobTitle = val),
                     ),
                     //
                     verticalSpace(15),

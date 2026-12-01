@@ -69,6 +69,7 @@ class EditProfileRepo {
   Future<bool> updateUserInfo({
     required String userId,
     required String name,
+    required String jobCategory,
     required String jobTitle,
     required String level,
     required String typeOfWork,
@@ -82,6 +83,7 @@ class EditProfileRepo {
     try {
       final dataToUpdate = <String, dynamic>{
         if (name.isNotEmpty) "name": name,
+        if (jobCategory.isNotEmpty) "job_category": jobCategory,
         if (jobTitle.isNotEmpty) "job_title": jobTitle,
         if (level.isNotEmpty) "level": level,
         if (typeOfWork.isNotEmpty) "work_type": typeOfWork,

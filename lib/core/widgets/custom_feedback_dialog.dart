@@ -23,7 +23,7 @@ class CustomFeedbackDialog extends StatefulWidget {
     this.duration = const Duration(milliseconds: 2500),
   });
 
-  /// Displays a success feedback dialog.
+  /// Displays a success feedback dialog
   static Future<void> showSuccess(
     BuildContext context, {
     required String message,
@@ -42,7 +42,7 @@ class CustomFeedbackDialog extends StatefulWidget {
     );
   }
 
-  /// Displays an error feedback dialog.
+  /// Displays an error feedback dialog
   static Future<void> showError(
     BuildContext context, {
     required String message,
@@ -61,7 +61,7 @@ class CustomFeedbackDialog extends StatefulWidget {
     );
   }
 
-  /// Displays a warning feedback dialog.
+  /// Displays a warning feedback dialog
   static Future<void> showWarning(
     BuildContext context, {
     required String message,
@@ -178,11 +178,11 @@ class _CustomFeedbackDialogState extends State<CustomFeedbackDialog> {
       },
       child: Center(
         child: Container(
-          margin: EdgeInsets.symmetric(horizontal: 24.w),
-          padding: EdgeInsets.only(top: 24.h, left: 24.w, right: 24.w, bottom: 0),
+          margin: .symmetric(horizontal: 24.w),
+          padding: .only(top: 24.h, left: 24.w, right: 24.w, bottom: 0),
           decoration: BoxDecoration(
             color: AppColors.white,
-            borderRadius: BorderRadius.circular(20.r),
+            borderRadius: .circular(20.r),
             boxShadow: [
               BoxShadow(
                 color: AppColors.dialogShadow,
@@ -192,18 +192,18 @@ class _CustomFeedbackDialogState extends State<CustomFeedbackDialog> {
               ),
             ],
           ),
-          clipBehavior: Clip.antiAlias,
+          clipBehavior: .antiAlias,
           child: Material(
             color: Colors.transparent,
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisSize: .min,
               children: [
                 // Icon circle
                 Container(
-                  padding: EdgeInsets.all(16.w),
+                  padding: .all(16.w),
                   decoration: BoxDecoration(
                     color: widget.color.withValues(alpha: 0.1),
-                    shape: BoxShape.circle,
+                    shape: .circle,
                   ),
                   child: Icon(widget.icon, color: widget.color, size: 48.sp),
                 ),
@@ -211,14 +211,14 @@ class _CustomFeedbackDialogState extends State<CustomFeedbackDialog> {
                 // Title
                 Text(
                   widget.title,
-                  textAlign: TextAlign.center,
+                  textAlign: .center,
                   style: AppTextStyles.dialogTitle(widget.color),
                 ),
                 verticalSpace(8),
                 // Message
                 Text(
                   widget.message,
-                  textAlign: TextAlign.center,
+                  textAlign: .center,
                   style: AppTextStyles.dialogMessage,
                 ),
                 verticalSpace(20),
@@ -245,7 +245,7 @@ class _CustomFeedbackDialogState extends State<CustomFeedbackDialog> {
   }
 }
 
-/// Standalone helper function for showing feedback dialogs.
+/// Standalone helper function for showing feedback dialogs
 void showFeedbackDialog(
   BuildContext context, {
   required IconData icon,

@@ -28,18 +28,6 @@ class ErrorScreen extends StatelessWidget {
             verticalSpace(30),
             //
             Text(
-              "An Error Occurred",
-              style: TextStyle(
-                fontFamily: "BrunoAceSC",
-                fontSize: 16.sp,
-                fontWeight: .bold,
-                color: Colors.black,
-              ),
-            ),
-            //
-            verticalSpace(16),
-            //
-            Text(
               "An Error Occurred While Loading Page",
               textAlign: .center,
               style: TextStyle(

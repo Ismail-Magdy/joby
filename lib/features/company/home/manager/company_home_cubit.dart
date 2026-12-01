@@ -7,12 +7,8 @@ import 'company_home_state.dart';
 class CompanyHomeCubit extends Cubit<CompanyHomeState> {
   final CompanyHomeRepo repo;
 
-  // Track current filters
-  String? currentSearchQuery;
-  String? currentJobCategory;
-  String? currentJobTitle;
-  String? currentLocationName;
-  String? currentLevel;
+  // Active category filter ('All' shows every candidate)
+  String selectedCategory = "All";
 
   // Pagination tracking
   static const int _pageSize = 10;
@@ -20,6 +16,17 @@ class CompanyHomeCubit extends Cubit<CompanyHomeState> {
   bool _isFetchingMore = false;
 
   CompanyHomeCubit({required this.repo}) : super(CompanyHomeInitial());
+
+  List<UserInfoModel> _filterCandidates(
+    List<UserInfoModel> candidates,
+    String category,
+  ) {
+    if (category == "All") return candidates;
+    final target = category.trim().toLowerCase();
+    return candidates
+        .where((c) => c.jobCategory.trim().toLowerCase() == target)
+        .toList();
+  }
 
   ///
   Future<void> fetchSeekers() async {
@@ -39,14 +46,7 @@ class CompanyHomeCubit extends Cubit<CompanyHomeState> {
     emit(CompanyHomeLoading());
 
     // Start both futures simultaneously (parallel I/O)
-    final seekersFuture = repo.getSeekers(
-      searchQuery: currentSearchQuery,
-      jobCategory: currentJobCategory,
-      jobTitle: currentJobTitle,
-      locationName: currentLocationName,
-      level: currentLevel,
-      page: _currentPage,
-    );
+    final seekersFuture = repo.getSeekers(page: _currentPage);
     final savedFuture = alreadyHaveSaved ? null : repo.getSavedSeekerIds();
 
     // Await saved IDs if needed (runs in parallel with seekersFuture)
@@ -62,7 +62,9 @@ class CompanyHomeCubit extends Cubit<CompanyHomeState> {
       (error) => emit(CompanyHomeError(error)),
       (seekers) => emit(
         CompanyHomeLoaded(
-          seekers: seekers,
+          allCandidates: seekers,
+          seekers: _filterCandidates(seekers, selectedCategory),
+          selectedCategory: selectedCategory,
           savedSeekerIds: currentSaved,
           savedSeekerProfiles: existingSavedProfiles,
           hasReachedMax: seekers.length < _pageSize,
@@ -82,14 +84,7 @@ class CompanyHomeCubit extends Cubit<CompanyHomeState> {
 
     final nextPage = _currentPage + 1;
 
-    final result = await repo.getSeekers(
-      searchQuery: currentSearchQuery,
-      jobCategory: currentJobCategory,
-      jobTitle: currentJobTitle,
-      locationName: currentLocationName,
-      level: currentLevel,
-      page: nextPage,
-    );
+    final result = await repo.getSeekers(page: nextPage);
 
     result.fold(
       (error) {
@@ -97,10 +92,12 @@ class CompanyHomeCubit extends Cubit<CompanyHomeState> {
       },
       (newSeekers) {
         _currentPage = nextPage;
-        final updatedList = List.of(currentState.seekers)..addAll(newSeekers);
+        final updatedAll = List.of(currentState.allCandidates)
+          ..addAll(newSeekers);
         emit(
           currentState.copyWith(
-            seekers: updatedList,
+            allCandidates: updatedAll,
+            seekers: _filterCandidates(updatedAll, selectedCategory),
             isLoadingMore: false,
             hasReachedMax: newSeekers.length < _pageSize,
           ),
@@ -134,42 +131,29 @@ class CompanyHomeCubit extends Cubit<CompanyHomeState> {
 
   /// Record a profile view in the Supabase database
   Future<void> recordProfileView(String seekerId) async {
-    try {
-      final companyId = Supabase.instance.client.auth.currentUser?.id;
-      if (companyId == null) return;
+    final companyId = Supabase.instance.client.auth.currentUser?.id;
+    if (companyId == null) return;
 
-      await Supabase.instance.client.from('profile_views').insert({
-        'company_id': companyId,
-        'seeker_id': seekerId,
-      });
-      // ignore: empty_catches
-    } catch (e) {}
+    await Supabase.instance.client.from('profile_views').insert({
+      'company_id': companyId,
+      'seeker_id': seekerId,
+    });
   }
 
-  void applyFilters({
-    String? searchQuery,
-    String? jobCategory,
-    String? jobTitle,
-    String? locationName,
-    String? level,
-  }) {
-    currentSearchQuery = searchQuery ?? currentSearchQuery;
-    currentJobCategory = jobCategory;
-    currentJobTitle = jobTitle;
-    currentLocationName = locationName;
-    currentLevel = level;
+  /// Instant in-memory category selection
+  void selectCategory(String category) {
+    if (selectedCategory == category) return;
+    selectedCategory = category;
 
-    fetchSeekers();
-  }
-
-  void clearFilters() {
-    currentSearchQuery = null;
-    currentJobCategory = null;
-    currentJobTitle = null;
-    currentLocationName = null;
-    currentLevel = null;
-
-    fetchSeekers();
+    if (state is CompanyHomeLoaded) {
+      final currentState = state as CompanyHomeLoaded;
+      emit(
+        currentState.copyWith(
+          selectedCategory: category,
+          seekers: _filterCandidates(currentState.allCandidates, category),
+        ),
+      );
+    }
   }
 
   void toggleBookmark(String uniqueId) {
@@ -190,7 +174,9 @@ class CompanyHomeCubit extends Cubit<CompanyHomeState> {
         newSaved.add(uniqueId);
         // Add to saved profiles if we have the full profile loaded
         if (updatedProfiles != null) {
-          final matches = currentState.seekers.where((s) => s.id == uniqueId);
+          final matches = currentState.allCandidates.where(
+            (s) => s.id == uniqueId,
+          );
           if (matches.isNotEmpty) {
             updatedProfiles.add(matches.first);
           }

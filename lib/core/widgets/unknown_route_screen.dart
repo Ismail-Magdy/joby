@@ -17,7 +17,7 @@ class UnknownRouteScreen extends StatelessWidget {
             mainAxisAlignment: .center,
             children: [
               Lottie.asset(
-                "assets/lottie/no_data.json",
+                "assets/lotties/no_data.json",
                 width: 250.w,
                 height: 250.h,
               ),

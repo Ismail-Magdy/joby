@@ -95,41 +95,41 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
     switch (widget.fieldType) {
       case .firstName:
         if (trimmedValue.isEmpty) {
-          return "Please enter your first name.";
+          return "Please Enter Your First Name";
         }
         break;
 
       case .lastName:
         if (trimmedValue.isEmpty) {
-          return "Please enter your last name.";
+          return "Please Enter Your Last Name";
         }
         break;
 
       case .phoneNumber:
         if (trimmedValue.isEmpty ||
             !AppRegex.isPhoneNumberValid(trimmedValue)) {
-          return "Please enter a valid phone number.";
+          return "Please Enter a Valid Phone Number";
         }
         break;
 
       case .userName:
         if (trimmedValue.isEmpty) {
-          return "Please enter a username.";
+          return "Please Enter a Username";
         }
         if (trimmedValue.contains(" ")) {
-          return "Username should not contain spaces.";
+          return "Username Should Not Contain Spaces";
         }
         break;
 
       case .email:
         if (trimmedValue.isEmpty || !AppRegex.isEmailValid(trimmedValue)) {
-          return "Please enter a valid email.";
+          return "Please Enter a Valid Email";
         }
         break;
 
       case .password:
         if (trimmedValue.isEmpty) {
-          return "Please enter your password.";
+          return "Please Enter Your Password";
         }
         break;
 
