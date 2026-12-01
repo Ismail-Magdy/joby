@@ -49,9 +49,7 @@ class _ProfileViewsScreenState extends State<ProfileViewsScreen> {
         child: BlocBuilder<ProfileViewsCubit, ProfileViewsState>(
           builder: (context, state) {
             return Column(
-              children: [
-                Expanded(child: _buildBodyContent(state)),
-              ],
+              children: [Expanded(child: _buildBodyContent(state))],
             );
           },
         ),
@@ -142,6 +140,7 @@ class _ProfileViewsScreenState extends State<ProfileViewsScreen> {
     // Empty
     else if (state is ProfileViewsEmpty) {
       return RefreshIndicator(
+        backgroundColor: Colors.white,
         color: AppColors.primaryColor,
         onRefresh: () => context.read<ProfileViewsCubit>().fetchViews(),
         child: LayoutBuilder(
@@ -180,122 +179,126 @@ class _ProfileViewsScreenState extends State<ProfileViewsScreen> {
     } else if (state is ProfileViewsLoaded) {
       //
       return RefreshIndicator(
+        backgroundColor: Colors.white,
         color: AppColors.primaryColor,
         onRefresh: () => context.read<ProfileViewsCubit>().fetchViews(),
         child: ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: .symmetric(vertical: 10.h, horizontal: 20.w),
           itemCount: state.views.length,
-        itemBuilder: (context, index) {
-          final view = state.views[index];
+          itemBuilder: (context, index) {
+            final view = state.views[index];
 
-          return Container(
-            margin: .only(bottom: 12.h),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: .circular(16.r),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.grey.shade100,
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: Padding(
-                padding: .symmetric(horizontal: 16.w, vertical: 12.h),
-                child: Row(
-                  children: [
-                    // Company Avatar
-                    Container(
-                      width: 55.w,
-                      height: 55.w,
-                      decoration: BoxDecoration(
-                        shape: .circle,
-                        border: .all(color: Colors.grey.shade200, width: 1),
-                        image: view.companyAvatar != null
-                            ? DecorationImage(
-                                image: CachedNetworkImageProvider(
-                                  view.companyAvatar!,
-                                ),
-                                fit: .cover,
+            return Container(
+              margin: .only(bottom: 12.h),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: .circular(16.r),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.shade100,
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: Padding(
+                  padding: .symmetric(horizontal: 16.w, vertical: 12.h),
+                  child: Row(
+                    children: [
+                      // Company Avatar
+                      Container(
+                        width: 55.w,
+                        height: 55.w,
+                        decoration: BoxDecoration(
+                          shape: .circle,
+                          border: .all(color: Colors.grey.shade200, width: 1),
+                          image: view.companyAvatar != null
+                              ? DecorationImage(
+                                  image: CachedNetworkImageProvider(
+                                    view.companyAvatar!,
+                                  ),
+                                  fit: .cover,
+                                )
+                              : null,
+                        ),
+                        child: view.companyAvatar == null
+                            ? Icon(
+                                Ionicons.business,
+                                color: Colors.grey.shade400,
                               )
                             : null,
                       ),
-                      child: view.companyAvatar == null
-                          ? Icon(Ionicons.business, color: Colors.grey.shade400)
-                          : null,
-                    ),
-                    //
-                    horizontalSpace(15),
-                    // Company Name, Badge & Time
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: .start,
-                        children: [
-                          // Fire Badge
-                          ProfileViewsCardWithoutTime(
-                            viewCompanyName: view.companyName,
-                            viewViewCountInt: view.viewCount,
-                            viewViewCountString: "x${view.viewCount}",
-                          ),
-                          //
-                          verticalSpace(4),
-                          //
-                          Text(
-                            _timeAgo(view.viewedAt),
-                            style: TextStyle(
-                              fontSize: 13.sp,
-                              color: Colors.grey.shade500,
+                      //
+                      horizontalSpace(15),
+                      // Company Name, Badge & Time
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: .start,
+                          children: [
+                            // Fire Badge
+                            ProfileViewsCardWithoutTime(
+                              viewCompanyName: view.companyName,
+                              viewViewCountInt: view.viewCount,
+                              viewViewCountString: "x${view.viewCount}",
                             ),
-                          ),
-                          //
-                        ],
-                      ),
-                    ),
-
-                    // New Badge OR Eye Icon
-                    DateTime.now().difference(view.viewedAt).inHours < 24
-                        //
-                        ? Container(
-                            padding: .symmetric(
-                              horizontal: 10.w,
-                              vertical: 4.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryColor.withValues(
-                                alpha: 0.1,
-                              ),
-                              borderRadius: .circular(12.r),
-                            ),
-                            child: Text(
-                              "New",
+                            //
+                            verticalSpace(4),
+                            //
+                            Text(
+                              _timeAgo(view.viewedAt),
                               style: TextStyle(
-                                color: AppColors.primaryColor,
-                                fontSize: 12.sp,
-                                fontWeight: .bold,
+                                fontSize: 13.sp,
+                                color: Colors.grey.shade500,
                               ),
                             ),
-                          )
-                        //
-                        : SvgPicture.asset(
-                            "assets/svgs/eye.svg",
-                            height: 22.h,
-                            colorFilter: const .mode(
-                              AppColors.primaryColor,
-                              .srcIn,
+                            //
+                          ],
+                        ),
+                      ),
+
+                      // New Badge OR Eye Icon
+                      DateTime.now().difference(view.viewedAt).inHours < 24
+                          //
+                          ? Container(
+                              padding: .symmetric(
+                                horizontal: 10.w,
+                                vertical: 4.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryColor.withValues(
+                                  alpha: 0.1,
+                                ),
+                                borderRadius: .circular(12.r),
+                              ),
+                              child: Text(
+                                "New",
+                                style: TextStyle(
+                                  color: AppColors.primaryColor,
+                                  fontSize: 12.sp,
+                                  fontWeight: .bold,
+                                ),
+                              ),
+                            )
+                          //
+                          : SvgPicture.asset(
+                              "assets/svgs/eye.svg",
+                              height: 22.h,
+                              colorFilter: const .mode(
+                                AppColors.primaryColor,
+                                .srcIn,
+                              ),
                             ),
-                          ),
-                    //
-                  ],
+                      //
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        },
-      ),
+            );
+          },
+        ),
       );
       //
     }

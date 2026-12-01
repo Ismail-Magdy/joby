@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:joby/core/themes/app_colors.dart';
 import 'package:joby/core/widgets/app_skeletonizer.dart';
 import 'package:joby/core/widgets/error_screen.dart';
 import 'package:joby/features/company/home/manager/company_home_cubit.dart';
@@ -90,6 +91,8 @@ class _BottomSectionCompanyHomeState extends State<BottomSectionCompanyHome> {
           else if (state is CompanyHomeLoaded) {
             if (state.seekers.isEmpty) {
               return RefreshIndicator(
+                backgroundColor: Colors.white,
+                color: AppColors.primaryColor,
                 onRefresh: () =>
                     context.read<CompanyHomeCubit>().fetchSeekers(),
                 child: LayoutBuilder(
@@ -137,6 +140,8 @@ class _BottomSectionCompanyHomeState extends State<BottomSectionCompanyHome> {
                 state.seekers.length + (state.isLoadingMore ? 1 : 0);
 
             return RefreshIndicator(
+              backgroundColor: Colors.white,
+              color: AppColors.primaryColor,
               onRefresh: () => context.read<CompanyHomeCubit>().fetchSeekers(),
               child: ListView.builder(
                 controller: _scrollController,
