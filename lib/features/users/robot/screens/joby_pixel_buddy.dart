@@ -3,13 +3,13 @@ import 'dart:math';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Interactive pixel-art mascot that roams the Job Seeker screens.
 ///
-/// Mount as the top child in a [Stack] overlay inside [UserRootScreen].
-/// Only the buddy's bounding box intercepts taps , the rest of the
-/// screen remains fully interactive via [IgnorePointer].
+/// Supports 3-stage tap escalation and interactive touch drag/fling physics
+/// with screen-edge ricochet and squash-and-stretch impact.
 class JobyPixelBuddy extends StatefulWidget {
   const JobyPixelBuddy({super.key});
 
@@ -18,14 +18,14 @@ class JobyPixelBuddy extends StatefulWidget {
 }
 
 // Expression states
-enum _BuddyExpression { idle, jumping, annoyed, pleading, resigned, taunting }
+enum _BuddyExpression { idle, jumping, annoyed, pleading, resigned, wheee }
 
-//  Movement types
+// Movement types
 enum _MoveType { cornerPeek, centerHop, crossDash, diagonalLeap }
 
 class _JobyPixelBuddyState extends State<JobyPixelBuddy>
     with TickerProviderStateMixin, WidgetsBindingObserver {
-  //  Palette
+  // Palette
   static const _darkNavy = Color(0xFF0A2540);
   static const _mediumBlue = Color(0xFF1565C0);
   static const _brightBlue = Color(0xFF1E88E5);
@@ -36,27 +36,35 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
   // Sizing
   double get _buddySize => 64.w;
 
-  //  Position & direction
+  // Position & direction
   double _posX = 20;
   double _posY = 200;
   bool _facingRight = true;
 
-  //  Expression
+  // Drag & fling physics state
+  bool _isDragging = false;
+  bool _isFlinging = false;
+  double _vx = 0.0;
+  double _vy = 0.0;
+  double _dragTilt = 0.0;
+  Ticker? _flingTicker;
+  Duration _lastFlingElapsed = Duration.zero;
+
+  // Expression
   _BuddyExpression _expression = _BuddyExpression.idle;
 
-  //  Tap escalation
+  // Tap escalation
   int _tapStage = 0;
   Timer? _tapResetTimer;
 
-  //  Speech bubble
+  // Speech bubble
   String? _speechWord;
   Timer? _speechTimer;
 
-  //  Autonomous roaming
+  // Autonomous roaming
   Timer? _roamTimer;
-  Timer? _tauntTimer; // 60s untapped
 
-  //  Animation controllers
+  // Animation controllers
   late AnimationController _bounceController;
   late Animation<double> _bounceAnim;
 
@@ -68,13 +76,13 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
   late Animation<double> _squashX;
   late Animation<double> _squashY;
 
-  //  Audio
+  // Audio
   late final AudioPlayer _audioPlayer;
 
-  //  Random
+  // Random
   final _rng = Random();
 
-  //  Lifecycle flag
+  // Lifecycle flag
   bool _paused = false;
 
   @override
@@ -108,67 +116,79 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
     // Squash & stretch
     _squashController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 200),
+      duration: const Duration(milliseconds: 180),
     );
-    _squashX = Tween<double>(begin: 1.0, end: 1.2).animate(
+    _squashX = Tween<double>(begin: 1.0, end: 1.22).animate(
       CurvedAnimation(parent: _squashController, curve: Curves.easeOut),
     );
-    _squashY = Tween<double>(begin: 1.0, end: 0.8).animate(
+    _squashY = Tween<double>(begin: 1.0, end: 0.78).animate(
       CurvedAnimation(parent: _squashController, curve: Curves.easeOut),
     );
 
     _scheduleRoam();
-    _resetTauntTimer();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _stopFling();
+    _flingTicker?.dispose();
     _bounceController.dispose();
     _moveController.dispose();
     _squashController.dispose();
     _roamTimer?.cancel();
-    _tauntTimer?.cancel();
     _tapResetTimer?.cancel();
     _speechTimer?.cancel();
     _audioPlayer.dispose();
     super.dispose();
   }
 
-  //  Lifecycle observer
+  // Lifecycle observer
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == .paused || state == .inactive) {
       _paused = true;
       _roamTimer?.cancel();
-      _tauntTimer?.cancel();
       _tapResetTimer?.cancel();
       _speechTimer?.cancel();
+      _stopFling();
+      _isDragging = false;
+      _dragTilt = 0.0;
       _audioPlayer.stop();
       _bounceController.stop();
     } else if (state == .resumed) {
       _paused = false;
       _bounceController.repeat(reverse: true);
       _scheduleRoam();
-      _resetTauntTimer();
     }
   }
 
-  /// ROAMING
+  // Screen bounds helper
+  ({double minX, double maxX, double minY, double maxY}) _screenBounds() {
+    final mq = MediaQuery.of(context);
+    final screenW = mq.size.width;
+    final screenH = mq.size.height;
+    final minX = 8.0;
+    final maxX = max(minX, screenW - _buddySize - 8.0);
+    final minY = mq.padding.top + 8.0;
+    final maxY = max(minY, screenH - _buddySize - 115.h);
+    return (minX: minX, maxX: maxX, minY: minY, maxY: maxY);
+  }
+
+  // ROAMING
   void _scheduleRoam() {
     _roamTimer?.cancel();
+    if (_isDragging || _isFlinging || _paused) return;
     final delay = Duration(seconds: 4 + _rng.nextInt(7)); // 4-10s
     _roamTimer = Timer(delay, _performRoam);
   }
 
   void _performRoam() {
-    if (_paused || !mounted) return;
+    if (_paused || _isDragging || _isFlinging || !mounted) return;
 
+    final bounds = _screenBounds();
     final screenW = MediaQuery.of(context).size.width;
     final screenH = MediaQuery.of(context).size.height;
-    final maxX = screenW - _buddySize - 8;
-    final maxY = screenH - _buddySize - 120.h; // above bottom nav
-    final minY = 60.h; // below status bar area
 
     final moves = _MoveType.values;
     final move = moves[_rng.nextInt(moves.length)];
@@ -179,12 +199,11 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
 
     switch (move) {
       case _MoveType.cornerPeek:
-        // Pick a corner
         final corners = [
-          Offset(8, minY),
-          Offset(maxX, minY),
-          Offset(8, maxY),
-          Offset(maxX, maxY),
+          Offset(bounds.minX, bounds.minY),
+          Offset(bounds.maxX, bounds.minY),
+          Offset(bounds.minX, bounds.maxY),
+          Offset(bounds.maxX, bounds.maxY),
         ];
         final corner = corners[_rng.nextInt(corners.length)];
         targetX = corner.dx;
@@ -201,21 +220,20 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
         break;
 
       case _MoveType.crossDash:
-        // Dash horizontally across
-        targetX = _posX < screenW / 2 ? maxX : 8;
+        targetX = _posX < screenW / 2 ? bounds.maxX : bounds.minX;
         targetY = _posY + _rng.nextDouble() * 80 - 40;
         duration = const Duration(milliseconds: 500);
         break;
 
       case _MoveType.diagonalLeap:
-        targetX = _rng.nextDouble() * maxX;
-        targetY = minY + _rng.nextDouble() * (maxY - minY);
+        targetX = bounds.minX + _rng.nextDouble() * (bounds.maxX - bounds.minX);
+        targetY = bounds.minY + _rng.nextDouble() * (bounds.maxY - bounds.minY);
         duration = const Duration(milliseconds: 800);
         break;
     }
 
-    targetX = targetX.clamp(8, maxX);
-    targetY = targetY.clamp(minY, maxY);
+    targetX = targetX.clamp(bounds.minX, bounds.maxX);
+    targetY = targetY.clamp(bounds.minY, bounds.maxY);
 
     _animateMoveTo(targetX, targetY, duration);
     _scheduleRoam();
@@ -241,7 +259,7 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
     );
 
     _moveController.forward(from: 0).then((_) {
-      if (mounted) {
+      if (mounted && !_isDragging && !_isFlinging) {
         setState(() {
           _posX = tx;
           _posY = ty;
@@ -258,32 +276,165 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
     });
   }
 
-  /// TAUNT (60s untapped)
+  // DRAG & FLING RICOCHET PHYSICS
 
-  void _resetTauntTimer() {
-    _tauntTimer?.cancel();
-    _tauntTimer = Timer(const Duration(seconds: 60), _performTaunt);
-  }
+  void _onPanStart(DragStartDetails details) {
+    if (_paused) return;
+    _roamTimer?.cancel();
+    if (_moveController.isAnimating) {
+      _posX = _moveAnimX?.value ?? _posX;
+      _posY = _moveAnimY?.value ?? _posY;
+      _moveController.stop();
+    }
+    _stopFling();
 
-  void _performTaunt() {
-    if (_paused || !mounted) return;
-    setState(() => _expression = _BuddyExpression.taunting);
-    _showSpeech('Haha');
-    _playAudio('hahaha.mp3');
-
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) {
-        setState(() => _expression = _BuddyExpression.idle);
-      }
+    setState(() {
+      _isDragging = true;
+      _dragTilt = 0.0;
+      _expression = _BuddyExpression.wheee;
     });
-    _resetTauntTimer();
+    _showSpeech('Whoa');
   }
 
-  // TAP ESCALATION
+  void _onPanUpdate(DragUpdateDetails details) {
+    if (!_isDragging || _paused || !mounted) return;
+
+    final bounds = _screenBounds();
+    setState(() {
+      _posX = (_posX + details.delta.dx).clamp(bounds.minX, bounds.maxX);
+      _posY = (_posY + details.delta.dy).clamp(bounds.minY, bounds.maxY);
+      if (details.delta.dx.abs() > 0.5) {
+        _facingRight = details.delta.dx > 0;
+      }
+      _dragTilt = (details.delta.dx * 0.025).clamp(-0.35, 0.35);
+    });
+  }
+
+  void _onPanEnd(DragEndDetails details) {
+    if (!_isDragging || !mounted) return;
+
+    final velocity = details.velocity.pixelsPerSecond;
+    final speed = hypot(velocity.dx, velocity.dy);
+
+    setState(() {
+      _isDragging = false;
+      _dragTilt = 0.0;
+    });
+
+    if (speed > 80.0) {
+      _startFling(velocity.dx, velocity.dy);
+    } else {
+      setState(() => _expression = _BuddyExpression.idle);
+      _landSquash();
+      _scheduleRoam();
+    }
+  }
+
+  double hypot(double dx, double dy) => sqrt(dx * dx + dy * dy);
+
+  void _startFling(double vx, double vy) {
+    _stopFling();
+    _vx = vx.clamp(-2400.0, 2400.0);
+    _vy = vy.clamp(-2400.0, 2400.0);
+    _isFlinging = true;
+    _lastFlingElapsed = Duration.zero;
+    _expression = _BuddyExpression.wheee;
+    if (_vx.abs() > 5.0) {
+      _facingRight = _vx > 0;
+    }
+    _showSpeech('Wheee');
+
+    _flingTicker ??= createTicker(_onFlingTick);
+    _flingTicker!.start();
+  }
+
+  void _stopFling() {
+    _isFlinging = false;
+    _vx = 0.0;
+    _vy = 0.0;
+    _lastFlingElapsed = Duration.zero;
+    if (_flingTicker?.isActive ?? false) {
+      _flingTicker!.stop();
+    }
+  }
+
+  void _onFlingTick(Duration elapsed) {
+    if (!mounted || _paused || !_isFlinging) {
+      _stopFling();
+      return;
+    }
+
+    final double dt;
+    if (_lastFlingElapsed == Duration.zero) {
+      dt = 1 / 60;
+    } else {
+      dt = ((elapsed - _lastFlingElapsed).inMicroseconds / 1000000.0)
+          .clamp(0.001, 0.05);
+    }
+    _lastFlingElapsed = elapsed;
+
+    final bounds = _screenBounds();
+    double nextX = _posX + _vx * dt;
+    double nextY = _posY + _vy * dt;
+    bool bounced = false;
+
+    const double restitution = 0.78;
+
+    // Left / Right edge ricochet
+    if (nextX <= bounds.minX) {
+      nextX = bounds.minX;
+      _vx = _vx.abs() * restitution;
+      _facingRight = true;
+      bounced = true;
+    } else if (nextX >= bounds.maxX) {
+      nextX = bounds.maxX;
+      _vx = -_vx.abs() * restitution;
+      _facingRight = false;
+      bounced = true;
+    }
+
+    // Top / Bottom edge ricochet
+    if (nextY <= bounds.minY) {
+      nextY = bounds.minY;
+      _vy = _vy.abs() * restitution;
+      bounced = true;
+    } else if (nextY >= bounds.maxY) {
+      nextY = bounds.maxY;
+      _vy = -_vy.abs() * restitution;
+      bounced = true;
+    }
+
+    // Air friction damping
+    final double damping = pow(0.16, dt).toDouble();
+    _vx *= damping;
+    _vy *= damping;
+
+    if (bounced) {
+      _landSquash();
+    }
+
+    final speed = hypot(_vx, _vy);
+    if (speed < 25.0) {
+      _stopFling();
+      setState(() {
+        _posX = nextX;
+        _posY = nextY;
+        _expression = _BuddyExpression.idle;
+      });
+      _scheduleRoam();
+    } else {
+      setState(() {
+        _posX = nextX;
+        _posY = nextY;
+      });
+    }
+  }
+
+  // TAP ESCALATION (3 stages only)
 
   void _onTap() {
-    if (_paused) return;
-    _resetTauntTimer();
+    if (_paused || _isDragging) return;
+    _stopFling();
 
     _tapStage++;
     _tapResetTimer?.cancel();
@@ -311,9 +462,9 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
         _showSpeech('Fine');
         _playAudio('mashy.mp3');
         _tapStage = 0;
-        // Dash away
+        final bounds = _screenBounds();
         final screenW = MediaQuery.of(context).size.width;
-        final escapeX = _posX < screenW / 2 ? screenW - _buddySize - 16 : 16.0;
+        final escapeX = _posX < screenW / 2 ? bounds.maxX : bounds.minX;
         _animateMoveTo(escapeX, _posY, const Duration(milliseconds: 400));
         break;
 
@@ -323,7 +474,10 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
 
     // Reset expression after 2.5s
     Future.delayed(const Duration(milliseconds: 2500), () {
-      if (mounted && _expression != _BuddyExpression.jumping) {
+      if (mounted &&
+          !_isDragging &&
+          !_isFlinging &&
+          _expression != _BuddyExpression.jumping) {
         setState(() => _expression = _BuddyExpression.idle);
       }
     });
@@ -367,7 +521,8 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
         final currentY = _moveController.isAnimating
             ? (_moveAnimY?.value ?? _posY)
             : _posY;
-        final bounceOffset = _moveController.isAnimating
+        final bounceOffset =
+            (_moveController.isAnimating || _isDragging || _isFlinging)
             ? 0.0
             : _bounceAnim.value;
 
@@ -376,38 +531,44 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
           top: currentY + bounceOffset,
           child: GestureDetector(
             onTap: _onTap,
+            onPanStart: _onPanStart,
+            onPanUpdate: _onPanUpdate,
+            onPanEnd: _onPanEnd,
             behavior: .opaque,
-            child: Transform(
-              alignment: .bottomCenter,
-              transform: Matrix4.diagonal3Values(
-                _squashX.value,
-                _squashY.value,
-                1.0,
-              ),
-              child: Transform.flip(
-                flipX: !_facingRight,
-                child: Column(
-                  mainAxisSize: .min,
-                  children: [
-                    // Speech bubble
-                    if (_speechWord != null) _buildSpeechBubble(_speechWord!),
-                    // Pixel buddy
-                    SizedBox(
-                      width: _buddySize,
-                      height: _buddySize,
-                      child: CustomPaint(
-                        painter: _BuddyPainter(
-                          expression: _expression,
-                          darkNavy: _darkNavy,
-                          mediumBlue: _mediumBlue,
-                          brightBlue: _brightBlue,
-                          white: _white,
-                          lightCyan: _lightCyan,
-                          gold: _gold,
+            child: Transform.rotate(
+              angle: _dragTilt,
+              child: Transform(
+                alignment: .bottomCenter,
+                transform: Matrix4.diagonal3Values(
+                  _squashX.value,
+                  _squashY.value,
+                  1.0,
+                ),
+                child: Transform.flip(
+                  flipX: !_facingRight,
+                  child: Column(
+                    mainAxisSize: .min,
+                    children: [
+                      // Speech bubble
+                      if (_speechWord != null) _buildSpeechBubble(_speechWord!),
+                      // Pixel buddy
+                      SizedBox(
+                        width: _buddySize,
+                        height: _buddySize,
+                        child: CustomPaint(
+                          painter: _BuddyPainter(
+                            expression: _expression,
+                            darkNavy: _darkNavy,
+                            mediumBlue: _mediumBlue,
+                            brightBlue: _brightBlue,
+                            white: _white,
+                            lightCyan: _lightCyan,
+                            gold: _gold,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -481,8 +642,7 @@ class _BuddyPainter extends CustomPainter {
       );
     }
 
-    //  Body (rows 3-9)
-    // Core body shape — a chunky humanoid
+    // Body (rows 4-8)
     for (int r = 4; r <= 8; r++) {
       for (int c = 2; c <= 5; c++) {
         pixel(c, r, mediumBlue);
@@ -499,7 +659,7 @@ class _BuddyPainter extends CustomPainter {
     pixel(3, 0, lightCyan);
     pixel(4, 0, lightCyan);
 
-    //  Eyes
+    // Eyes
     switch (expression) {
       case _BuddyExpression.idle:
       case _BuddyExpression.jumping:
@@ -508,13 +668,11 @@ class _BuddyPainter extends CustomPainter {
         break;
 
       case _BuddyExpression.annoyed:
-        // Squinting eyes (half-closed)
         pixel(3, 2, darkNavy);
         pixel(4, 2, darkNavy);
         break;
 
       case _BuddyExpression.pleading:
-        // Big puppy eyes
         pixel(3, 2, white);
         pixel(4, 2, white);
         pixel(3, 1, lightCyan);
@@ -522,80 +680,72 @@ class _BuddyPainter extends CustomPainter {
         break;
 
       case _BuddyExpression.resigned:
-        // Closed eyes (line)
         pixel(3, 2, darkNavy);
         pixel(4, 2, darkNavy);
         break;
 
-      case _BuddyExpression.taunting:
-        // Mischievous wink
+      case _BuddyExpression.wheee:
         pixel(3, 2, gold);
-        pixel(4, 2, darkNavy); // wink
+        pixel(4, 2, gold);
+        pixel(3, 1, white);
+        pixel(4, 1, white);
         break;
     }
 
-    //  Mouth
+    // Mouth
     switch (expression) {
       case _BuddyExpression.idle:
       case _BuddyExpression.jumping:
-        pixel(3, 3, gold); // smile left
-        pixel(4, 3, gold); // smile right
+        pixel(3, 3, gold);
+        pixel(4, 3, gold);
         break;
 
       case _BuddyExpression.annoyed:
-        pixel(3, 3, darkNavy); // flat line
+        pixel(3, 3, darkNavy);
         pixel(4, 3, darkNavy);
         break;
 
       case _BuddyExpression.pleading:
-        pixel(3, 3, white); // open sad mouth
+        pixel(3, 3, white);
         pixel(4, 3, white);
         break;
 
       case _BuddyExpression.resigned:
-        pixel(4, 3, darkNavy); // slight frown
+        pixel(4, 3, darkNavy);
         break;
 
-      case _BuddyExpression.taunting:
-        pixel(3, 3, gold);
-        pixel(4, 3, gold);
-        pixel(5, 3, gold); // big grin
+      case _BuddyExpression.wheee:
+        pixel(3, 3, white);
+        pixel(4, 3, white);
+        pixel(5, 3, gold);
         break;
     }
 
-    //  Arms
-    // Left arm
+    // Arms
     pixel(1, 5, brightBlue);
     pixel(1, 6, brightBlue);
-    // Right arm
     pixel(6, 5, brightBlue);
     pixel(6, 6, brightBlue);
 
-    if (expression == _BuddyExpression.pleading) {
-      // Arms raised
+    if (expression == _BuddyExpression.pleading ||
+        expression == _BuddyExpression.wheee) {
       pixel(1, 4, brightBlue);
       pixel(6, 4, brightBlue);
     }
 
-    if (expression == _BuddyExpression.taunting) {
-      // One arm up waving
-      pixel(6, 4, gold);
-      pixel(6, 3, gold);
-    }
-
-    //  Legs
+    // Legs
     pixel(2, 9, darkNavy);
     pixel(3, 9, darkNavy);
     pixel(4, 9, darkNavy);
     pixel(5, 9, darkNavy);
 
-    //  Briefcase (job seeker identity)
+    // Briefcase (job seeker identity)
     pixel(0, 7, gold);
     pixel(0, 8, gold);
     pixel(1, 7, gold);
     pixel(1, 8, gold);
 
-    //  Outline accents
+    // Outline accents
     pixel(2, 0, darkNavy);
     pixel(5, 0, darkNavy);
     pixel(1, 1, darkNavy);

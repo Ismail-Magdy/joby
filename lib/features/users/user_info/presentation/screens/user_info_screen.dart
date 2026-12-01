@@ -11,6 +11,7 @@ import "package:joby/core/themes/app_colors.dart";
 import "package:joby/core/widgets/custom_app_bar_without_leading.dart";
 import "package:joby/core/widgets/exit_confirmation_wrapper.dart";
 import "package:joby/core/widgets/custom_feedback_dialog.dart";
+import "package:joby/core/widgets/mandatory_location_gate.dart";
 import "package:joby/features/users/user_info/presentation/components/step_four_content.dart";
 import "package:joby/features/users/user_info/presentation/components/step_one_content.dart";
 import "package:joby/features/users/user_info/presentation/components/step_three_content.dart";
@@ -333,9 +334,27 @@ class _UserInfoScreenState extends State<UserInfoScreen>
     }
   }
 
+  static const Set<String> _transientLocationStatuses = {
+    "",
+    "Detecting Location",
+    "Location Services Disabled",
+    "Location Permissions Denied",
+    "Location Permissions Permanently Denied",
+    "Error Getting Location",
+    "Unknown Location",
+  };
+
+  bool get _hasValidLocation =>
+      !_isLoadingLocation &&
+      _latitude != 0.0 &&
+      _longitude != 0.0 &&
+      _locationName.trim().isNotEmpty &&
+      !_transientLocationStatuses.contains(_locationName.trim());
+
   ///
   bool get _canSubmit {
     if (_currentStep != 2 && _currentStep != 3) return true;
+    if (_currentStep == 3 && !_hasValidLocation) return false;
     return _cvFile != null &&
         _whatsappController.text.isNotEmpty &&
         _isPhoneValid;
@@ -450,6 +469,16 @@ class _UserInfoScreenState extends State<UserInfoScreen>
   void _submitData(UserInfoCubit cubit) {
     if (_formKey.currentState!.validate()) {
       if (_cvFile == null || _whatsappController.text.isEmpty) return;
+      if (!_hasValidLocation) {
+        CustomFeedbackDialog.showWarning(
+          context,
+          title: "Location Required",
+          message:
+              "Please Enable Location Services and Wait For Your Location To Be Detected",
+        );
+        _determinePosition();
+        return;
+      }
 
       final linkedinText = _linkedinController.text.trim();
       final githubText = _githubController.text.trim();
@@ -482,270 +511,279 @@ class _UserInfoScreenState extends State<UserInfoScreen>
 
   @override
   Widget build(BuildContext context) {
-    return ExitConfirmationWrapper(
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        // App Bar
-        appBar: CustomAppBarWithoutLeading(text: "Complete Your Profile"),
-        //
-        body: BlocConsumer<UserInfoCubit, UserInfoState>(
-          listener: (context, state) async {
-            if (state is UserInfoSuccess) {
-              await SharedPrefHelper.setData("isUserInfoCompleted", true);
-              if (!context.mounted) return;
-              CustomFeedbackDialog.showSuccess(
-                context,
-                title: "Success",
-                message: "Profile saved successfully",
-                onFinish: () {
-                  if (!context.mounted) return;
-                  context.pushReplacementNamed(Routes.userRootScreen);
-                },
-              );
-            } else if (state is UserInfoError) {
-              CustomFeedbackDialog.showError(
-                context,
-                title: "Save Failed",
-                message: state.message,
-              );
-            }
-          },
-          builder: (context, state) {
-            final cubit = context.read<UserInfoCubit>();
-            return Form(
-              key: _formKey,
-              child: Theme(
-                data: Theme.of(context).copyWith(
-                  colorScheme: Theme.of(context).colorScheme.copyWith(
-                    primary: AppColors.primaryColor,
-                    onSurface: Colors.black87,
+    return MandatoryLocationGate(
+      onLocationReady: () {
+        if (!_hasValidLocation) {
+          _determinePosition();
+        }
+      },
+      child: ExitConfirmationWrapper(
+        child: Scaffold(
+          backgroundColor: Colors.white,
+          // App Bar
+          appBar: CustomAppBarWithoutLeading(text: "Complete Your Profile"),
+          //
+          body: BlocConsumer<UserInfoCubit, UserInfoState>(
+            listener: (context, state) async {
+              if (state is UserInfoSuccess) {
+                await SharedPrefHelper.setData("isUserInfoCompleted", true);
+                if (!context.mounted) return;
+                CustomFeedbackDialog.showSuccess(
+                  context,
+                  title: "Success",
+                  message: "Profile saved successfully",
+                  onFinish: () {
+                    if (!context.mounted) return;
+                    context.pushReplacementNamed(Routes.userRootScreen);
+                  },
+                );
+              } else if (state is UserInfoError) {
+                CustomFeedbackDialog.showError(
+                  context,
+                  title: "Save Failed",
+                  message: state.message,
+                );
+              }
+            },
+            builder: (context, state) {
+              final cubit = context.read<UserInfoCubit>();
+              return Form(
+                key: _formKey,
+                child: Theme(
+                  data: Theme.of(context).copyWith(
+                    colorScheme: Theme.of(context).colorScheme.copyWith(
+                      primary: AppColors.primaryColor,
+                      onSurface: Colors.black87,
+                    ),
                   ),
-                ),
-                //
-                child: Stepper(
-                  type: .vertical,
-                  physics: const BouncingScrollPhysics(),
-                  currentStep: _currentStep,
-                  onStepTapped: null,
-                  onStepContinue: () {
-                    final isLastStep = _currentStep == 3;
+                  //
+                  child: Stepper(
+                    type: .vertical,
+                    physics: const BouncingScrollPhysics(),
+                    currentStep: _currentStep,
+                    onStepTapped: null,
+                    onStepContinue: () {
+                      final isLastStep = _currentStep == 3;
 
-                    if (_currentStep == 0) {
-                      if (_pickedAvatarFile == null &&
-                          _networkAvatarUrl == null) {
-                        CustomFeedbackDialog.showWarning(
-                          context,
-                          title: "Picture Required",
-                          message: "Upload Your Profile Picture",
-                        );
-                        return;
+                      if (_currentStep == 0) {
+                        if (_pickedAvatarFile == null &&
+                            _networkAvatarUrl == null) {
+                          CustomFeedbackDialog.showWarning(
+                            context,
+                            title: "Picture Required",
+                            message: "Upload Your Profile Picture",
+                          );
+                          return;
+                        }
+                        if (!_formKey.currentState!.validate()) return;
+                        setState(() => _currentStep += 1);
+                        _saveDraftImmediately();
+                      } else if (_currentStep == 1) {
+                        if (_selectedLevel == null ||
+                            _selectedWorkType == null) {
+                          CustomFeedbackDialog.showWarning(
+                            context,
+                            title: "Selection Required",
+                            message: "Select Your Level and Type of Work",
+                          );
+                          return;
+                        }
+                        setState(() => _currentStep += 1);
+                        _saveDraftImmediately();
+                      } else if (_currentStep == 2) {
+                        // Check step 2 valid before proceeding
+                        if (_cvFile == null &&
+                            _whatsappController.text.isEmpty) {
+                          CustomFeedbackDialog.showWarning(
+                            context,
+                            title: "Details Required",
+                            message: "Fill WhatsApp Number and Upload CV",
+                          );
+                          return;
+                        } else if (_whatsappController.text.isEmpty) {
+                          CustomFeedbackDialog.showWarning(
+                            context,
+                            title: "WhatsApp Required",
+                            message: "Enter Your WhatsApp Number",
+                          );
+                          return;
+                        } else if (!_isPhoneValid) {
+                          CustomFeedbackDialog.showWarning(
+                            context,
+                            title: "Invalid Number",
+                            message: "Enter a Valid WhatsApp Number",
+                          );
+                          return;
+                        } else if (_cvFile == null) {
+                          CustomFeedbackDialog.showWarning(
+                            context,
+                            title: "CV Required",
+                            message: "Upload Your CV",
+                          );
+                          return;
+                        }
+                        //
+                        setState(() => _currentStep += 1);
+                        _saveDraftImmediately();
+                      } else if (isLastStep) {
+                        _submitData(cubit);
                       }
-                      if (!_formKey.currentState!.validate()) return;
-                      setState(() => _currentStep += 1);
-                      _saveDraftImmediately();
-                    } else if (_currentStep == 1) {
-                      if (_selectedLevel == null || _selectedWorkType == null) {
-                        CustomFeedbackDialog.showWarning(
-                          context,
-                          title: "Selection Required",
-                          message: "Select Your Level and Type of Work",
-                        );
-                        return;
-                      }
-                      setState(() => _currentStep += 1);
-                      _saveDraftImmediately();
-                    } else if (_currentStep == 2) {
-                      // Check step 2 valid before proceeding
-                      if (_cvFile == null && _whatsappController.text.isEmpty) {
-                        CustomFeedbackDialog.showWarning(
-                          context,
-                          title: "Details Required",
-                          message: "Fill WhatsApp Number and Upload CV",
-                        );
-                        return;
-                      } else if (_whatsappController.text.isEmpty) {
-                        CustomFeedbackDialog.showWarning(
-                          context,
-                          title: "WhatsApp Required",
-                          message: "Enter Your WhatsApp Number",
-                        );
-                        return;
-                      } else if (!_isPhoneValid) {
-                        CustomFeedbackDialog.showWarning(
-                          context,
-                          title: "Invalid Number",
-                          message: "Enter a Valid WhatsApp Number",
-                        );
-                        return;
-                      } else if (_cvFile == null) {
-                        CustomFeedbackDialog.showWarning(
-                          context,
-                          title: "CV Required",
-                          message: "Upload Your CV",
-                        );
-                        return;
-                      }
+                    },
+                    onStepCancel: _currentStep == 0
+                        ? null
+                        : () {
+                            setState(() => _currentStep -= 1);
+                            _saveDraftImmediately();
+                          },
+                    controlsBuilder: (context, details) {
+                      final isLastStep = _currentStep == 3;
                       //
-                      setState(() => _currentStep += 1);
-                      _saveDraftImmediately();
-                    } else if (isLastStep) {
-                      _submitData(cubit);
-                    }
-                  },
-                  onStepCancel: _currentStep == 0
-                      ? null
-                      : () {
-                          setState(() => _currentStep -= 1);
-                          _saveDraftImmediately();
-                        },
-                  controlsBuilder: (context, details) {
-                    final isLastStep = _currentStep == 3;
-                    //
-                    return CustomTwoButtonsRow(
-                      onPressed:
-                          (state is UserInfoLoading ||
-                              (isLastStep && !_canSubmit))
-                          ? null
-                          : details.onStepContinue,
-                      currentStep: _currentStep,
-                      onStepCancelpressed: details.onStepCancel,
-                      child: state is UserInfoLoading && isLastStep
-                          ? const CupertinoActivityIndicator(
-                              color: Colors.white,
-                            )
-                          : Text(
-                              isLastStep ? "Submit" : "Next",
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                fontWeight: .bold,
+                      return CustomTwoButtonsRow(
+                        onPressed:
+                            (state is UserInfoLoading ||
+                                (isLastStep && !_canSubmit))
+                            ? null
+                            : details.onStepContinue,
+                        currentStep: _currentStep,
+                        onStepCancelpressed: details.onStepCancel,
+                        child: state is UserInfoLoading && isLastStep
+                            ? const CupertinoActivityIndicator(
                                 color: Colors.white,
+                              )
+                            : Text(
+                                isLastStep ? "Submit" : "Next",
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  fontWeight: .bold,
+                                  color: Colors.white,
+                                ),
                               ),
-                            ),
-                    );
-                    //
-                  },
-                  steps: [
-                    //
-                    // Step One
-                    Step(
-                      state: _currentStep > 0 ? .complete : .indexed,
-                      isActive: _currentStep >= 0,
-                      title: const StepTitle(title: "Basic Information"),
-                      content: StepOneContent(
-                        backgroundImage: _pickedAvatarFile != null
-                            ? FileImage(_pickedAvatarFile!)
-                            : (_networkAvatarUrl != null
-                                      ? NetworkImage(_networkAvatarUrl!)
-                                      : null)
-                                  as ImageProvider<Object>?,
-                        pickedAvatarFile: _pickedAvatarFile,
-                        onTapPickAvatar: _pickAvatar,
-                        nameController: _nameController,
-                        jobCategoryController: _jobCategoryController,
-                        jobTitleController: _jobTitleController,
-                      ),
-                    ),
-                    //
-                    // Step Two
-                    Step(
-                      state: _currentStep > 1 ? .complete : .indexed,
-                      isActive: _currentStep >= 1,
-                      title: const StepTitle(title: "Experience & Work Type"),
-                      content: StepTwoContent(
-                        selectedLevel: _selectedLevel,
-                        selectedWorkType: _selectedWorkType,
-                        onChangedLevel: (newValue) {
-                          setState(() => _selectedLevel = newValue);
-                          _saveDraftImmediately();
-                        },
-                        onChangedTypeOfWork: (newValue) {
-                          setState(() => _selectedWorkType = newValue);
-                          _saveDraftImmediately();
-                        },
+                      );
+                      //
+                    },
+                    steps: [
+                      //
+                      // Step One
+                      Step(
+                        state: _currentStep > 0 ? .complete : .indexed,
+                        isActive: _currentStep >= 0,
+                        title: const StepTitle(title: "Basic Information"),
+                        content: StepOneContent(
+                          backgroundImage: _pickedAvatarFile != null
+                              ? FileImage(_pickedAvatarFile!)
+                              : (_networkAvatarUrl != null
+                                        ? NetworkImage(_networkAvatarUrl!)
+                                        : null)
+                                    as ImageProvider<Object>?,
+                          pickedAvatarFile: _pickedAvatarFile,
+                          onTapPickAvatar: _pickAvatar,
+                          nameController: _nameController,
+                          jobCategoryController: _jobCategoryController,
+                          jobTitleController: _jobTitleController,
+                        ),
                       ),
                       //
-                    ),
-                    //
-                    // Step Three
-                    Step(
-                      state: _currentStep > 2 ? .complete : .indexed,
-                      isActive: _currentStep >= 2,
-                      title: const StepTitle(title: "Links & Resume"),
-                      content: StepThreeContent(
-                        whatsappController: _whatsappController,
-                        linkedinController: _linkedinController,
-                        githubController: _githubController,
-                        behanceController: _behanceController,
-                        cvFile: _cvFile,
-                        cvFileName: _cvFileName,
-                        isPhoneValid: _isPhoneValid,
-                        initialCountryCode: _selectedCountry.code,
-                        onChangedPhone: (phone) {
-                          setState(() {
-                            _completeWhatsappNumber = phone.completeNumber;
-                            _isPhoneValid =
-                                phone.number.length >=
-                                    _selectedCountry.minLength &&
-                                phone.number.length <=
-                                    _selectedCountry.maxLength;
-                          });
-                          _saveDraftImmediately();
-                        },
-                        onChangedCountry: (country) {
-                          setState(() {
-                            _selectedCountry = country;
-                            if (_whatsappController.text.isNotEmpty) {
-                              _isPhoneValid =
-                                  _whatsappController.text.length >=
-                                      _selectedCountry.minLength &&
-                                  _whatsappController.text.length <=
-                                      _selectedCountry.maxLength;
-                            }
-                          });
-                          _saveDraftImmediately();
-                        },
-                        linkedinValidator: _validateLinkedinUrl,
-                        githubValidator: _validateGithubUrl,
-                        behanceValidator: _validateBehanceUrl,
-                        onTapCV: () async {
-                          FilePickerResult? result = await FilePicker.platform
-                              .pickFiles(
-                                type: .custom,
-                                allowedExtensions: ["pdf"],
-                              );
-
-                          if (result != null &&
-                              result.files.single.path != null) {
+                      // Step Two
+                      Step(
+                        state: _currentStep > 1 ? .complete : .indexed,
+                        isActive: _currentStep >= 1,
+                        title: const StepTitle(title: "Experience & Work Type"),
+                        content: StepTwoContent(
+                          selectedLevel: _selectedLevel,
+                          selectedWorkType: _selectedWorkType,
+                          onChangedLevel: (newValue) {
+                            setState(() => _selectedLevel = newValue);
+                            _saveDraftImmediately();
+                          },
+                          onChangedTypeOfWork: (newValue) {
+                            setState(() => _selectedWorkType = newValue);
+                            _saveDraftImmediately();
+                          },
+                        ),
+                        //
+                      ),
+                      //
+                      // Step Three
+                      Step(
+                        state: _currentStep > 2 ? .complete : .indexed,
+                        isActive: _currentStep >= 2,
+                        title: const StepTitle(title: "Links & Resume"),
+                        content: StepThreeContent(
+                          whatsappController: _whatsappController,
+                          linkedinController: _linkedinController,
+                          githubController: _githubController,
+                          behanceController: _behanceController,
+                          cvFile: _cvFile,
+                          cvFileName: _cvFileName,
+                          isPhoneValid: _isPhoneValid,
+                          initialCountryCode: _selectedCountry.code,
+                          onChangedPhone: (phone) {
                             setState(() {
-                              _cvFile = File(result.files.single.path!);
-                              _cvFileName = result.files.single.name;
+                              _completeWhatsappNumber = phone.completeNumber;
+                              _isPhoneValid =
+                                  phone.number.length >=
+                                      _selectedCountry.minLength &&
+                                  phone.number.length <=
+                                      _selectedCountry.maxLength;
                             });
                             _saveDraftImmediately();
-                          }
-                        },
+                          },
+                          onChangedCountry: (country) {
+                            setState(() {
+                              _selectedCountry = country;
+                              if (_whatsappController.text.isNotEmpty) {
+                                _isPhoneValid =
+                                    _whatsappController.text.length >=
+                                        _selectedCountry.minLength &&
+                                    _whatsappController.text.length <=
+                                        _selectedCountry.maxLength;
+                              }
+                            });
+                            _saveDraftImmediately();
+                          },
+                          linkedinValidator: _validateLinkedinUrl,
+                          githubValidator: _validateGithubUrl,
+                          behanceValidator: _validateBehanceUrl,
+                          onTapCV: () async {
+                            FilePickerResult? result = await FilePicker.platform
+                                .pickFiles(
+                                  type: .custom,
+                                  allowedExtensions: ["pdf"],
+                                );
+
+                            if (result != null &&
+                                result.files.single.path != null) {
+                              setState(() {
+                                _cvFile = File(result.files.single.path!);
+                                _cvFileName = result.files.single.name;
+                              });
+                              _saveDraftImmediately();
+                            }
+                          },
+                        ),
                       ),
-                    ),
-                    //
-                    // Step Four
-                    Step(
-                      isActive: _currentStep >= 3,
-                      title: const StepTitle(title: "Location"),
-                      content: StepFourContent(
-                        locationName: _locationName,
-                        isLoadingLocation: _isLoadingLocation,
-                        mapController: _mapController,
-                        latitude: _latitude,
-                        longitude: _longitude,
-                        onTap: _openLocationPicker,
+                      //
+                      // Step Four
+                      Step(
+                        isActive: _currentStep >= 3,
+                        title: const StepTitle(title: "Location"),
+                        content: StepFourContent(
+                          locationName: _locationName,
+                          isLoadingLocation: _isLoadingLocation,
+                          mapController: _mapController,
+                          latitude: _latitude,
+                          longitude: _longitude,
+                          onTap: _openLocationPicker,
+                        ),
                       ),
-                    ),
-                    //
-                  ],
+                      //
+                    ],
+                  ),
+                  //
                 ),
-                //
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );

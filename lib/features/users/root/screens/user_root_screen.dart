@@ -1,9 +1,13 @@
 import "package:flutter/material.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
 import "package:flutter_svg/svg.dart";
+import "package:geolocator/geolocator.dart";
 import "package:joby/core/di/dependency_injection.dart";
+import "package:joby/core/helpers/location_helper.dart";
 import "package:joby/core/widgets/exit_confirmation_wrapper.dart";
+import "package:joby/core/widgets/mandatory_location_gate.dart";
 import "package:joby/features/users/robot/screens/joby_pixel_buddy.dart";
+import "package:supabase_flutter/supabase_flutter.dart";
 import "package:joby/features/users/home/presentation/screens/user_home_screen.dart";
 import "package:joby/features/users/notification/services/local_notification_service.dart";
 import "package:joby/features/users/points/presentation/screens/points_screen.dart";
@@ -30,9 +34,53 @@ class _UserRootScreenState extends State<UserRootScreen> {
     );
   }
 
+  /// Resolves and persists the seeker's location if missing in Supabase.
+  Future<void> _syncMissingProfileLocation() async {
+    try {
+      final client = Supabase.instance.client;
+      final userId = client.auth.currentUser?.id;
+      if (userId == null) return;
+
+      final row = await client
+          .from("seekers")
+          .select("location_name, latitude, longitude")
+          .eq("id", userId)
+          .maybeSingle();
+
+      if (row == null) return;
+
+      final locName = (row["location_name"] ?? "").toString().trim();
+      final lat = (row["latitude"] as num?)?.toDouble() ?? 0.0;
+      final lng = (row["longitude"] as num?)?.toDouble() ?? 0.0;
+
+      if (locName.isNotEmpty &&
+          locName != "Unknown Location" &&
+          lat != 0.0 &&
+          lng != 0.0) {
+        return;
+      }
+
+      final position = await Geolocator.getCurrentPosition();
+      final resolvedName = await LocationHelper.getEnglishLocationName(
+        position.latitude,
+        position.longitude,
+      );
+
+      await client.from("seekers").update({
+        "location_name": LocationHelper.normalizeLocationName(resolvedName),
+        "latitude": position.latitude,
+        "longitude": position.longitude,
+      }).eq("id", userId);
+    } catch (_) {
+      // Non-blocking fallback; user can also update location on Home
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return ExitConfirmationWrapper(
+    return MandatoryLocationGate(
+      onLocationReady: _syncMissingProfileLocation,
+      child: ExitConfirmationWrapper(
       child: Scaffold(
         extendBody: true,
         //
@@ -98,6 +146,7 @@ class _UserRootScreenState extends State<UserRootScreen> {
           ),
         ),
         //
+      ),
       ),
     );
   }
