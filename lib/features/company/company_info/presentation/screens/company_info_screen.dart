@@ -46,7 +46,7 @@ class _CompanyInfoScreenState extends State<CompanyInfoScreen> {
   Widget build(BuildContext context) {
     return ExitConfirmationWrapper(
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.white,
         body: SafeArea(
           child: BlocConsumer<CompanyInfoCubit, CompanyInfoState>(
             listener: (context, state) {
@@ -88,7 +88,7 @@ class _CompanyInfoScreenState extends State<CompanyInfoScreen> {
                       verticalSpace(10),
                       // Subtitle
                       Text(
-                        "Let's get your company ready to hire top talent",
+                        "Let's Get Your Company Ready To Hire Top Talent",
                         textAlign: .center,
                         style: TextStyle(
                           fontSize: 14.sp,
@@ -145,7 +145,7 @@ class _CompanyInfoScreenState extends State<CompanyInfoScreen> {
                         prefixIcon: Icons.business,
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return "Please enter a name";
+                            return "Please Enter a Name";
                           }
                           return null;
                         },
@@ -164,7 +164,7 @@ class _CompanyInfoScreenState extends State<CompanyInfoScreen> {
                                   CustomFeedbackDialog.showWarning(
                                     context,
                                     title: "Logo Required",
-                                    message: "Please upload a company logo",
+                                    message: "Please pUload a Company Logo",
                                   );
                                   return;
                                 }
@@ -205,7 +205,7 @@ class _CompanyInfoScreenState extends State<CompanyInfoScreen> {
     } else if (cubit.prefilledAvatarUrl != null) {
       return CachedNetworkImage(
         imageUrl: cubit.prefilledAvatarUrl!,
-        fit: BoxFit.cover,
+        fit: .cover,
         placeholder: (context, url) => const CupertinoActivityIndicator(),
         errorWidget: (context, url, error) =>
             Icon(Icons.business, size: 50.sp, color: Colors.grey.shade400),
