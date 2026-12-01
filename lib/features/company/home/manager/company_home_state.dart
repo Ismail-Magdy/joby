@@ -10,6 +10,7 @@ class CompanyHomeLoaded extends CompanyHomeState {
   final List<UserInfoModel> allCandidates;
   final List<UserInfoModel> seekers;
   final String selectedCategory;
+  final String selectedLevel;
   final Set<String> savedSeekerIds;
   final List<UserInfoModel>? savedSeekerProfiles;
   final bool hasReachedMax;
@@ -19,6 +20,7 @@ class CompanyHomeLoaded extends CompanyHomeState {
     required this.allCandidates,
     required this.seekers,
     this.selectedCategory = "All",
+    this.selectedLevel = "All Levels",
     this.savedSeekerIds = const {},
     this.savedSeekerProfiles,
     this.hasReachedMax = false,
@@ -29,6 +31,7 @@ class CompanyHomeLoaded extends CompanyHomeState {
     List<UserInfoModel>? allCandidates,
     List<UserInfoModel>? seekers,
     String? selectedCategory,
+    String? selectedLevel,
     Set<String>? savedSeekerIds,
     List<UserInfoModel>? savedSeekerProfiles,
     bool? hasReachedMax,
@@ -38,6 +41,7 @@ class CompanyHomeLoaded extends CompanyHomeState {
       allCandidates: allCandidates ?? this.allCandidates,
       seekers: seekers ?? this.seekers,
       selectedCategory: selectedCategory ?? this.selectedCategory,
+      selectedLevel: selectedLevel ?? this.selectedLevel,
       savedSeekerIds: savedSeekerIds ?? this.savedSeekerIds,
       savedSeekerProfiles: savedSeekerProfiles ?? this.savedSeekerProfiles,
       hasReachedMax: hasReachedMax ?? this.hasReachedMax,
