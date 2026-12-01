@@ -11,9 +11,6 @@ class LocationHelper {
 
   static final RegExp _arabicRegex = RegExp(r'[\u0600-\u06FF]');
 
-  /// Common Arabic-to-English mappings for Egyptian governorates, major Arab
-  /// cities, and countries so legacy Supabase records and device-locale leaks
-  /// always display cleanly in English.
   static const Map<String, String> _arabicToEnglishMap = {
     // Countries
     'مصر': 'Egypt',
@@ -99,8 +96,6 @@ class LocationHelper {
     'الدوحة': 'Doha',
   };
 
-  /// Normalizes English variants returned by different geocoders to clean,
-  /// consistent English names.
   static const Map<String, String> _englishVariantsMap = {
     'al-qalyubia': 'Qalyubia',
     'al qalyubia': 'Qalyubia',

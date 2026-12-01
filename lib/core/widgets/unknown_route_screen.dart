@@ -31,15 +31,6 @@ class UnknownRouteScreen extends StatelessWidget {
                   color: AppColors.black,
                 ),
               ),
-              verticalSpace(12),
-              Text(
-                "The Page You Are Looking For Does Not Exist",
-                textAlign: .center,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  color: AppColors.primaryColor,
-                ),
-              ),
             ],
           ),
         ),
