@@ -134,16 +134,13 @@ class CompanyHomeCubit extends Cubit<CompanyHomeState> {
 
   /// Record a profile view in the Supabase database
   Future<void> recordProfileView(String seekerId) async {
-    try {
-      final companyId = Supabase.instance.client.auth.currentUser?.id;
-      if (companyId == null) return;
+    final companyId = Supabase.instance.client.auth.currentUser?.id;
+    if (companyId == null) return;
 
-      await Supabase.instance.client.from('profile_views').insert({
-        'company_id': companyId,
-        'seeker_id': seekerId,
-      });
-      // ignore: empty_catches
-    } catch (e) {}
+    await Supabase.instance.client.from('profile_views').insert({
+      'company_id': companyId,
+      'seeker_id': seekerId,
+    });
   }
 
   void applyFilters({
