@@ -227,6 +227,7 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
             child: isLoading
                 ? content
                 : RefreshIndicator(
+                    backgroundColor: Colors.white,
                     color: AppColors.primaryColor,
                     onRefresh: () => context.read<GamesCubit>().loadGames(),
                     child: content,
