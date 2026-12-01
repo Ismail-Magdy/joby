@@ -17,7 +17,7 @@ class CompanyInfoRepoImpl implements CompanyInfoRepo {
     try {
       final user = supabaseClient.auth.currentUser;
       if (user == null) {
-        return const Left("User is not authenticated");
+        return const Left("User is Not Authenticated");
       }
 
       String? avatarUrl = profileImageUrl;
