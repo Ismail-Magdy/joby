@@ -35,7 +35,7 @@ class AppRegex {
     return RegExp(r'^(?=.{8,})').hasMatch(password);
   }
 
-  /// Validates a password on the Login screen (non-empty check only, no policy leaks).
+  /// Validates a password on the Login screen (non-empty check only, no policy leaks)
   static String? validateLoginPassword(String? value) {
     if (value == null || value.trim().isEmpty) {
       return "Please Enter Your Password";
@@ -43,7 +43,7 @@ class AppRegex {
     return null;
   }
 
-  /// Validates a new password on Sign Up or Password Reset (enforces full policy).
+  /// Validates a new password on Sign Up or Password Reset (enforces full policy)
   static String? validateNewPassword(String? value) {
     final v = value?.trim() ?? "";
     if (v.isEmpty) return "Please Enter a Password";
