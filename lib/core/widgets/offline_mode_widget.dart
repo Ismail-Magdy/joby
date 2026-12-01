@@ -57,8 +57,8 @@ class OfflineModeWidget extends StatelessWidget {
                 //
                 // Subtitle
                 Text(
-                  "No internet connection found.\n"
-                  "Please check your WiFi or mobile data.",
+                  "No Internet Connection Found\n"
+                  "Please Check Your WiFi or Mobile Data",
                   textAlign: .center,
                   style: TextStyle(
                     fontFamily: "BrunoAceSC",
@@ -76,4 +76,3 @@ class OfflineModeWidget extends StatelessWidget {
     );
   }
 }
-//

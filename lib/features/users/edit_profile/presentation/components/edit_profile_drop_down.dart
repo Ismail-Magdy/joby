@@ -10,17 +10,21 @@ class EditProfileDropDown extends StatelessWidget {
     required this.icon,
     required this.items,
     required this.onChanged,
+    this.validator,
   });
   final String? value;
   final String hint;
   final IconData icon;
   final List<String> items;
-  final void Function(String?) onChanged;
+  final void Function(String?)? onChanged;
+  final String? Function(String?)? validator;
 
   @override
   Widget build(BuildContext context) {
     return DropdownButtonFormField<String>(
       initialValue: value,
+      isExpanded: true,
+      validator: validator,
       icon: Icon(
         Icons.keyboard_arrow_down_rounded,
         color: AppColors.primaryColor,

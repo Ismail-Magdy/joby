@@ -90,32 +90,58 @@ class _BottomSectionCompanyHomeState extends State<BottomSectionCompanyHome> {
           // Loaded State
           else if (state is CompanyHomeLoaded) {
             if (state.seekers.isEmpty) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: .center,
-                  children: [
-                    //
-                    Lottie.asset(
-                      alignment: .center,
-                      "assets/lotties/no_data.json",
-                      width: 200.w,
-                      height: 200.h,
-                      fit: .cover,
-                      repeat: true,
-                    ),
-                    //
-                    verticalSpace(5),
-                    //
-                    Text(
-                      textAlign: .center,
-                      "No Talents Found Matching Your Criteria",
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        color: Colors.grey.shade600,
+              return RefreshIndicator(
+                onRefresh: () =>
+                    context.read<CompanyHomeCubit>().fetchSeekers(),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    return SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: Center(
+                          child: Padding(
+                            padding: .symmetric(horizontal: 32.w),
+                            child: Column(
+                              mainAxisAlignment: .center,
+                              children: [
+                                Lottie.asset(
+                                  "assets/lotties/no_data.json",
+                                  width: 200.w,
+                                  height: 200.h,
+                                  fit: .contain,
+                                  repeat: true,
+                                ),
+                                verticalSpace(12),
+                                Text(
+                                  "No Candidates Yet",
+                                  textAlign: .center,
+                                  style: TextStyle(
+                                    fontSize: 18.sp,
+                                    fontWeight: .bold,
+                                    color: const Color(0xFF1E293B),
+                                  ),
+                                ),
+                                verticalSpace(6),
+                                Text(
+                                  state.selectedCategory == 'All'
+                                      ? "No job seekers available right now."
+                                      : "No job seekers found under ${state.selectedCategory} right now.",
+                                  textAlign: .center,
+                                  style: TextStyle(
+                                    fontSize: 14.sp,
+                                    color: Colors.grey.shade600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    //
-                  ],
+                    );
+                  },
                 ),
               );
             }
@@ -123,26 +149,35 @@ class _BottomSectionCompanyHomeState extends State<BottomSectionCompanyHome> {
             final itemCount =
                 state.seekers.length + (state.isLoadingMore ? 1 : 0);
 
-            return ListView.builder(
-              controller: _scrollController,
-              padding: .only(top: 24.h, left: 24.w, right: 24.w, bottom: 120.h),
-              itemCount: itemCount,
-              itemBuilder: (context, index) {
-                if (index >= state.seekers.length) {
-                  return Padding(
-                    padding: .symmetric(vertical: 16.h),
-                    child: const Center(child: CupertinoActivityIndicator()),
-                  );
-                }
+            return RefreshIndicator(
+              onRefresh: () => context.read<CompanyHomeCubit>().fetchSeekers(),
+              child: ListView.builder(
+                controller: _scrollController,
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: .only(
+                  top: 16.h,
+                  left: 24.w,
+                  right: 24.w,
+                  bottom: 120.h,
+                ),
+                itemCount: itemCount,
+                itemBuilder: (context, index) {
+                  if (index >= state.seekers.length) {
+                    return Padding(
+                      padding: .symmetric(vertical: 16.h),
+                      child: const Center(child: CupertinoActivityIndicator()),
+                    );
+                  }
 
-                final seeker = state.seekers[index];
-                final isSaved = state.savedSeekerIds.contains(seeker.id);
-                return SeekerCard(
-                  key: ValueKey(seeker.id),
-                  seeker: seeker,
-                  isSaved: isSaved,
-                );
-              },
+                  final seeker = state.seekers[index];
+                  final isSaved = state.savedSeekerIds.contains(seeker.id);
+                  return SeekerCard(
+                    key: ValueKey(seeker.id),
+                    seeker: seeker,
+                    isSaved: isSaved,
+                  );
+                },
+              ),
             );
           }
 

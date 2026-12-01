@@ -77,6 +77,7 @@ class EditProfileCubit extends Cubit<EditProfileState> {
   /// Save all profile changes to Supabase
   Future<void> saveChanges({
     required String name,
+    required String jobCategory,
     required String jobTitle,
     required String level,
     required String typeOfWork,
@@ -119,6 +120,7 @@ class EditProfileCubit extends Cubit<EditProfileState> {
       final success = await editProfileRepo.updateUserInfo(
         userId: userId,
         name: name.trim().toTitleCase(),
+        jobCategory: jobCategory.trim(),
         jobTitle: jobTitle.trim(),
         level: level,
         typeOfWork: typeOfWork,

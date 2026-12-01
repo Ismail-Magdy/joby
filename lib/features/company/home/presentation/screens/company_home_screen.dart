@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:joby/core/helpers/spacing.dart';
 import 'package:joby/features/company/home/presentation/components/bottom_section_company_home.dart';
 import 'package:joby/features/company/home/presentation/components/fixed_header_company_home.dart';
+import 'package:joby/features/company/home/presentation/widgets/category_filter_bar.dart';
 import '../../manager/company_home_cubit.dart';
 
 class CompanyHomeScreen extends StatefulWidget {
@@ -25,9 +27,15 @@ class _CompanyHomeScreenState extends State<CompanyHomeScreen> {
       body: Column(
         children: [
           // Fixed Header
-          FixedHeaderCompanyHome(),
+          const FixedHeaderCompanyHome(),
           //
-          BottomSectionCompanyHome(),
+          verticalSpace(14),
+          // Horizontal Category Chips
+          const CategoryFilterBar(),
+          //
+          verticalSpace(4),
+          // Candidate Feed
+          const BottomSectionCompanyHome(),
           //
         ],
       ),

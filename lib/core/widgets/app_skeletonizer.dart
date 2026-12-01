@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-/// Shared [Skeletonizer] wrapper configured with Joby's shimmer effect colors
-/// so all screen-level skeleton loading states share a consistent appearance.
 class AppSkeletonizer extends StatelessWidget {
   final bool enabled;
   final Widget child;

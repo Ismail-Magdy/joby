@@ -25,12 +25,12 @@ class ExitConfirmationWrapper extends StatelessWidget {
           ),
         ),
         content: Text(
-          "Are you sure you want to exit the application?",
+          "Are You Sure You Want to Exit the Application?",
           style: TextStyle(fontSize: 14.sp, color: Colors.grey.shade700),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
+          GestureDetector(
+            onTap: () => Navigator.of(context).pop(false),
             child: Text(
               "Cancel",
               style: TextStyle(
@@ -40,8 +40,8 @@ class ExitConfirmationWrapper extends StatelessWidget {
               ),
             ),
           ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
+          GestureDetector(
+            onTap: () => Navigator.of(context).pop(true),
             child: Text(
               "Exit",
               style: TextStyle(

@@ -8,7 +8,7 @@ import 'package:joby/core/helpers/spacing.dart';
 import 'package:joby/core/themes/app_colors.dart';
 import 'package:joby/core/widgets/autocomplete_text_field.dart';
 
-class StepOneContent extends StatelessWidget {
+class StepOneContent extends StatefulWidget {
   const StepOneContent({
     super.key,
     required this.backgroundImage,
@@ -26,7 +26,60 @@ class StepOneContent extends StatelessWidget {
   final TextEditingController jobTitleController;
 
   @override
+  State<StepOneContent> createState() => _StepOneContentState();
+}
+
+class _StepOneContentState extends State<StepOneContent> {
+  String? _selectedCategory;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncCategoryFromController(clearInvalidTitle: true);
+    widget.jobCategoryController.addListener(_onCategoryControllerChanged);
+  }
+
+  @override
+  void dispose() {
+    widget.jobCategoryController.removeListener(_onCategoryControllerChanged);
+    super.dispose();
+  }
+
+  void _onCategoryControllerChanged() {
+    _syncCategoryFromController(clearInvalidTitle: true, notify: true);
+  }
+
+  void _syncCategoryFromController({
+    bool clearInvalidTitle = false,
+    bool notify = false,
+  }) {
+    final text = widget.jobCategoryController.text.trim();
+    final validCategory = JobSuggestions.categories.contains(text)
+        ? text
+        : null;
+
+    if (validCategory == _selectedCategory) return;
+
+    _selectedCategory = validCategory;
+    if (clearInvalidTitle && widget.jobTitleController.text.isNotEmpty) {
+      final validTitles = JobSuggestions.titlesForCategory(validCategory);
+      if (!validTitles.contains(widget.jobTitleController.text.trim())) {
+        widget.jobTitleController.clear();
+      }
+    }
+
+    if (notify && mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final bool hasValidCategory = _selectedCategory != null;
+    final List<String> availableTitles = JobSuggestions.titlesForCategory(
+      _selectedCategory,
+    );
+
     return Column(
       children: [
         Center(
@@ -42,8 +95,8 @@ class StepOneContent extends StatelessWidget {
                 child: CircleAvatar(
                   radius: 60.r,
                   backgroundColor: Colors.grey.shade100,
-                  backgroundImage: backgroundImage,
-                  child: backgroundImage == null
+                  backgroundImage: widget.backgroundImage,
+                  child: widget.backgroundImage == null
                       ? Icon(
                           CupertinoIcons.person,
                           size: 70.sp,
@@ -54,12 +107,12 @@ class StepOneContent extends StatelessWidget {
               ),
               //
               GestureDetector(
-                onTap: onTapPickAvatar,
+                onTap: widget.onTapPickAvatar,
                 child: CircleAvatar(
                   radius: 18.r,
                   backgroundColor: AppColors.primaryColor,
                   child: SvgPicture.asset(
-                    backgroundImage == null
+                    widget.backgroundImage == null
                         ? "assets/svgs/camera.svg"
                         : "assets/svgs/pen_edit.svg",
                     colorFilter: const .mode(Colors.white, .srcIn),
@@ -74,7 +127,7 @@ class StepOneContent extends StatelessWidget {
         verticalSpace(25),
         // Name
         TextFormField(
-          controller: nameController,
+          controller: widget.nameController,
           decoration: const InputDecoration(
             labelText: "Full Name",
             prefixIcon: Icon(Icons.person_outline),
@@ -100,10 +153,18 @@ class StepOneContent extends StatelessWidget {
         verticalSpace(15),
         //
         AutocompleteTextField(
-          controller: jobCategoryController,
-          labelText: "Job Category (e.g. Graphic Design)",
+          controller: widget.jobCategoryController,
+          labelText: "Job Category (e.g. Software Engineering)",
           prefixIcon: Icons.category_outlined,
           suggestions: JobSuggestions.categories,
+          onSelected: (_) => _syncCategoryFromController(
+            clearInvalidTitle: true,
+            notify: true,
+          ),
+          onChanged: (_) => _syncCategoryFromController(
+            clearInvalidTitle: true,
+            notify: true,
+          ),
           validator: (val) {
             final text = val?.trim() ?? "";
             if (text.isEmpty) return "Required";
@@ -117,15 +178,21 @@ class StepOneContent extends StatelessWidget {
         verticalSpace(15),
         //
         AutocompleteTextField(
-          controller: jobTitleController,
-          labelText: "Job Title (e.g. Flutter Developer)",
+          key: ValueKey(_selectedCategory ?? "no_category"),
+          controller: widget.jobTitleController,
+          enabled: hasValidCategory,
+          labelText: hasValidCategory
+              ? "Job Title (e.g. Flutter Developer)"
+              : "Select a Job Category first",
+          hintText: hasValidCategory ? null : "Select a Job Category first",
           prefixIcon: Icons.work_outline,
-          suggestions: JobSuggestions.titles,
+          suggestions: availableTitles,
           validator: (val) {
+            if (!hasValidCategory) return "Select a Job Category first";
             final text = val?.trim() ?? "";
             if (text.isEmpty) return "Required";
-            if (!JobSuggestions.titles.contains(text)) {
-              return "Please select a valid job title from the suggestions";
+            if (!availableTitles.contains(text)) {
+              return "Please select a valid job title for this category";
             }
             return null;
           },
