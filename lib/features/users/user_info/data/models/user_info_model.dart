@@ -108,14 +108,20 @@ class UserInfoModel {
     };
   }
 
+  static String _normalizeLabel(dynamic raw) {
+    final value = (raw ?? "").toString().replaceAll('-', ' ').trim();
+    if (value.isEmpty) return "";
+    return value.toTitleCase();
+  }
+
   factory UserInfoModel.fromJson(Map<String, dynamic> json) {
     return UserInfoModel(
       id: json["id"]?.toString(),
       name: json["name"] ?? "",
       jobCategory: json["job_category"] ?? "",
       jobTitle: json["job_title"] ?? "",
-      level: json["level"] ?? "",
-      typeOfWork: json["work_type"] ?? "",
+      level: _normalizeLabel(json["level"]),
+      typeOfWork: _normalizeLabel(json["work_type"]),
       whatsapp: json["whatsapp"] ?? "",
       linkedin: json["linkedin"],
       github: json["github"],

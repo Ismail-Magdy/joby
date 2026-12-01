@@ -7,8 +7,9 @@ import 'company_home_state.dart';
 class CompanyHomeCubit extends Cubit<CompanyHomeState> {
   final CompanyHomeRepo repo;
 
-  // Active category filter ('All' shows every candidate)
+  // Active filters ('All' / 'All Levels' show every candidate)
   String selectedCategory = "All";
+  String selectedLevel = "All Levels";
 
   // Pagination tracking
   static const int _pageSize = 10;
@@ -20,12 +21,26 @@ class CompanyHomeCubit extends Cubit<CompanyHomeState> {
   List<UserInfoModel> _filterCandidates(
     List<UserInfoModel> candidates,
     String category,
+    String level,
   ) {
-    if (category == "All") return candidates;
-    final target = category.trim().toLowerCase();
-    return candidates
-        .where((c) => c.jobCategory.trim().toLowerCase() == target)
-        .toList();
+    final filterByCategory = category != "All";
+    final filterByLevel = level != "All Levels";
+    if (!filterByCategory && !filterByLevel) return candidates;
+
+    final targetCategory = category.trim().toLowerCase();
+    final targetLevel = level.replaceAll('-', ' ').trim().toLowerCase();
+
+    return candidates.where((c) {
+      if (filterByCategory &&
+          c.jobCategory.trim().toLowerCase() != targetCategory) {
+        return false;
+      }
+      if (filterByLevel &&
+          c.level.replaceAll('-', ' ').trim().toLowerCase() != targetLevel) {
+        return false;
+      }
+      return true;
+    }).toList();
   }
 
   ///
@@ -63,8 +78,9 @@ class CompanyHomeCubit extends Cubit<CompanyHomeState> {
       (seekers) => emit(
         CompanyHomeLoaded(
           allCandidates: seekers,
-          seekers: _filterCandidates(seekers, selectedCategory),
+          seekers: _filterCandidates(seekers, selectedCategory, selectedLevel),
           selectedCategory: selectedCategory,
+          selectedLevel: selectedLevel,
           savedSeekerIds: currentSaved,
           savedSeekerProfiles: existingSavedProfiles,
           hasReachedMax: seekers.length < _pageSize,
@@ -97,7 +113,11 @@ class CompanyHomeCubit extends Cubit<CompanyHomeState> {
         emit(
           currentState.copyWith(
             allCandidates: updatedAll,
-            seekers: _filterCandidates(updatedAll, selectedCategory),
+            seekers: _filterCandidates(
+              updatedAll,
+              selectedCategory,
+              selectedLevel,
+            ),
             isLoadingMore: false,
             hasReachedMax: newSeekers.length < _pageSize,
           ),
@@ -150,7 +170,31 @@ class CompanyHomeCubit extends Cubit<CompanyHomeState> {
       emit(
         currentState.copyWith(
           selectedCategory: category,
-          seekers: _filterCandidates(currentState.allCandidates, category),
+          seekers: _filterCandidates(
+            currentState.allCandidates,
+            category,
+            selectedLevel,
+          ),
+        ),
+      );
+    }
+  }
+
+  /// Instant in-memory experience level selection
+  void selectLevel(String level) {
+    if (selectedLevel == level) return;
+    selectedLevel = level;
+
+    if (state is CompanyHomeLoaded) {
+      final currentState = state as CompanyHomeLoaded;
+      emit(
+        currentState.copyWith(
+          selectedLevel: level,
+          seekers: _filterCandidates(
+            currentState.allCandidates,
+            selectedCategory,
+            level,
+          ),
         ),
       );
     }

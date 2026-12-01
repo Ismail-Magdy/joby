@@ -11,7 +11,7 @@ class FixedHeaderCompanyHome extends StatelessWidget {
     return
     // AppBar
     Container(
-      height: 125.h,
+      height: 100.h,
       width: .infinity,
       decoration: BoxDecoration(
         color: AppColors.primaryColor,

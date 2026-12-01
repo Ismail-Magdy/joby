@@ -35,6 +35,21 @@ class _BottomSectionCompanyHomeState extends State<BottomSectionCompanyHome> {
     super.dispose();
   }
 
+  String _emptySubtitle(String category, String level) {
+    final hasCategory = category != 'All';
+    final hasLevel = level != 'All Levels';
+    if (hasCategory && hasLevel) {
+      return "No $level Candidates Found in $category Now";
+    }
+    if (hasLevel) {
+      return "No $level Candidates Found Now";
+    }
+    if (hasCategory) {
+      return "No Job Seekers Found Under $category Now";
+    }
+    return "No Job Seekers Available Now";
+  }
+
   ///
   void _onScroll() {
     const threshold = 200.0;
@@ -123,6 +138,18 @@ class _BottomSectionCompanyHomeState extends State<BottomSectionCompanyHome> {
                                     fontSize: 18.sp,
                                     fontWeight: .bold,
                                     color: const Color(0xFF1E293B),
+                                  ),
+                                ),
+                                SizedBox(height: 6.h),
+                                Text(
+                                  _emptySubtitle(
+                                    state.selectedCategory,
+                                    state.selectedLevel,
+                                  ),
+                                  textAlign: .center,
+                                  style: TextStyle(
+                                    fontSize: 14.sp,
+                                    color: Colors.grey.shade600,
                                   ),
                                 ),
                               ],
