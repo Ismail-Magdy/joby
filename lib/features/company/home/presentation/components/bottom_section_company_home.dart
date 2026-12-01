@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:joby/core/helpers/spacing.dart';
 import 'package:joby/core/widgets/app_skeletonizer.dart';
 import 'package:joby/core/widgets/error_screen.dart';
 import 'package:joby/features/company/home/manager/company_home_cubit.dart';
@@ -114,7 +113,6 @@ class _BottomSectionCompanyHomeState extends State<BottomSectionCompanyHome> {
                                   fit: .contain,
                                   repeat: true,
                                 ),
-                                verticalSpace(12),
                                 Text(
                                   "No Candidates Yet",
                                   textAlign: .center,
@@ -122,17 +120,6 @@ class _BottomSectionCompanyHomeState extends State<BottomSectionCompanyHome> {
                                     fontSize: 18.sp,
                                     fontWeight: .bold,
                                     color: const Color(0xFF1E293B),
-                                  ),
-                                ),
-                                verticalSpace(6),
-                                Text(
-                                  state.selectedCategory == 'All'
-                                      ? "No job seekers available right now."
-                                      : "No job seekers found under ${state.selectedCategory} right now.",
-                                  textAlign: .center,
-                                  style: TextStyle(
-                                    fontSize: 14.sp,
-                                    color: Colors.grey.shade600,
                                   ),
                                 ),
                               ],

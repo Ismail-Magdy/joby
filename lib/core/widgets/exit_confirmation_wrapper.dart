@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:joby/core/helpers/spacing.dart';
 import 'package:joby/core/themes/app_colors.dart';
 
 class ExitConfirmationWrapper extends StatelessWidget {
@@ -40,6 +41,7 @@ class ExitConfirmationWrapper extends StatelessWidget {
               ),
             ),
           ),
+          horizontalSpace(10),
           GestureDetector(
             onTap: () => Navigator.of(context).pop(true),
             child: Text(
