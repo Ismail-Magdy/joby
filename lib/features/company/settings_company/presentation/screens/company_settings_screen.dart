@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:joby/core/di/dependency_injection.dart';
 import 'package:joby/core/helpers/extensions.dart';
 import 'package:joby/core/helpers/spacing.dart';
@@ -178,17 +179,16 @@ class CompanySettingsScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: Colors.red.withValues(alpha: 0.08),
                       borderRadius: .circular(16.r),
-                      border: Border.all(
-                        color: Colors.red.withValues(alpha: 0.25),
-                      ),
+                      border: .all(color: Colors.red.withValues(alpha: 0.25)),
                     ),
                     child: Row(
                       mainAxisAlignment: .center,
                       children: [
-                        Icon(
-                          Icons.logout_rounded,
-                          color: Colors.red.shade600,
-                          size: 20.sp,
+                        SvgPicture.asset(
+                          "assets/svgs/logout.svg",
+                          colorFilter: .mode(Colors.red.shade600, .srcIn),
+                          height: 20.h,
+                          width: 20.w,
                         ),
                         horizontalSpace(8),
                         Text(

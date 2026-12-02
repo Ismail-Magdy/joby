@@ -100,7 +100,7 @@ class SettingsTileItem extends StatelessWidget {
           children: [
             Container(
               width: 40.w,
-              height: 40.w,
+              height: 40.h,
               decoration: BoxDecoration(
                 color: AppColors.primaryColor.withValues(alpha: 0.08),
                 borderRadius: .circular(12.r),
@@ -108,8 +108,9 @@ class SettingsTileItem extends StatelessWidget {
               child: SvgPicture.asset(
                 icon,
                 colorFilter: .mode(AppColors.primaryColor, .srcIn),
-                height: 20.h,
-                width: 20.w,
+                height: 10.h,
+                width: 10.w,
+                fit: .none,
               ),
             ),
             horizontalSpace(14),
