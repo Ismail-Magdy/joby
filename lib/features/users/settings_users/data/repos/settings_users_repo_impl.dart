@@ -30,7 +30,7 @@ class SettingsUsersRepoImpl implements SettingsUsersRepo {
   Future<Either<String, bool>> fetchProfileVisibility() async {
     try {
       final userId = supabaseClient.auth.currentUser?.id;
-      if (userId == null) return const Left('User is not authenticated');
+      if (userId == null) return const Left('User is Not Authenticated');
 
       final data = await supabaseClient
           .from(AppConstants.usersTable)
@@ -50,7 +50,7 @@ class SettingsUsersRepoImpl implements SettingsUsersRepo {
   Future<Either<String, void>> updateProfileVisibility(bool isVisible) async {
     try {
       final userId = supabaseClient.auth.currentUser?.id;
-      if (userId == null) return const Left('User is not authenticated');
+      if (userId == null) return const Left('User is Not Authenticated');
 
       await supabaseClient
           .from(AppConstants.usersTable)
@@ -84,7 +84,7 @@ class SettingsUsersRepoImpl implements SettingsUsersRepo {
   Future<Either<String, AppRatingModel?>> getUserRating() async {
     try {
       final userId = supabaseClient.auth.currentUser?.id;
-      if (userId == null) return const Left('User is not authenticated');
+      if (userId == null) return const Left('User is Not Authenticated');
 
       final data = await supabaseClient
           .from('app_ratings')
@@ -106,7 +106,7 @@ class SettingsUsersRepoImpl implements SettingsUsersRepo {
   }) async {
     try {
       final userId = supabaseClient.auth.currentUser?.id;
-      if (userId == null) return const Left('User is not authenticated');
+      if (userId == null) return const Left('User is Not Authenticated');
 
       final existing = await supabaseClient
           .from('app_ratings')
@@ -115,7 +115,7 @@ class SettingsUsersRepoImpl implements SettingsUsersRepo {
           .maybeSingle();
 
       if (existing != null) {
-        return const Left('You have already submitted your rating');
+        return const Left('You Have Already Submitted Your Rating');
       }
 
       final trimmedComment = comment?.trim();

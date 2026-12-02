@@ -6,10 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// Interactive pixel-art mascot that roams the Job Seeker screens.
-///
-/// Supports 3-stage tap escalation and interactive touch drag/fling physics
-/// with screen-edge ricochet and squash-and-stretch impact.
 class JobyPixelBuddy extends StatefulWidget {
   const JobyPixelBuddy({super.key});
 
@@ -368,8 +364,10 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
     if (_lastFlingElapsed == Duration.zero) {
       dt = 1 / 60;
     } else {
-      dt = ((elapsed - _lastFlingElapsed).inMicroseconds / 1000000.0)
-          .clamp(0.001, 0.05);
+      dt = ((elapsed - _lastFlingElapsed).inMicroseconds / 1000000.0).clamp(
+        0.001,
+        0.05,
+      );
     }
     _lastFlingElapsed = elapsed;
 
@@ -430,7 +428,7 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
     }
   }
 
-  // TAP ESCALATION (3 stages only)
+  // TAP ESCALATION (2 stages only)
 
   void _onTap() {
     if (_paused || _isDragging) return;
@@ -446,18 +444,12 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
 
     switch (_tapStage) {
       case 1:
-        setState(() => _expression = _BuddyExpression.annoyed);
-        _showSpeech('Hey');
-        _playAudio('hamo_beka.mp3');
-        break;
-
-      case 2:
         setState(() => _expression = _BuddyExpression.pleading);
-        _showSpeech('Stop');
+        _showSpeech('Mercy');
         _playAudio('er7m_omy.mp3');
         break;
 
-      case >= 3:
+      case >= 2:
         setState(() => _expression = _BuddyExpression.resigned);
         _showSpeech('Fine');
         _playAudio('mashy.mp3');

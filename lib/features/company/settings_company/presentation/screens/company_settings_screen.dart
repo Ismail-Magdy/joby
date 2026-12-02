@@ -147,21 +147,21 @@ class CompanySettingsScreen extends StatelessWidget {
                   title: 'SUPPORT & INFO',
                   children: [
                     SettingsTileItem(
-                      icon: Icons.info_outline_rounded,
+                      icon: "assets/svgs/about-us.svg",
                       title: 'About Us',
                       subtitle: 'Learn More About JOBY',
                       onTap: () => context.pushNamed(Routes.aboutUsScreen),
                     ),
                     SettingsTileItem(
-                      icon: Icons.chat_bubble_outline_rounded,
+                      icon: "assets/svgs/advice.svg",
                       title: 'Feedback?',
                       onTap: () => context.pushNamed(Routes.feedBackScreen),
                     ),
                     SettingsTileItem(
-                      icon: Icons.star_outline_rounded,
+                      icon: "assets/svgs/star.svg",
                       title: 'Rate App',
                       subtitle: state.savedRating != null
-                          ? 'You Rated JOBY ${state.savedRating!.rating}/5'
+                          ? 'You Rated JOBY ${state.savedRating!.rating} Of 5'
                           : 'Rate Your Experience With JOBY',
                       onTap: () => _openRateAppDialog(context, state),
                     ),

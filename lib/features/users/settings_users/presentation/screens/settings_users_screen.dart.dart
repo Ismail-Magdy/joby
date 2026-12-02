@@ -129,7 +129,8 @@ class SettingsUsersScreen extends StatelessWidget {
                   title: "ACCOUNT & PRIVACY",
                   children: [
                     SettingsTileItem(
-                      icon: Icons.visibility_outlined,
+                      //
+                      icon: "assets/svgs/profile_visibilty.svg",
                       title: "Profile Visibility",
                       subtitle: "Allow Companies To Discover Your Profile",
                       trailing: Switch.adaptive(
@@ -151,7 +152,7 @@ class SettingsUsersScreen extends StatelessWidget {
                   title: "PREFERENCES",
                   children: [
                     SettingsTileItem(
-                      icon: Icons.notifications_active_outlined,
+                      icon: "assets/svgs/notification.svg",
                       title: 'Daily Notifications',
                       subtitle:
                           'Receive Daily Check In, Mini Game, and Profile View Reminders',
@@ -172,21 +173,21 @@ class SettingsUsersScreen extends StatelessWidget {
                   title: 'SUPPORT & INFO',
                   children: [
                     SettingsTileItem(
-                      icon: Icons.info_outline_rounded,
+                      icon: "assets/svgs/about-us.svg",
                       title: 'About Us',
                       subtitle: 'Learn More About JOBY',
                       onTap: () => context.pushNamed(Routes.aboutUsScreen),
                     ),
                     SettingsTileItem(
-                      icon: Icons.chat_bubble_outline_rounded,
+                      icon: "assets/svgs/advice.svg",
                       title: 'Feedback?',
                       onTap: () => context.pushNamed(Routes.feedBackScreen),
                     ),
                     SettingsTileItem(
-                      icon: Icons.star_outline_rounded,
+                      icon: "assets/svgs/star.svg",
                       title: 'Rate App',
                       subtitle: state.savedRating != null
-                          ? 'You rated JOBY ${state.savedRating!.rating}/5'
+                          ? "You rated JOBY ${state.savedRating!.rating} Of 5"
                           : 'Rate Your Experience With JOBY',
                       onTap: () => _openRateAppDialog(context, state),
                     ),
