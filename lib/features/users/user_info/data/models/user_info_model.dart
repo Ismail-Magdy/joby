@@ -15,6 +15,10 @@ class UserInfoModel {
   final String? cvUrl;
   final String? avatarUrl;
   final int totalPoints;
+  final int profileCrowns;
+  final List<String> unlockedPets;
+  final List<String> activePets;
+  final Map<String, String> gamesPlayedDates;
   final String? lastCheckIn;
   final String locationName;
   final double latitude;
@@ -34,6 +38,10 @@ class UserInfoModel {
     this.cvUrl,
     this.avatarUrl,
     this.totalPoints = 0,
+    this.profileCrowns = 0,
+    this.unlockedPets = const [],
+    this.activePets = const [],
+    this.gamesPlayedDates = const {},
     this.lastCheckIn,
     required this.locationName,
     required this.latitude,
@@ -54,6 +62,10 @@ class UserInfoModel {
     String? cvUrl,
     String? avatarUrl,
     int? totalPoints,
+    int? profileCrowns,
+    List<String>? unlockedPets,
+    List<String>? activePets,
+    Map<String, String>? gamesPlayedDates,
     String? lastCheckIn,
     String? locationName,
     double? latitude,
@@ -73,6 +85,10 @@ class UserInfoModel {
       cvUrl: cvUrl ?? this.cvUrl,
       avatarUrl: avatarUrl ?? this.avatarUrl,
       totalPoints: totalPoints ?? this.totalPoints,
+      profileCrowns: profileCrowns ?? this.profileCrowns,
+      unlockedPets: unlockedPets ?? this.unlockedPets,
+      activePets: activePets ?? this.activePets,
+      gamesPlayedDates: gamesPlayedDates ?? this.gamesPlayedDates,
       lastCheckIn: lastCheckIn ?? this.lastCheckIn,
       locationName: locationName ?? this.locationName,
       latitude: latitude ?? this.latitude,
@@ -101,11 +117,28 @@ class UserInfoModel {
       if (cvUrl != null) "cv_url": cvUrl,
       if (avatarUrl != null) "avatar_url": avatarUrl,
       "total_points": totalPoints,
+      "profile_crowns": profileCrowns,
       if (lastCheckIn != null) "last_check_in": lastCheckIn,
       "location_name": LocationHelper.normalizeLocationName(locationName),
       "latitude": latitude,
       "longitude": longitude,
     };
+  }
+
+  static List<String> _parseStringList(dynamic raw) {
+    if (raw is List) {
+      return raw.map((e) => e.toString()).toList();
+    }
+    return const [];
+  }
+
+  static Map<String, String> _parseStringMap(dynamic raw) {
+    if (raw is Map) {
+      return raw.map(
+        (key, value) => MapEntry(key.toString(), value?.toString() ?? ""),
+      );
+    }
+    return const {};
   }
 
   static String _normalizeLabel(dynamic raw) {
@@ -128,7 +161,11 @@ class UserInfoModel {
       behance: json["behance"],
       cvUrl: json["cv_url"],
       avatarUrl: json["avatar_url"],
-      totalPoints: json["total_points"] ?? 0,
+      totalPoints: (json["total_points"] as num?)?.toInt() ?? 0,
+      profileCrowns: (json["profile_crowns"] as num?)?.toInt() ?? 0,
+      unlockedPets: _parseStringList(json["unlocked_pets"]),
+      activePets: _parseStringList(json["active_pets"]),
+      gamesPlayedDates: _parseStringMap(json["games_played_dates"]),
       lastCheckIn: json["last_check_in"],
       locationName: LocationHelper.normalizeLocationName(
         json["location_name"] ?? "",

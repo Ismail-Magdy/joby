@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:joby/core/helpers/spacing.dart';
 import 'package:joby/core/themes/app_colors.dart';
+import 'package:joby/core/widgets/profile_crown_icon.dart';
 import 'package:joby/features/company/home/presentation/widgets/preview_chip_widget.dart';
 import 'package:joby/features/users/user_info/data/models/user_info_model.dart';
 
@@ -235,11 +236,31 @@ class SeekerPreviewOverlayState extends State<SeekerPreviewOverlay>
                             ),
                           //
                           if (seeker.level.isNotEmpty) SizedBox(width: 12.w),
-                          // Points chip
-                          PreviewChipWidget(
-                            icon: Icons.stars_rounded,
-                            label: "${seeker.totalPoints} pts",
-                            isPrimary: true,
+                          // Profile Crowns chip
+                          Container(
+                            padding: .symmetric(
+                              horizontal: 14.w,
+                              vertical: 8.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryColor,
+                              borderRadius: .circular(12.r),
+                            ),
+                            child: Row(
+                              mainAxisSize: .min,
+                              children: [
+                                ProfileCrownIcon(size: 16.w),
+                                SizedBox(width: 6.w),
+                                Text(
+                                  "${seeker.profileCrowns}",
+                                  style: TextStyle(
+                                    fontSize: 13.sp,
+                                    fontWeight: .w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),

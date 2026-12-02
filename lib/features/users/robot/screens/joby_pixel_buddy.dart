@@ -7,14 +7,25 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class JobyPixelBuddy extends StatefulWidget {
-  const JobyPixelBuddy({super.key});
+  final String? externalSpeech;
+  final bool? externalFacingRight;
+  final bool pauseRoam;
+  final ValueChanged<Offset>? onPositionChanged;
+
+  const JobyPixelBuddy({
+    super.key,
+    this.externalSpeech,
+    this.externalFacingRight,
+    this.pauseRoam = false,
+    this.onPositionChanged,
+  });
 
   @override
   State<JobyPixelBuddy> createState() => _JobyPixelBuddyState();
 }
 
 // Expression states
-enum _BuddyExpression { idle, jumping, annoyed, pleading, resigned, wheee }
+enum _BuddyExpression { idle, jumping, pleading, resigned, wheee }
 
 // Movement types
 enum _MoveType { cornerPeek, centerHop, crossDash, diagonalLeap }
@@ -180,7 +191,14 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
   }
 
   void _performRoam() {
-    if (_paused || _isDragging || _isFlinging || !mounted) return;
+    if (_paused ||
+        _isDragging ||
+        _isFlinging ||
+        widget.pauseRoam ||
+        !mounted) {
+      if (widget.pauseRoam) _scheduleRoam();
+      return;
+    }
 
     final bounds = _screenBounds();
     final screenW = MediaQuery.of(context).size.width;
@@ -261,6 +279,7 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
           _posY = ty;
           _expression = .idle;
         });
+        widget.onPositionChanged?.call(Offset(_posX, _posY));
       }
     });
   }
@@ -304,6 +323,7 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
       }
       _dragTilt = (details.delta.dx * 0.025).clamp(-0.35, 0.35);
     });
+    widget.onPositionChanged?.call(Offset(_posX, _posY));
   }
 
   void _onPanEnd(DragEndDetails details) {
@@ -419,12 +439,14 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
         _posY = nextY;
         _expression = _BuddyExpression.idle;
       });
+      widget.onPositionChanged?.call(Offset(_posX, _posY));
       _scheduleRoam();
     } else {
       setState(() {
         _posX = nextX;
         _posY = nextY;
       });
+      widget.onPositionChanged?.call(Offset(_posX, _posY));
     }
   }
 
@@ -517,6 +539,8 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
             (_moveController.isAnimating || _isDragging || _isFlinging)
             ? 0.0
             : _bounceAnim.value;
+        final activeSpeech = widget.externalSpeech ?? _speechWord;
+        final facing = widget.externalFacingRight ?? _facingRight;
 
         return Positioned(
           left: currentX,
@@ -536,15 +560,15 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
                   _squashY.value,
                   1.0,
                 ),
-                child: Transform.flip(
-                  flipX: !_facingRight,
-                  child: Column(
-                    mainAxisSize: .min,
-                    children: [
-                      // Speech bubble
-                      if (_speechWord != null) _buildSpeechBubble(_speechWord!),
-                      // Pixel buddy
-                      SizedBox(
+                child: Column(
+                  mainAxisSize: .min,
+                  children: [
+                    // Speech bubble
+                    if (activeSpeech != null) _buildSpeechBubble(activeSpeech),
+                    // Pixel buddy
+                    Transform.flip(
+                      flipX: !facing,
+                      child: SizedBox(
                         width: _buddySize,
                         height: _buddySize,
                         child: CustomPaint(
@@ -559,8 +583,8 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
                           ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -659,11 +683,6 @@ class _BuddyPainter extends CustomPainter {
         pixel(4, 2, white);
         break;
 
-      case _BuddyExpression.annoyed:
-        pixel(3, 2, darkNavy);
-        pixel(4, 2, darkNavy);
-        break;
-
       case _BuddyExpression.pleading:
         pixel(3, 2, white);
         pixel(4, 2, white);
@@ -690,11 +709,6 @@ class _BuddyPainter extends CustomPainter {
       case _BuddyExpression.jumping:
         pixel(3, 3, gold);
         pixel(4, 3, gold);
-        break;
-
-      case _BuddyExpression.annoyed:
-        pixel(3, 3, darkNavy);
-        pixel(4, 3, darkNavy);
         break;
 
       case _BuddyExpression.pleading:

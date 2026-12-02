@@ -17,6 +17,60 @@ class GamesRepoImpl implements GamesRepo {
 
   static const String _prefPrefix = "joby_game_last_played_";
 
+  String _todayDateKey() {
+    final now = DateTime.now();
+    final m = now.month.toString().padLeft(2, '0');
+    final d = now.day.toString().padLeft(2, '0');
+    return "${now.year}-$m-$d";
+  }
+
+  DateTime? _parseStoredDate(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return null;
+    final parsed = DateTime.tryParse(raw.trim());
+    if (parsed == null) return null;
+    return parsed.isUtc ? parsed.toLocal() : parsed;
+  }
+
+  Future<Map<String, String>> _fetchServerPlayedDates() async {
+    try {
+      final userId = supabaseClient.auth.currentUser?.id;
+      if (userId == null) return {};
+
+      final data = await supabaseClient
+          .from("seekers")
+          .select("games_played_dates")
+          .eq("id", userId)
+          .maybeSingle();
+
+      final raw = data?["games_played_dates"];
+      if (raw is Map) {
+        return raw.map(
+          (k, v) => MapEntry(k.toString(), v?.toString() ?? ""),
+        );
+      }
+    } catch (_) {
+      // Fall back cleanly to local cache when offline
+    }
+    return {};
+  }
+
+  Future<void> _saveServerPlayedDate(String gameId, String dateStr) async {
+    try {
+      final userId = supabaseClient.auth.currentUser?.id;
+      if (userId == null) return;
+
+      final existing = await _fetchServerPlayedDates();
+      final updated = {...existing, gameId: dateStr};
+
+      await supabaseClient
+          .from("seekers")
+          .update({"games_played_dates": updated})
+          .eq("id", userId);
+    } catch (_) {
+      // Local cache already saved; server sync will retry next play
+    }
+  }
+
   GamesRepoImpl({
     required this.supabaseClient,
     required this.sharedPrefs,
@@ -88,13 +142,24 @@ class GamesRepoImpl implements GamesRepo {
   getCooldownStatuses() async {
     try {
       final games = getAvailableGames();
+      final serverDates = await _fetchServerPlayedDates();
       final Map<String, GameCooldownStatus> statusMap = {};
 
       for (final game in games) {
-        final lastPlayedStr = sharedPrefs.getString("$_prefPrefix${game.id}");
-        DateTime? lastPlayed;
-        if (lastPlayedStr != null) {
-          lastPlayed = DateTime.tryParse(lastPlayedStr);
+        final localDate = _parseStoredDate(
+          sharedPrefs.getString("$_prefPrefix${game.id}"),
+        );
+        final serverDate = _parseStoredDate(serverDates[game.id]);
+
+        // Use the most recent date between server and local cache
+        DateTime? lastPlayed = localDate;
+        if (serverDate != null &&
+            (lastPlayed == null || serverDate.isAfter(lastPlayed))) {
+          lastPlayed = serverDate;
+          await sharedPrefs.setString(
+            "$_prefPrefix${game.id}",
+            serverDates[game.id]!,
+          );
         }
 
         statusMap[game.id] = GameCooldownStatus(
@@ -119,11 +184,13 @@ class GamesRepoImpl implements GamesRepo {
     return result.fold(
       (error) => Left(error),
       (newTotalPoints) async {
-        // Record cooldown locally in SharedPreferences
+        final todayStr = _todayDateKey();
+        // Record cooldown locally and sync to Supabase games_played_dates
         await sharedPrefs.setString(
           "$_prefPrefix$gameId",
           DateTime.now().toIso8601String(),
         );
+        await _saveServerPlayedDate(gameId, todayStr);
         return Right(newTotalPoints);
       },
     );

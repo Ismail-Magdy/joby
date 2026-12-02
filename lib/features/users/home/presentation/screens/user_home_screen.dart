@@ -332,9 +332,9 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                           ),
                           //
                           verticalSpace(15),
-                          // Total Points
+                          // Profile Crowns
                           HomeTotalPointsContainer(
-                            text: user.totalPoints.toString(),
+                            text: user.profileCrowns.toString(),
                           ),
                           //
                           verticalSpace(15),

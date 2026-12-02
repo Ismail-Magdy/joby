@@ -11,7 +11,6 @@ import "package:joby/core/themes/app_colors.dart";
 import "package:joby/core/widgets/custom_app_bar_without_leading.dart";
 import "package:joby/core/widgets/exit_confirmation_wrapper.dart";
 import "package:joby/core/widgets/custom_feedback_dialog.dart";
-import "package:joby/core/widgets/mandatory_location_gate.dart";
 import "package:joby/features/users/user_info/presentation/components/step_four_content.dart";
 import "package:joby/features/users/user_info/presentation/components/step_one_content.dart";
 import "package:joby/features/users/user_info/presentation/components/step_three_content.dart";
@@ -297,6 +296,7 @@ class _UserInfoScreenState extends State<UserInfoScreen>
         setState(
           () => _locationName = "Location Permissions Permanently Denied",
         );
+        _showLocationSettingsDialog();
       }
       return;
     }
@@ -509,15 +509,34 @@ class _UserInfoScreenState extends State<UserInfoScreen>
     }
   }
 
+  void _showLocationSettingsDialog() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text("Location Permission Required"),
+        content: const Text(
+          "Location access is permanently denied. Please enable Location in Settings to complete your profile.",
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text("Cancel"),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              Geolocator.openAppSettings();
+            },
+            child: const Text("Settings"),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return MandatoryLocationGate(
-      onLocationReady: () {
-        if (!_hasValidLocation) {
-          _determinePosition();
-        }
-      },
-      child: ExitConfirmationWrapper(
+    return ExitConfirmationWrapper(
         child: Scaffold(
           backgroundColor: Colors.white,
           // App Bar
@@ -785,7 +804,6 @@ class _UserInfoScreenState extends State<UserInfoScreen>
             },
           ),
         ),
-      ),
     );
   }
 }
