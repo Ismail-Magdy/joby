@@ -58,7 +58,7 @@ class CompanyHomeRepoImpl implements CompanyHomeRepo {
       final to = from + pageSize - 1;
 
       final response = await query
-          .order("total_points", ascending: false)
+          .order("profile_crowns", ascending: false)
           .range(from, to);
 
       final dataList = List<Map<String, dynamic>>.from(response as List);
@@ -104,7 +104,7 @@ class CompanyHomeRepoImpl implements CompanyHomeRepo {
           .from("seekers")
           .select()
           .inFilter("id", ids.toList())
-          .order("total_points", ascending: false);
+          .order("profile_crowns", ascending: false);
 
       final dataList = List<Map<String, dynamic>>.from(response as List);
       final seekers = dataList

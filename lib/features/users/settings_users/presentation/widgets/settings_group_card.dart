@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:joby/core/helpers/spacing.dart';
 import 'package:joby/core/themes/app_colors.dart';
 
@@ -74,7 +75,7 @@ class SettingsGroupCard extends StatelessWidget {
 }
 
 class SettingsTileItem extends StatelessWidget {
-  final IconData icon;
+  final String icon;
   final String title;
   final String? subtitle;
   final Widget? trailing;
@@ -99,12 +100,18 @@ class SettingsTileItem extends StatelessWidget {
           children: [
             Container(
               width: 40.w,
-              height: 40.w,
+              height: 40.h,
               decoration: BoxDecoration(
                 color: AppColors.primaryColor.withValues(alpha: 0.08),
                 borderRadius: .circular(12.r),
               ),
-              child: Icon(icon, color: AppColors.primaryColor, size: 20.sp),
+              child: SvgPicture.asset(
+                icon,
+                colorFilter: .mode(AppColors.primaryColor, .srcIn),
+                height: 10.h,
+                width: 10.w,
+                fit: .none,
+              ),
             ),
             horizontalSpace(14),
             Expanded(

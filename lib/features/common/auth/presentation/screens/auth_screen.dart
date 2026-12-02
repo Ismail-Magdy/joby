@@ -207,6 +207,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       verticalSpace(10),
                       //
                       Text(
+                        textAlign: .center,
                         "Go Ahead and Set Up Your Account",
                         style: TextStyle(
                           fontSize: 14.sp,

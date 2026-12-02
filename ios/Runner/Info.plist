@@ -96,12 +96,21 @@
         <key>NSLocationAlwaysUsageDescription</key>
         <string>This app requires location access to maintain your location services.</string>
 
+        <!-- Background Modes -->
+        <key>UIBackgroundModes</key>
+        <array>
+            <string>fetch</string>
+            <string>remote-notification</string>
+        </array>
+
         <!-- URL Launcher Queries -->
         <key>LSApplicationQueriesSchemes</key>
         <array>
             <string>whatsapp</string>
             <string>https</string>
             <string>http</string>
+            <string>mailto</string>
+            <string>tel</string>
         </array>
     </dict>
 </plist>

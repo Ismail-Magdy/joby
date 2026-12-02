@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:joby/core/di/dependency_injection.dart';
 import 'package:joby/core/helpers/extensions.dart';
 import 'package:joby/core/helpers/spacing.dart';
@@ -147,21 +148,21 @@ class CompanySettingsScreen extends StatelessWidget {
                   title: 'SUPPORT & INFO',
                   children: [
                     SettingsTileItem(
-                      icon: Icons.info_outline_rounded,
+                      icon: "assets/svgs/about-us.svg",
                       title: 'About Us',
                       subtitle: 'Learn More About JOBY',
                       onTap: () => context.pushNamed(Routes.aboutUsScreen),
                     ),
                     SettingsTileItem(
-                      icon: Icons.chat_bubble_outline_rounded,
+                      icon: "assets/svgs/advice.svg",
                       title: 'Feedback?',
                       onTap: () => context.pushNamed(Routes.feedBackScreen),
                     ),
                     SettingsTileItem(
-                      icon: Icons.star_outline_rounded,
+                      icon: "assets/svgs/star.svg",
                       title: 'Rate App',
                       subtitle: state.savedRating != null
-                          ? 'You Rated JOBY ${state.savedRating!.rating}/5'
+                          ? 'You Rated JOBY ${state.savedRating!.rating} Of 5'
                           : 'Rate Your Experience With JOBY',
                       onTap: () => _openRateAppDialog(context, state),
                     ),
@@ -178,17 +179,16 @@ class CompanySettingsScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: Colors.red.withValues(alpha: 0.08),
                       borderRadius: .circular(16.r),
-                      border: Border.all(
-                        color: Colors.red.withValues(alpha: 0.25),
-                      ),
+                      border: .all(color: Colors.red.withValues(alpha: 0.25)),
                     ),
                     child: Row(
                       mainAxisAlignment: .center,
                       children: [
-                        Icon(
-                          Icons.logout_rounded,
-                          color: Colors.red.shade600,
-                          size: 20.sp,
+                        SvgPicture.asset(
+                          "assets/svgs/logout.svg",
+                          colorFilter: .mode(Colors.red.shade600, .srcIn),
+                          height: 20.h,
+                          width: 20.w,
                         ),
                         horizontalSpace(8),
                         Text(

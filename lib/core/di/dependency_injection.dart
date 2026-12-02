@@ -30,6 +30,9 @@ import '../../features/users/points/manager/points_cubit.dart';
 import '../../features/users/games/data/repos/games_repo.dart';
 import '../../features/users/games/data/repos/games_repo_impl.dart';
 import '../../features/users/games/manager/games_cubit.dart';
+import '../../features/users/store/data/repos/store_repo.dart';
+import '../../features/users/store/data/repos/store_repo_impl.dart';
+import '../../features/users/store/manager/store_cubit.dart';
 import '../../features/users/settings_users/data/repos/settings_users_repo.dart';
 import '../../features/users/settings_users/data/repos/settings_users_repo_impl.dart';
 import '../../features/users/settings_users/manager/settings_users_cubit.dart';
@@ -141,6 +144,20 @@ Future<void> initGetIt() async {
   getIt.registerFactory<GamesCubit>(
     () => GamesCubit(
       gamesRepo: getIt<GamesRepo>(),
+      pointsRepo: getIt<PointsRepo>(),
+    ),
+  );
+
+  /// Store & Pixel Pets Feature
+  getIt.registerLazySingleton<StoreRepo>(
+    () => StoreRepoImpl(
+      supabaseClient: getIt<SupabaseClient>(),
+      pointsRepo: getIt<PointsRepo>(),
+    ),
+  );
+  getIt.registerFactory<StoreCubit>(
+    () => StoreCubit(
+      storeRepo: getIt<StoreRepo>(),
       pointsRepo: getIt<PointsRepo>(),
     ),
   );

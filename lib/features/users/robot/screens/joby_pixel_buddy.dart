@@ -6,19 +6,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// Interactive pixel-art mascot that roams the Job Seeker screens.
-///
-/// Supports 3-stage tap escalation and interactive touch drag/fling physics
-/// with screen-edge ricochet and squash-and-stretch impact.
 class JobyPixelBuddy extends StatefulWidget {
-  const JobyPixelBuddy({super.key});
+  final String? externalSpeech;
+  final bool? externalFacingRight;
+  final bool pauseRoam;
+  final ValueChanged<Offset>? onPositionChanged;
+
+  const JobyPixelBuddy({
+    super.key,
+    this.externalSpeech,
+    this.externalFacingRight,
+    this.pauseRoam = false,
+    this.onPositionChanged,
+  });
 
   @override
   State<JobyPixelBuddy> createState() => _JobyPixelBuddyState();
 }
 
 // Expression states
-enum _BuddyExpression { idle, jumping, annoyed, pleading, resigned, wheee }
+enum _BuddyExpression { idle, jumping, pleading, resigned, wheee }
 
 // Movement types
 enum _MoveType { cornerPeek, centerHop, crossDash, diagonalLeap }
@@ -184,7 +191,14 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
   }
 
   void _performRoam() {
-    if (_paused || _isDragging || _isFlinging || !mounted) return;
+    if (_paused ||
+        _isDragging ||
+        _isFlinging ||
+        widget.pauseRoam ||
+        !mounted) {
+      if (widget.pauseRoam) _scheduleRoam();
+      return;
+    }
 
     final bounds = _screenBounds();
     final screenW = MediaQuery.of(context).size.width;
@@ -265,6 +279,7 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
           _posY = ty;
           _expression = .idle;
         });
+        widget.onPositionChanged?.call(Offset(_posX, _posY));
       }
     });
   }
@@ -308,6 +323,7 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
       }
       _dragTilt = (details.delta.dx * 0.025).clamp(-0.35, 0.35);
     });
+    widget.onPositionChanged?.call(Offset(_posX, _posY));
   }
 
   void _onPanEnd(DragEndDetails details) {
@@ -368,8 +384,10 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
     if (_lastFlingElapsed == Duration.zero) {
       dt = 1 / 60;
     } else {
-      dt = ((elapsed - _lastFlingElapsed).inMicroseconds / 1000000.0)
-          .clamp(0.001, 0.05);
+      dt = ((elapsed - _lastFlingElapsed).inMicroseconds / 1000000.0).clamp(
+        0.001,
+        0.05,
+      );
     }
     _lastFlingElapsed = elapsed;
 
@@ -421,16 +439,18 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
         _posY = nextY;
         _expression = _BuddyExpression.idle;
       });
+      widget.onPositionChanged?.call(Offset(_posX, _posY));
       _scheduleRoam();
     } else {
       setState(() {
         _posX = nextX;
         _posY = nextY;
       });
+      widget.onPositionChanged?.call(Offset(_posX, _posY));
     }
   }
 
-  // TAP ESCALATION (3 stages only)
+  // TAP ESCALATION (2 stages only)
 
   void _onTap() {
     if (_paused || _isDragging) return;
@@ -446,18 +466,12 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
 
     switch (_tapStage) {
       case 1:
-        setState(() => _expression = _BuddyExpression.annoyed);
-        _showSpeech('Hey');
-        _playAudio('hamo_beka.mp3');
-        break;
-
-      case 2:
         setState(() => _expression = _BuddyExpression.pleading);
-        _showSpeech('Stop');
+        _showSpeech('Mercy');
         _playAudio('er7m_omy.mp3');
         break;
 
-      case >= 3:
+      case >= 2:
         setState(() => _expression = _BuddyExpression.resigned);
         _showSpeech('Fine');
         _playAudio('mashy.mp3');
@@ -525,6 +539,8 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
             (_moveController.isAnimating || _isDragging || _isFlinging)
             ? 0.0
             : _bounceAnim.value;
+        final activeSpeech = widget.externalSpeech ?? _speechWord;
+        final facing = widget.externalFacingRight ?? _facingRight;
 
         return Positioned(
           left: currentX,
@@ -544,15 +560,15 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
                   _squashY.value,
                   1.0,
                 ),
-                child: Transform.flip(
-                  flipX: !_facingRight,
-                  child: Column(
-                    mainAxisSize: .min,
-                    children: [
-                      // Speech bubble
-                      if (_speechWord != null) _buildSpeechBubble(_speechWord!),
-                      // Pixel buddy
-                      SizedBox(
+                child: Column(
+                  mainAxisSize: .min,
+                  children: [
+                    // Speech bubble
+                    if (activeSpeech != null) _buildSpeechBubble(activeSpeech),
+                    // Pixel buddy
+                    Transform.flip(
+                      flipX: !facing,
+                      child: SizedBox(
                         width: _buddySize,
                         height: _buddySize,
                         child: CustomPaint(
@@ -567,8 +583,8 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
                           ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -667,11 +683,6 @@ class _BuddyPainter extends CustomPainter {
         pixel(4, 2, white);
         break;
 
-      case _BuddyExpression.annoyed:
-        pixel(3, 2, darkNavy);
-        pixel(4, 2, darkNavy);
-        break;
-
       case _BuddyExpression.pleading:
         pixel(3, 2, white);
         pixel(4, 2, white);
@@ -698,11 +709,6 @@ class _BuddyPainter extends CustomPainter {
       case _BuddyExpression.jumping:
         pixel(3, 3, gold);
         pixel(4, 3, gold);
-        break;
-
-      case _BuddyExpression.annoyed:
-        pixel(3, 3, darkNavy);
-        pixel(4, 3, darkNavy);
         break;
 
       case _BuddyExpression.pleading:
