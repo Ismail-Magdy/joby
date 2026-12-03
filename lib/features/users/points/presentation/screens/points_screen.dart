@@ -71,7 +71,7 @@ class PointsScreen extends StatelessWidget {
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 20.sp,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: .bold,
                                 fontFamily: "BrunoAceSC",
                               ),
                             ),
@@ -202,38 +202,31 @@ class PointsScreen extends StatelessWidget {
                     verticalSpace(20),
                     //
                     const PointsBenefitCard(
-                      title: "Daily Check in Boost",
+                      title: "Daily Mini Games",
                       description:
-                          "Open The App Daily to Instantly Receive 10 Points. Consistency is Key",
+                          "Play All 4 Daily Mini Games For Bonus Points. Resets Every Night At 12:00 AM",
+                      icon: Ionicons.gameControllerOutline,
+                    ),
+                    //
+                    const PointsBenefitCard(
+                      title: "Daily Check In Streak",
+                      description:
+                          "Open The App Daily To Collect 10 Points And Maintain Your Active Streak",
                       icon: Ionicons.calendarOutline,
                     ),
                     //
                     const PointsBenefitCard(
-                      title: "Top Priority",
+                      title: "Mint Profile Crowns",
                       description:
-                          "Profiles with Higher Point Totals Rank at The Top of The List",
-                      icon: Ionicons.trendingUpOutline,
+                          "Spend 100 Points In The Store To Mint 1 Profile Crown And Rank Higher In Company Discovery",
+                      icon: Ionicons.trophyOutline,
                     ),
                     //
                     const PointsBenefitCard(
-                      title: "Trust Score",
+                      title: "Unlock Pixel Pets",
                       description:
-                          "A high Point Balance Proves You are an Active, Eager, and Committed Job Seeker",
-                      icon: Ionicons.shieldCheckmarkOutline,
-                    ),
-                    //
-                    const PointsBenefitCard(
-                      title: "Featured Profile Badge",
-                      description:
-                          "Accumulate Points to Earn the 'Active Talent' Badge, Making Your Resume Stand out in The Crowd",
-                      icon: Ionicons.ribbonOutline,
-                    ),
-                    //
-                    const PointsBenefitCard(
-                      title: "Unlock Premium Perks",
-                      description:
-                          "Keep Growing Your Balance to Eventually Unlock Future Rewards and Direct Communication with Recruiters",
-                      icon: Ionicons.diamondOutline,
+                          "Redeem 1,000 To 3,000 Points For Interactive Pixel Companions That Roam And Chat On Screen",
+                      icon: Ionicons.sparklesOutline,
                     ),
                     //
                     verticalSpace(90),

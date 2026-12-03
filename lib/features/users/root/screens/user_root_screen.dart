@@ -8,10 +8,10 @@ import "package:joby/features/users/robot/widgets/companion_stage.dart";
 import "package:joby/features/users/home/presentation/screens/user_home_screen.dart";
 import "package:joby/features/users/notification/services/local_notification_service.dart";
 import "package:joby/features/users/points/presentation/screens/points_screen.dart";
+import "package:joby/features/users/profile_views/manager/profile_views_cubit.dart";
 import "package:joby/features/users/settings_users/presentation/screens/settings_users_screen.dart.dart";
 import "package:joby/features/users/store/manager/store_cubit.dart";
 import "package:joby/features/users/store/presentation/screens/store_screen.dart";
-import "package:joby/features/users/profile_views/presentation/screens/profile_views_screen.dart";
 import "../../../../core/helpers/spacing.dart";
 import "../../../../core/themes/app_colors.dart";
 
@@ -31,6 +31,14 @@ class _UserRootScreenState extends State<UserRootScreen> {
     getIt<LocalNotificationService>().syncUserNotifications(
       requestPermissionIfNeeded: true,
     );
+    context.read<ProfileViewsCubit>().fetchViews();
+  }
+
+  void _onTabSelected(int index) {
+    setState(() => currentIndex = index);
+    if (index == 3) {
+      context.read<ProfileViewsCubit>().markSettingsTabOpened();
+    }
   }
 
   @override
@@ -50,7 +58,6 @@ class _UserRootScreenState extends State<UserRootScreen> {
                   create: (_) => getIt<StoreCubit>()..loadStore(),
                   child: const StoreScreen(),
                 ),
-                const ProfileViewsScreen(),
                 const SettingsUsersScreen(),
               ],
             ),
@@ -92,16 +99,18 @@ class _UserRootScreenState extends State<UserRootScreen> {
                     title: "Store",
                   ),
                   //
-                  _navItem(
-                    index: 3,
-                    icon: "assets/svgs/eye.svg",
-                    title: "Views",
-                  ),
-                  //
-                  _navItem(
-                    index: 4,
-                    icon: "assets/svgs/settings.svg",
-                    title: "Settings",
+                  ValueListenableBuilder<bool>(
+                    valueListenable: context
+                        .read<ProfileViewsCubit>()
+                        .hasUnseenForSettingsTab,
+                    builder: (context, hasUnseen, _) {
+                      return _navItem(
+                        index: 3,
+                        icon: "assets/svgs/settings.svg",
+                        title: "Settings",
+                        showDot: hasUnseen,
+                      );
+                    },
                   ),
                   //
                 ],
@@ -123,7 +132,7 @@ class _UserRootScreenState extends State<UserRootScreen> {
     final isSelected = currentIndex == index;
 
     return GestureDetector(
-      onTap: () => setState(() => currentIndex = index),
+      onTap: () => _onTabSelected(index),
       child: Column(
         mainAxisAlignment: .center,
         children: [
@@ -166,39 +175,58 @@ class _UserRootScreenState extends State<UserRootScreen> {
     required int index,
     required String icon,
     required String title,
+    bool showDot = false,
   }) {
     final isSelected = currentIndex == index;
 
     return GestureDetector(
-      onTap: () => setState(() => currentIndex = index),
+      onTap: () => _onTabSelected(index),
       child: Column(
         mainAxisAlignment: .center,
         children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 50),
-            curve: Curves.easeInOut,
-            height: isSelected ? 38.h : 35.h,
-            width: isSelected ? 38.w : 35.w,
-            // Hover circle
-            decoration: BoxDecoration(
-              shape: .circle,
-              color: isSelected
-                  ? const Color(0xffB9E5E8).withValues(alpha: 0.4)
-                  : Colors.transparent,
-            ),
-            // Icon
-            child: Center(
-              child: AnimatedScale(
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              AnimatedContainer(
                 duration: const Duration(milliseconds: 50),
-                scale: isSelected ? 1.1 : 1.0,
-                child: SvgPicture.asset(
-                  icon,
-                  height: 20.h,
-                  colorFilter: const .mode(Colors.white, .srcIn),
+                curve: Curves.easeInOut,
+                height: isSelected ? 38.h : 35.h,
+                width: isSelected ? 38.w : 35.w,
+                // Hover circle
+                decoration: BoxDecoration(
+                  shape: .circle,
+                  color: isSelected
+                      ? const Color(0xffB9E5E8).withValues(alpha: 0.4)
+                      : Colors.transparent,
+                ),
+                // Icon
+                child: Center(
+                  child: AnimatedScale(
+                    duration: const Duration(milliseconds: 50),
+                    scale: isSelected ? 1.1 : 1.0,
+                    child: SvgPicture.asset(
+                      icon,
+                      height: 20.h,
+                      colorFilter: const .mode(Colors.white, .srcIn),
+                    ),
+                  ),
                 ),
               ),
-            ),
-            //
+              if (showDot)
+                Positioned(
+                  top: 2.h,
+                  right: 2.w,
+                  child: Container(
+                    width: 8.w,
+                    height: 8.w,
+                    decoration: BoxDecoration(
+                      color: Colors.redAccent,
+                      shape: .circle,
+                      border: .all(color: AppColors.primaryColor, width: 1.2),
+                    ),
+                  ),
+                ),
+            ],
           ),
           //
           verticalSpace(isSelected ? 2 : 2.5),

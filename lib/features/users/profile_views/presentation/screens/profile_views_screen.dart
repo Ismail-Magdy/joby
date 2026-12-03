@@ -7,7 +7,7 @@ import 'package:ionicons/ionicons.dart';
 import 'package:joby/core/themes/app_colors.dart';
 import 'package:joby/core/helpers/spacing.dart';
 import 'package:joby/core/widgets/app_skeletonizer.dart';
-import 'package:joby/core/widgets/custom_app_bar_without_leading.dart';
+import 'package:joby/core/widgets/custom_app_bar.dart';
 import 'package:joby/core/widgets/error_screen.dart';
 import 'package:joby/features/users/profile_views/manager/profile_views_cubit.dart';
 import 'package:joby/features/users/profile_views/manager/profile_views_state.dart';
@@ -43,7 +43,7 @@ class _ProfileViewsScreenState extends State<ProfileViewsScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       //
-      appBar: CustomAppBarWithoutLeading(text: "Profile Views"),
+      appBar: const CustomAppBar(text: "Profile Views"),
       //
       body: SafeArea(
         child: BlocBuilder<ProfileViewsCubit, ProfileViewsState>(

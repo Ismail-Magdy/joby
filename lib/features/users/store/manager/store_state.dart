@@ -11,12 +11,14 @@ class StoreLoaded extends StoreState {
   final bool isActionBusy;
   final String? actionMessage;
   final bool isError;
+  final bool shouldCelebrate;
 
   StoreLoaded({
     required this.snapshot,
     this.isActionBusy = false,
     this.actionMessage,
     this.isError = false,
+    this.shouldCelebrate = false,
   });
 
   StoreLoaded copyWith({
@@ -24,12 +26,14 @@ class StoreLoaded extends StoreState {
     bool? isActionBusy,
     String? actionMessage,
     bool? isError,
+    bool? shouldCelebrate,
   }) {
     return StoreLoaded(
       snapshot: snapshot ?? this.snapshot,
       isActionBusy: isActionBusy ?? this.isActionBusy,
       actionMessage: actionMessage,
       isError: isError ?? false,
+      shouldCelebrate: shouldCelebrate ?? false,
     );
   }
 }

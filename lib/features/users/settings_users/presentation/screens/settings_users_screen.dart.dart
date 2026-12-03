@@ -10,6 +10,8 @@ import 'package:joby/core/themes/app_colors.dart';
 import 'package:joby/core/widgets/custom_app_bar_without_leading.dart';
 import 'package:joby/core/widgets/custom_feedback_dialog.dart';
 import 'package:joby/features/users/notification/services/local_notification_service.dart';
+import 'package:joby/features/users/profile_views/manager/profile_views_cubit.dart';
+import 'package:joby/features/users/profile_views/presentation/screens/profile_views_screen.dart';
 import 'package:joby/features/users/settings_users/presentation/widgets/settings_tile_item.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -91,6 +93,19 @@ class SettingsUsersScreen extends StatelessWidget {
     }
   }
 
+  void _openProfileViews(BuildContext context) {
+    final viewsCubit = context.read<ProfileViewsCubit>();
+    viewsCubit.markProfileViewsOpened();
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => BlocProvider.value(
+          value: viewsCubit,
+          child: const ProfileViewsScreen(),
+        ),
+      ),
+    );
+  }
+
   void _openRateAppDialog(BuildContext context, SettingsUsersState state) {
     final cubit = context.read<SettingsUsersCubit>();
     showDialog(
@@ -130,6 +145,50 @@ class SettingsUsersScreen extends StatelessWidget {
                 SettingsGroupCard(
                   title: "ACCOUNT & PRIVACY",
                   children: [
+                    ValueListenableBuilder<int>(
+                      valueListenable: context
+                          .read<ProfileViewsCubit>()
+                          .unseenViewsCount,
+                      builder: (context, unseenCount, _) {
+                        return SettingsTileItem(
+                          icon: "assets/svgs/eye.svg",
+                          title: "Profile Views",
+                          subtitle: "See Companies That Viewed Your Profile",
+                          onTap: () => _openProfileViews(context),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (unseenCount > 0) ...[
+                                Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 8.w,
+                                    vertical: 3.h,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.redAccent,
+                                    borderRadius: BorderRadius.circular(12.r),
+                                  ),
+                                  child: Text(
+                                    "$unseenCount",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11.sp,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                horizontalSpace(8),
+                              ],
+                              Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                size: 15.sp,
+                                color: Colors.grey.shade400,
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
                     SettingsTileItem(
                       //
                       icon: "assets/svgs/profile_visibilty.svg",

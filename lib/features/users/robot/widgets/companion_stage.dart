@@ -10,8 +10,6 @@ import 'package:joby/features/users/robot/widgets/pixel_pet_painter.dart';
 import 'package:joby/features/users/store/data/models/pixel_pet_model.dart';
 import 'package:joby/features/users/store/data/repos/store_repo.dart';
 
-/// Renders `JobyPixelBuddy` alongside up to 2 equipped `PixelPetModel`
-/// companions and coordinates proximity-based 2-step single-word conversations.
 class CompanionStage extends StatefulWidget {
   const CompanionStage({super.key});
 
@@ -22,7 +20,9 @@ class CompanionStage extends StatefulWidget {
 class _CompanionStageState extends State<CompanionStage> {
   final StoreRepo _storeRepo = getIt<StoreRepo>();
   StreamSubscription<List<String>>? _activePetsSub;
+  StreamSubscription<bool>? _buddyEnabledSub;
   List<String> _activePetIds = const [];
+  bool _buddyEnabled = true;
 
   // Shared positions for proximity dialogue detection
   final Map<String, Offset> _positions = {};
@@ -43,6 +43,8 @@ class _CompanionStageState extends State<CompanionStage> {
   void initState() {
     super.initState();
     _activePetIds = _storeRepo.currentActivePets;
+    _buddyEnabled = _storeRepo.currentBuddyEnabled;
+
     _activePetsSub = _storeRepo.activePetsStream.listen((pets) {
       if (mounted) {
         setState(() {
@@ -53,12 +55,23 @@ class _CompanionStageState extends State<CompanionStage> {
         });
       }
     });
+
+    _buddyEnabledSub = _storeRepo.buddyEnabledStream.listen((enabled) {
+      if (mounted) {
+        setState(() {
+          _buddyEnabled = enabled;
+          if (!enabled) _positions.remove('buddy');
+        });
+      }
+    });
+
     _storeRepo.fetchStoreSnapshot();
   }
 
   @override
   void dispose() {
     _activePetsSub?.cancel();
+    _buddyEnabledSub?.cancel();
     super.dispose();
   }
 
@@ -142,19 +155,32 @@ class _CompanionStageState extends State<CompanionStage> {
 
   @override
   Widget build(BuildContext context) {
+    // Strict mutual exclusivity: either JOBY Buddy solo OR up to 2 Pixel Pets.
+    if (_buddyEnabled) {
+      return Stack(
+        children: [
+          JobyPixelBuddy(
+            externalSpeech: _dialogueOverrides['buddy'],
+            externalFacingRight: _facingOverrides['buddy'],
+            pauseRoam: _dialogueOverrides.containsKey('buddy'),
+            onPositionChanged: (pos) => _onCompanionMoved('buddy', pos),
+          ),
+        ],
+      );
+    }
+
     final activeModels = _activePetIds
         .map(PixelPetModel.byId)
         .whereType<PixelPetModel>()
+        .take(2)
         .toList();
+
+    if (activeModels.isEmpty) {
+      return const SizedBox.shrink();
+    }
 
     return Stack(
       children: [
-        JobyPixelBuddy(
-          externalSpeech: _dialogueOverrides['buddy'],
-          externalFacingRight: _facingOverrides['buddy'],
-          pauseRoam: _dialogueOverrides.containsKey('buddy'),
-          onPositionChanged: (pos) => _onCompanionMoved('buddy', pos),
-        ),
         for (int i = 0; i < activeModels.length; i++)
           _PixelPetCompanion(
             key: ValueKey('pet_${activeModels[i].id}'),
@@ -400,8 +426,10 @@ class _PixelPetCompanionState extends State<_PixelPetCompanion>
     }
     final dt = _lastFlingElapsed == Duration.zero
         ? 1 / 60
-        : ((elapsed - _lastFlingElapsed).inMicroseconds / 1000000.0)
-            .clamp(0.001, 0.05);
+        : ((elapsed - _lastFlingElapsed).inMicroseconds / 1000000.0).clamp(
+            0.001,
+            0.05,
+          );
     _lastFlingElapsed = elapsed;
 
     final bounds = _screenBounds();
@@ -522,7 +550,7 @@ class _PixelPetCompanionState extends State<_PixelPetCompanion>
                           style: TextStyle(
                             fontFamily: 'BrunoAceSC',
                             fontSize: 10.sp,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: .bold,
                             color: const Color(0xFF0A2540),
                           ),
                         ),
@@ -536,7 +564,9 @@ class _PixelPetCompanionState extends State<_PixelPetCompanion>
                           painter: PixelPetPainter(
                             type: widget.pet.type,
                             isExcited:
-                                _isDragging || _isFlinging || activeSpeech != null,
+                                _isDragging ||
+                                _isFlinging ||
+                                activeSpeech != null,
                           ),
                         ),
                       ),
