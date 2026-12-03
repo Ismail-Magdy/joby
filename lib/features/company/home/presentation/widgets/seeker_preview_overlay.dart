@@ -2,9 +2,9 @@ import 'dart:ui';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:joby/core/helpers/spacing.dart';
 import 'package:joby/core/themes/app_colors.dart';
-import 'package:joby/core/widgets/profile_crown_icon.dart';
 import 'package:joby/features/company/home/presentation/widgets/preview_chip_widget.dart';
 import 'package:joby/features/users/user_info/data/models/user_info_model.dart';
 
@@ -249,8 +249,18 @@ class SeekerPreviewOverlayState extends State<SeekerPreviewOverlay>
                             child: Row(
                               mainAxisSize: .min,
                               children: [
-                                ProfileCrownIcon(size: 16.w),
+                                SvgPicture.asset(
+                                  "assets/svgs/profile_crown.svg",
+                                  width: 16.w,
+                                  height: 16.h,
+                                  colorFilter: const .mode(
+                                    AppColors.primaryColor,
+                                    .srcIn,
+                                  ),
+                                ),
+                                //
                                 SizedBox(width: 6.w),
+                                //
                                 Text(
                                   "${seeker.profileCrowns}",
                                   style: TextStyle(
