@@ -10,6 +10,7 @@ import 'package:joby/core/themes/app_colors.dart';
 import 'package:joby/core/widgets/custom_app_bar_without_leading.dart';
 import 'package:joby/core/widgets/custom_feedback_dialog.dart';
 import 'package:joby/features/users/notification/services/local_notification_service.dart';
+import 'package:joby/features/users/settings_users/presentation/widgets/settings_tile_item.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../manager/settings_users_cubit.dart';
@@ -174,7 +175,7 @@ class SettingsUsersScreen extends StatelessWidget {
                   title: 'SUPPORT & INFO',
                   children: [
                     SettingsTileItem(
-                      icon: "assets/svgs/about-us.svg",
+                      icon: "assets/svgs/about_us.svg",
                       title: 'About Us',
                       subtitle: 'Learn More About JOBY',
                       onTap: () => context.pushNamed(Routes.aboutUsScreen),
@@ -182,6 +183,7 @@ class SettingsUsersScreen extends StatelessWidget {
                     SettingsTileItem(
                       icon: "assets/svgs/advice.svg",
                       title: 'Feedback?',
+                      subtitle: 'Share Your Thoughts With Us',
                       onTap: () => context.pushNamed(Routes.feedBackScreen),
                     ),
                     SettingsTileItem(
