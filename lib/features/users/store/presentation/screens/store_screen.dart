@@ -14,6 +14,7 @@ import 'package:joby/features/users/store/manager/store_cubit.dart';
 import 'package:joby/features/users/store/manager/store_state.dart';
 import 'package:joby/features/users/store/presentation/widgets/balance_pill.dart';
 import 'package:joby/features/users/store/presentation/widgets/crown_redeem_card.dart';
+import 'package:joby/features/users/store/presentation/widgets/joby_buddy_toggle_card.dart';
 import 'package:joby/features/users/store/presentation/widgets/pixel_pet_card.dart';
 
 class StoreScreen extends StatefulWidget {
@@ -206,7 +207,7 @@ class _StoreScreenState extends State<StoreScreen> {
                             verticalSpace(12),
 
                             // JOBY Buddy Toggle Card
-                            _JobyBuddyToggleCard(
+                            JobyBuddyToggleCard(
                               isEnabled: snapshot.isBuddyEnabled,
                               isBusy: isBusy,
                               onChanged: (val) =>
@@ -265,11 +266,13 @@ class _StoreScreenState extends State<StoreScreen> {
               alignment: Alignment.topCenter,
               child: ConfettiWidget(
                 confettiController: _confettiController,
-                blastDirectionality: BlastDirectionality.explosive,
+                blastDirectionality: .explosive,
                 shouldLoop: false,
                 emissionFrequency: 0.08,
                 numberOfParticles: 28,
                 gravity: 0.25,
+                minimumSize: Size(4.w, 6.h),
+                maximumSize: Size(7.w, 10.h),
                 colors: const [
                   AppColors.primaryColor,
                   Colors.amber,
@@ -283,76 +286,6 @@ class _StoreScreenState extends State<StoreScreen> {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _JobyBuddyToggleCard extends StatelessWidget {
-  final bool isEnabled;
-  final bool isBusy;
-  final ValueChanged<bool> onChanged;
-
-  const _JobyBuddyToggleCard({
-    required this.isEnabled,
-    required this.isBusy,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.only(bottom: 12.h),
-      padding: EdgeInsets.all(14.w),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(
-          color: isEnabled ? AppColors.primaryColor : Colors.grey.shade200,
-          width: isEnabled ? 1.5 : 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "JOBY Buddy",
-                  style: TextStyle(
-                    fontSize: 15.sp,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                verticalSpace(4),
-                Text(
-                  isEnabled ? "Active Solo On Screen" : "Solo Robot Companion",
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w600,
-                    color: isEnabled
-                        ? AppColors.success
-                        : AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Switch.adaptive(
-            value: isEnabled,
-            activeTrackColor: AppColors.primaryColor,
-            onChanged: isBusy ? null : onChanged,
-          ),
-        ],
-      ),
     );
   }
 }

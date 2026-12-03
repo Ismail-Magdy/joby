@@ -113,7 +113,6 @@ class StoreCubit extends Cubit<StoreState> {
     final current = state;
     if (current is! StoreLoaded || current.isActionBusy) return;
 
-    final wasActive = current.snapshot.activePets.contains(pet.id);
     emit(current.copyWith(isActionBusy: true));
     final result = await storeRepo.toggleEquipPet(pet.id);
 
@@ -128,13 +127,7 @@ class StoreCubit extends Cubit<StoreState> {
         );
       },
       (snap) async {
-        // Confetti only when equipping, silent when unequipping
-        emit(
-          StoreLoaded(
-            snapshot: snap,
-            shouldCelebrate: !wasActive,
-          ),
-        );
+        emit(StoreLoaded(snapshot: snap, shouldCelebrate: false));
         await userHomeCubit?.getUserData();
       },
     );
@@ -161,13 +154,7 @@ class StoreCubit extends Cubit<StoreState> {
         );
       },
       (snap) async {
-        // Confetti only when enabling JOBY Buddy, silent when disabling
-        emit(
-          StoreLoaded(
-            snapshot: snap,
-            shouldCelebrate: enabled,
-          ),
-        );
+        emit(StoreLoaded(snapshot: snap, shouldCelebrate: false));
         await userHomeCubit?.getUserData();
       },
     );
