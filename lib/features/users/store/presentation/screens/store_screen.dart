@@ -14,7 +14,7 @@ import 'package:joby/features/users/store/manager/store_cubit.dart';
 import 'package:joby/features/users/store/manager/store_state.dart';
 import 'package:joby/features/users/store/presentation/widgets/balance_pill.dart';
 import 'package:joby/features/users/store/presentation/widgets/crown_redeem_card.dart';
-import 'package:joby/features/users/store/presentation/widgets/joby_buddy_toggle_card.dart';
+import 'package:joby/features/users/store/presentation/widgets/mini_buddy_painter.dart';
 import 'package:joby/features/users/store/presentation/widgets/pixel_pet_card.dart';
 
 class StoreScreen extends StatefulWidget {
@@ -103,15 +103,29 @@ class _StoreScreenState extends State<StoreScreen> {
                           child: Column(
                             crossAxisAlignment: .start,
                             children: [
-                              Text(
-                                textAlign: .center,
-                                "Rewards Store",
-                                style: TextStyle(
-                                  fontFamily: "BrunoAceSC",
-                                  fontSize: 20.sp,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
+                              Row(
+                                mainAxisAlignment: .spaceBetween,
+                                children: [
+                                  Text(
+                                    "Rewards Store",
+                                    style: TextStyle(
+                                      fontFamily: "BrunoAceSC",
+                                      fontSize: 20.sp,
+                                      fontWeight: .bold,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  _JobyBuddyHeaderToggle(
+                                    isEnabled: snapshot.isBuddyEnabled,
+                                    isBusy: isBusy,
+                                    onTap: () =>
+                                        context.read<StoreCubit>().toggleBuddy(
+                                          !snapshot.isBuddyEnabled,
+                                          userHomeCubit: context
+                                              .read<UserHomeCubit>(),
+                                        ),
+                                  ),
+                                ],
                               ),
                               verticalSpace(16),
                               Row(
@@ -206,18 +220,6 @@ class _StoreScreenState extends State<StoreScreen> {
                             ),
                             verticalSpace(12),
 
-                            // JOBY Buddy Toggle Card
-                            JobyBuddyToggleCard(
-                              isEnabled: snapshot.isBuddyEnabled,
-                              isBusy: isBusy,
-                              onChanged: (val) =>
-                                  context.read<StoreCubit>().toggleBuddy(
-                                    val,
-                                    userHomeCubit: context
-                                        .read<UserHomeCubit>(),
-                                  ),
-                            ),
-
                             ...PixelPetModel.catalog.map((pet) {
                               final isUnlocked = snapshot.unlockedPets.contains(
                                 pet.id,
@@ -286,6 +288,47 @@ class _StoreScreenState extends State<StoreScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _JobyBuddyHeaderToggle extends StatelessWidget {
+  final bool isEnabled;
+  final bool isBusy;
+  final VoidCallback onTap;
+
+  const _JobyBuddyHeaderToggle({
+    required this.isEnabled,
+    required this.isBusy,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: isBusy ? null : onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeInOut,
+        padding: .symmetric(horizontal: 10.w, vertical: 6.h),
+        decoration: BoxDecoration(
+          color: isEnabled
+              ? Colors.white
+              : Colors.white.withValues(alpha: 0.16),
+          borderRadius: .circular(20.r),
+          border: isEnabled
+              ? null
+              : .all(color: Colors.white.withValues(alpha: 0.3)),
+        ),
+        child: Opacity(
+          opacity: isEnabled ? 1.0 : 0.72,
+          child: SizedBox(
+            width: 22.w,
+            height: 22.w,
+            child: CustomPaint(painter: MiniBuddyPainter()),
+          ),
+        ),
+      ),
     );
   }
 }
