@@ -12,7 +12,7 @@ import "package:joby/core/routes/routes.dart";
 import "package:joby/core/widgets/error_screen.dart";
 import "package:joby/core/widgets/custom_feedback_dialog.dart";
 import "package:joby/features/users/home/presentation/components/social_media_row.dart";
-import "package:joby/features/users/home/presentation/widgets/home_total_points_container.dart";
+import "package:joby/features/users/home/presentation/widgets/home_total_profile_crown_container.dart";
 import "package:joby/features/users/points/manager/points_cubit.dart";
 import "package:joby/features/users/points/manager/points_state.dart";
 import "package:joby/features/users/points/presentation/widgets/points_celebration_dialog.dart";
@@ -333,7 +333,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                           //
                           verticalSpace(15),
                           // Profile Crowns
-                          HomeTotalPointsContainer(
+                          HomeTotalProfileCrownContainer(
                             text: user.profileCrowns.toString(),
                           ),
                           //

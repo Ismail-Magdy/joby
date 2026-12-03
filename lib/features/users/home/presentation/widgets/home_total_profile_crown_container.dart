@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:joby/core/helpers/spacing.dart';
 import 'package:joby/core/themes/app_colors.dart';
-import 'package:joby/core/widgets/profile_crown_icon.dart';
 
-class HomeTotalPointsContainer extends StatelessWidget {
-  const HomeTotalPointsContainer({super.key, required this.text});
+class HomeTotalProfileCrownContainer extends StatelessWidget {
+  const HomeTotalProfileCrownContainer({super.key, required this.text});
   final String text;
 
   @override
@@ -18,9 +18,14 @@ class HomeTotalPointsContainer extends StatelessWidget {
         border: .all(color: AppColors.primaryColor.withValues(alpha: 0.3)),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: .min,
         children: [
-          ProfileCrownIcon(size: 18.w),
+          SvgPicture.asset(
+            "assets/svgs/profile_crown.svg",
+            width: 18.w,
+            height: 18.h,
+            colorFilter: .mode(AppColors.primaryColor, .srcIn),
+          ),
           horizontalSpace(6),
           Text(
             text,
