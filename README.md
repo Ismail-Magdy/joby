@@ -1,8 +1,10 @@
 # JOBY
 
 **A Gamified Recruitment Platform for Mobile**
+
 ---
 [JOBY Website](https://joby-site.vercel.app/)
+
 ---
 <img width="1080" height="710" alt="joby" src="https://github.com/user-attachments/assets/f56a3658-1c08-4f2c-bc61-6de0aea4ba79" />
 
@@ -14,323 +16,150 @@
 2. [Technology Stack](#technology-stack)
 3. [Module A -- Job Seeker (Talent) Application](#module-a----job-seeker-talent-application)
 4. [Module B -- Company (Employer) Application](#module-b----company-employer-application)
-5. [Architecture Overview](#architecture-overview)
-6. [Installation and Setup](#installation-and-setup)
+5. [Database Schema (Supabase)](#database-schema-supabase)
+6. [Architecture Overview](#architecture-overview)
+7. [Installation and Setup](#installation-and-setup)
 
 ---
 
 ## Executive Summary
 
-JOBY is an enterprise-grade, cross-platform mobile application built with Flutter that reimagines the recruitment process through gamification and intelligent profile matching. The platform serves two distinct user personas -- **job seekers** and **employers** -- within a single unified codebase, each receiving a purpose-built experience tailored to their workflow.
+JOBY is a cross-platform mobile recruitment application built with Flutter that pairs structured talent discovery with gamified engagement. Both **Job Seekers** and **Companies** operate within a single codebase, each with a dedicated navigation shell, state management, and Supabase-backed workflows.
 
-Job seekers benefit from a gamified engagement model (points, badges, streaks, and confetti-driven reward feedback), rich smart profiles with geolocation, CV attachment, and social media integration, and a fully functional offline mode that ensures uninterrupted access. Employers gain access to a comprehensive talent discovery engine with advanced filtering, a candidate pipeline with save-and-shortlist capabilities, and detailed talent profile previews.
+Job seekers build verified profiles with cascading `Job Category -> Job Title` selection, geolocation, and PDF resume previews, earn points from daily check-ins and 4 daily mini-games, and spend points in the Rewards Store on **Profile Crowns** (which boost employer discovery ranking) and interactive custom-painted **Pixel Pets**. Companies browse candidates ranked by `profile_crowns`, filter by category and experience level, bookmark talent, and inspect full profiles and CVs.
 
-The application is architected around **Clean Architecture** principles, enforcing strict separation between the data, business logic (manager), and presentation layers. All state is managed through the **Bloc/Cubit** pattern, and the entire dependency graph is resolved at startup via **GetIt** service locator, ensuring testability, scalability, and maintainability across all modules.
+The codebase follows **Clean Architecture** (`data / manager / presentation`) with **BLoC / Cubit** state management and **GetIt** dependency injection.
 
 ---
 
 ## Technology Stack
 
-| Category                 | Technology                                                  |
-| :----------------------- | :---------------------------------------------------------- |
-| **Framework**            | Flutter (Dart SDK ^3.11.1)                                  |
-| **Backend**              | Supabase (Authentication, PostgreSQL Database, Storage)     |
-| **State Management**     | flutter_bloc / Cubit + Equatable                            |
-| **Dependency Injection** | GetIt (Service Locator)                                     |
-| **Architecture**         | Clean Architecture (data / manager / presentation)          |
-| **Local Storage**        | SharedPreferences, Flutter Secure Storage                   |
-| **Networking**           | Supabase Client SDK, HTTP                                   |
-| **Maps and Geolocation** | flutter_map, latlong2, Geolocator, Geocoding                |
-| **Notifications**        | flutter_local_notifications                                 |
-| **UI and Animation**     | Lottie, Confetti, Shimmer, Skeletonizer, Thanos Snap Effect |
-| **Authentication**       | Supabase Auth, Google Sign-In                               |
-| **Offline Support**      | flutter_offline, connectivity_plus                          |
-| **Environment Config**   | flutter_dotenv (.env)                                       |
-| **PDF Rendering**        | flutter_cached_pdfview                                      |
-| **Typography**           | Poppins (100-900 weights), BrunoAceSC                       |
+| Category                 | Technology                                                       |
+| :----------------------- | :--------------------------------------------------------------- |
+| **Framework**            | Flutter (Dart SDK ^3.11.1)                                       |
+| **Backend & Core**       | Supabase (Auth, PostgreSQL, Storage), Firebase Core              |
+| **State Management**     | flutter_bloc (Cubit) + Equatable                                 |
+| **Dependency Injection** | GetIt                                                            |
+| **Responsive UI**        | flutter_screenutil                                               |
+| **Loading & Animation**  | Skeletonizer, Lottie, Confetti, Thanos Snap Effect, CustomPainter |
+| **Audio & Media**        | Audioplayers, Cached Network Image, Image Picker, Image Cropper  |
+| **Maps & Geolocation**   | flutter_map, latlong2, Geolocator, Geocoding                     |
+| **Notifications**        | flutter_local_notifications, timezone                            |
+| **Local Storage**        | SharedPreferences, Flutter Secure Storage                        |
+| **Auth & Utilities**     | Google Sign-In, Dartz, URL Launcher, File Picker, PDF Viewer     |
+| **Offline & Config**     | flutter_offline, connectivity_plus, flutter_dotenv (.env)        |
+| **Typography**           | Poppins, BrunoAceSC                                              |
 
 ---
 
 ## Module A -- Job Seeker (Talent) Application
 
-### Overview
-
-The Job Seeker module delivers a gamified, engagement-driven experience designed to maximize profile visibility and user retention. Seekers build rich, structured profiles and are rewarded through a points-based system that incentivizes daily activity, profile completeness, and platform interaction.
-
 ### Key Features
 
-- **Gamification Engine** -- A comprehensive points and rewards system powered by a dedicated `PointsCubit` and `PointsRepo`. Users accumulate points through daily check-ins, profile completion milestones, and engagement actions. Visual reward feedback is delivered via confetti animations and Lottie sequences, accompanied by audio cues.
-
-- **Smart Profiles** -- Rich, data-dense user profiles with support for avatar upload and full-screen preview, embedded CV/PDF viewing, contact information with phone field validation, social media links, and an interactive map displaying the seeker's location via geolocation services.
-
-- **Offline Mode** -- A global `OfflineBuilder` overlay integrated at the application root intercepts connectivity state via `connectivity_plus`. When the device loses connection, a full-screen offline notification is presented while preserving the underlying screen state. Session restoration and data fallback to `SharedPreferences` ensure resilience during network disruption.
-
-- **Local Notifications** -- Scheduled daily check-in reminders and profile view notifications are managed through `LocalNotificationService`, registered as a lazy singleton in the dependency graph and initialized at application startup.
-
-- **Profile Views Tracking** -- A dedicated `ProfileViewsCubit` tracks and displays who has viewed the seeker's profile, driving engagement through social proof.
-
-- **Company Discovery** -- Seekers can browse and view detailed company profiles through the `company_view` feature, enabling informed job-seeking decisions.
-
-- **Settings and Account Management** -- A comprehensive settings interface provides account controls, feedback submission, and access to the About Us section.
+- **4-Tab Bottom Navigation**: Clean bottom bar in `UserRootScreen` with `Profile`, `Points`, `Store`, and `Settings`.
+- **Smart Profiles & Cascading Job Selection**:
+  - Profile setup (`UserInfoScreen`) and editing (`EditProfileScreen`) enforce strict `Job Category -> Job Title` selection across 17 categories mapped in `JobSuggestions` (`lib/core/helpers/job_suggestions.dart`), with normalized `"Mid Level"` and `"On Site"` labels.
+  - Native OS location permissions via `Geolocator` with reverse-geocoded English city/governorate names (`LocationHelper`), PDF resume upload/viewer, social links, and `HomeTotalProfileCrownContainer` displaying `profile_crowns` on `UserHomeScreen`.
+- **Daily Mini-Games Hub & Server-Synced Cooldowns**:
+  - 4 playable mini-games (`Spin & Win`, `Catch The Logo`, `Memory Match`, `Logo Puzzle`) resetting strictly at `12:00 AM` local midnight.
+  - Completion dates are persisted in Supabase (`seekers.games_played_dates` JSONB map) alongside `SharedPreferences` to enforce cooldowns across devices and reinstalls.
+- **Rewards Store (`Profile Crowns` & `Pixel Pets`)**:
+  - **Profile Crowns**: Spend `100` points to mint `1` Profile Crown (`total_points -= 100`, `profile_crowns += 1`), boosting ranking in Company discovery.
+  - **Pixel Pets**: Unlock 5 custom-painted (`CustomPainter`) pixel companions (`Pixel Cat` 1,000 pts, `Pixel Puppy` 1,500 pts, `Pixel Owl` 2,000 pts, `Pixel Fox` 2,500 pts, `Pixel Dragon` 3,000 pts).
+  - Minting crowns and unlocking new pets trigger multi-color `ConfettiWidget` celebrations without blocking dialogs.
+- **Interactive Screen Companions (`JOBY Buddy` & `Pixel Pets`)**:
+  - Managed by `CompanionStage` with drag-and-fling physics, 4-edge screen ricochet, squash-and-stretch hops, and single-word speech bubbles.
+  - Strict mutual-exclusion toggle in the Rewards Store header: either **JOBY Buddy** solo (with 2-stage tap audio reactions) or **1-2 Pixel Pets** equipped together (which pause and exchange single-word conversations when meeting on screen).
+- **Two-Stage Profile Views Notifications**:
+  - Unseen company profile views display a red dot on the `Settings` bottom nav icon (`Stage 1`), clear the dot and show the unseen count badge on the `Profile Views` row inside `Settings` (`Stage 2`), and remove the badge completely once `ProfileViewsScreen` is opened (`Stage 3`).
+- **Settings & Smart Reminders**: Profile visibility toggle (`seekers.is_visible`), daily notification toggles (`LocalNotificationService`), one-time Supabase-backed app rating (`app_ratings`), Feedback, About Us, and Logout.
 
 ### Walkthrough
 
-
 https://github.com/user-attachments/assets/3fd65718-e701-41b6-9e45-d6bd2263997d
-
 
 ### Directory Structure
 
-The following tree represents the exact Clean Architecture layout of the Job Seeker module as it exists in the codebase. Each feature enforces the `data / manager / presentation` separation where applicable.
-
-```
+```text
 lib/features/users/
-|
-|-- home/
-|   |-- data/
-|   |   |-- models/
-|   |   |-- repos/
-|   |       |-- user_home_repo.dart
-|   |       |-- user_home_repo_impl.dart
-|   |-- manager/
-|   |   |-- user_home_cubit.dart
-|   |   |-- user_home_state.dart
-|   |-- presentation/
-|       |-- components/
-|       |   |-- cv_section.dart
-|       |   |-- home_info_row.dart
-|       |   |-- social_media_row.dart
-|       |-- screens/
-|       |   |-- user_home_screen.dart
-|       |-- widgets/
-|           |-- build_badge_widget.dart
-|           |-- build_contact_icon_button.dart
-|           |-- curve_painter.dart
-|           |-- full_screen_avatar_dialog.dart
-|           |-- home_total_points_container.dart
-|           |-- location_map_section.dart
-|           |-- profile_header_delegate.dart
-|
-|-- user_info/
-|   |-- data/
-|   |   |-- models/
-|   |   |-- repos/
-|   |       |-- user_info_repo.dart
-|   |       |-- user_info_repo_impl.dart
-|   |-- manager/
-|   |   |-- user_info_cubit.dart
-|   |-- presentation/
-|       |-- screens/
-|       |-- widgets/
-|
-|-- edit_profile/
-|   |-- data/
-|   |   |-- models/
-|   |   |-- repos/
-|   |-- manager/
-|   |   |-- edit_profile_cubit.dart
-|   |-- presentation/
-|       |-- screens/
-|           |-- edit_profile_screen.dart
-|
-|-- points/
-|   |-- data/
-|   |   |-- models/
-|   |   |-- repos/
-|   |       |-- points_repo.dart
-|   |       |-- points_repo_impl.dart
-|   |-- manager/
-|   |   |-- points_cubit.dart
-|   |   |-- points_state.dart
-|   |-- presentation/
-|       |-- screens/
-|       |-- widgets/
-|
-|-- profile_views/
-|   |-- data/
-|   |   |-- models/
-|   |   |-- repos/
-|   |-- manager/
-|   |   |-- profile_views_cubit.dart
-|   |-- presentation/
-|       |-- screens/
-|       |-- widgets/
-|
-|-- notification/
-|   |-- data/
-|   |   |-- services/
-|   |       |-- local_notification_service.dart
-|   |   |-- other/
-|
-|-- company_view/
-|   |-- data/
-|   |-- presentation/
-|       |-- screens/
-|           |-- company_view_screen.dart
-|       |-- widgets/
-|
-|-- settings_users/
-|   |-- screens/
-|   |-- widgets/
-|
-|-- root/
-    |-- screens/
-        |-- user_root_screen.dart
-    |-- widgets/
+|-- company_view/       # Seeker preview of how companies view their profile
+|-- edit_profile/       # Profile editing with cascading JobSuggestions & CV/avatar upload
+|-- games/              # Mini-games hub, 4 games, and Supabase-synced daily cooldowns
+|-- home/               # UserHomeScreen, collapsing header, crowns badge, map & PDF viewer
+|-- notification/       # LocalNotificationService (daily reminders & streaks)
+|-- points/             # PointsScreen, economy overview & daily check-in celebration
+|-- profile_views/      # ProfileViewsScreen & two-stage unseen view tracking
+|-- robot/              # JobyPixelBuddy, PixelPetPainter & CompanionStage physics/dialogue
+|-- root/               # UserRootScreen (4-tab navigation + CompanionStage overlay)
+|-- settings_users/     # User settings, visibility toggle, profile views entry & app rating
+|-- store/              # Rewards Store (Profile Crowns minting & Pixel Pets shop)
+|-- user_info/          # Multi-step onboarding setup & UserInfoModel
 ```
 
 ---
 
 ## Module B -- Company (Employer) Application
 
-### Overview
-
-The Company module provides employers with a powerful talent discovery and pipeline management interface. Employers register their organization through a structured onboarding flow, then gain access to a searchable, filterable talent pool backed by Supabase and locally cached preferences for performance optimization.
-
 ### Key Features
 
-- **Rich Candidate Discovery** -- The employer home screen (`CompanyHomeCubit` / `CompanyHomeRepo`) presents a searchable feed of job seeker profiles. An advanced filter bottom sheet allows employers to narrow candidates by multiple criteria. Search and filter state is managed entirely through Cubit, ensuring reactive and predictable UI behavior.
-
-- **Talent Pipeline and Candidate Cards** -- Each candidate is rendered as a detailed `SeekerCard` with a preview overlay (`SeekerPreviewOverlay`) that enables quick candidate evaluation without full navigation. Action filter buttons and preview chip widgets provide contextual controls directly within the feed.
-
-- **Saved Profiles** -- Employers can save and shortlist candidates through the dedicated `saved` feature. Saved profiles are persisted and accessible from the company root navigation, enabling structured pipeline management.
-
-- **Talent Detail View** -- A comprehensive `TalentDetailsScreen` provides employers with a full-profile deep dive into any candidate, displaying all seeker information including skills, experience, CV, location, and contact details.
-
-- **Company Profile Management** -- Employers maintain their organization's profile through `CompanyInfoScreen` (initial setup with `CompanyInfoCubit`) and `CompanyProfileScreen` (ongoing management), ensuring accurate representation to job seekers.
-
-- **Structured Onboarding** -- Company registration follows a dedicated `company_info` flow with its own `data / manager / presentation` layers, collecting organizational details and persisting completion state across both Supabase and `SharedPreferences` for reliable session restoration.
+- **Profile Crown Ranking & Long-Press Preview**:
+  - `CompanyHomeRepoImpl` queries visible seekers (`is_visible = true`) ordered by `profile_crowns` descending.
+  - Long-pressing any `SeekerCard` opens `SeekerPreviewOverlay` showing the candidate's `profile_crowns` count with `ProfileCrownIcon` (raw seeker points are never exposed to companies).
+- **Compact Category & Experience Level Filtering**:
+  - `CategoryFilterBar` shows `All` + 4 pinned categories + a `More` modal bottom sheet displaying all 17 `JobSuggestions` categories with dedicated icons (promoting any selected category next to `All`).
+  - `LevelFilterBar` sits directly below for combined in-memory filtering across `All Levels`, `Junior`, `Mid Level`, `Senior`, and `Lead`, with a Lottie empty state (`assets/lotties/no_data.json`) and standardized `RefreshIndicator`.
+- **Saved Candidates & Talent Details**: Bookmark candidates to `saved_profiles`, inspect full profiles/CVs in `TalentDetailsScreen` (which records `profile_views`), and manage company info and ratings in `CompanySettingsScreen`.
 
 ### Walkthrough
 
-
 https://github.com/user-attachments/assets/6da4b6c3-bbdb-481c-a95b-5781fc551fa5
-
 
 ### Directory Structure
 
-The following tree represents the exact Clean Architecture layout of the Company module as it exists in the codebase.
-
-```
+```text
 lib/features/company/
-|
-|-- home/
-|   |-- data/
-|   |   |-- models/
-|   |   |-- repos/
-|   |       |-- company_home_repo.dart
-|   |       |-- company_home_repo_impl.dart
-|   |-- manager/
-|   |   |-- company_home_cubit.dart
-|   |   |-- company_home_state.dart
-|   |-- presentation/
-|       |-- components/
-|       |   |-- bottom_section_company_home.dart
-|       |   |-- filter_bottom_sheet.dart
-|       |   |-- fixed_header_company_home.dart
-|       |   |-- seeker_card.dart
-|       |-- screens/
-|       |   |-- company_home_screen.dart
-|       |-- widgets/
-|           |-- action_filtter_buttons.dart
-|           |-- preview_chip_widget.dart
-|           |-- search_filter_bar.dart
-|           |-- seeker_preview_overlay.dart
-|
-|-- company_info/
-|   |-- data/
-|   |   |-- models/
-|   |   |-- repos/
-|   |       |-- company_info_repo.dart
-|   |       |-- company_info_repo_impl.dart
-|   |-- manager/
-|   |   |-- company_info_cubit.dart
-|   |-- presentation/
-|       |-- screens/
-|           |-- company_info_screen.dart
-|
-|-- saved/
-|   |-- screens/
-|   |   |-- saved_screen.dart
-|   |-- widgets/
-|
-|-- user_details/
-|   |-- screens/
-|   |   |-- talent_details_screen.dart
-|   |-- widgets/
-|
-|-- profile_company/
-|   |-- screens/
-|   |   |-- company_profile_screen.dart
-|   |-- widgets/
-|
-|-- root/
-    |-- screens/
-        |-- company_root_screen.dart
-    |-- widgets/
+|-- company_info/       # Initial company onboarding & logo upload
+|-- home/               # CompanyHomeScreen, CategoryFilterBar, LevelFilterBar & SeekerCard
+|-- root/               # CompanyRootScreen bottom navigation shell
+|-- saved/              # Shortlisted / bookmarked candidates
+|-- settings_company/   # Company profile editing, one-time app rating & logout
+|-- user_details/       # TalentDetailsScreen (full profile, CV viewer & view recording)
 ```
+
+---
+
+## Database Schema (Supabase)
+
+| Table            | Purpose                                                                                                                                         |
+| :--------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `seekers`        | Job seeker profiles: `id`, `name`, `job_category`, `job_title`, `level`, `work_type`, `whatsapp`, `linkedin`, `github`, `behance`, `cv_url`, `avatar_url`, `location_name`, `latitude`, `longitude`, `total_points`, `profile_crowns`, `unlocked_pets`, `active_pets`, `games_played_dates`, `last_check_in`, `is_visible` |
+| `companies`      | Employer accounts: `id`, `name`, `avatar_url`, and organization metadata                                                                        |
+| `saved_profiles` | Company candidate bookmarks (`company_id`, `seeker_id`)                                                                                         |
+| `profile_views`  | Profile view events (`company_id`, `seeker_id`, `viewed_at`)                                                                                    |
+| `app_ratings`    | One-time user/company app ratings keyed by `user_id`                                                                                            |
+| `feedback`       | In-app user and company feedback submissions                                                                                                    |
 
 ---
 
 ## Architecture Overview
 
-JOBY adheres to a strict **Clean Architecture** pattern, adapted to Flutter conventions. The architecture enforces unidirectional data flow and clear separation of concerns across three layers.
+```text
+lib/
+|-- core/
+|   |-- di/             # GetIt service locator (dependency_injection.dart)
+|   |-- errors/         # Centralized Supabase & network ErrorHandler
+|   |-- helpers/        # JobSuggestions, LocationHelper, extensions, spacing & constants
+|   |-- routes/         # AppRouter & Routes definitions
+|   |-- themes/         # AppColors & theme configuration
+|   |-- widgets/        # AppSkeletonizer, CustomFeedbackDialog, ProfileCrownIcon, etc.
+|-- features/
+|   |-- common/         # about_us, auth, feed_back, forgot_password, on_boarding
+|   |-- company/        # Employer experience
+|   |-- users/          # Job Seeker experience
+```
 
-### Layer Definitions
-
-| Layer            | Responsibility                                                                                                                                                                                                                            |
-| :--------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **data**         | Contains repository interfaces, repository implementations, and data models. Encapsulates all data access logic, including Supabase queries, local storage reads, and model serialization/deserialization.                                |
-| **manager**      | Houses the Cubit classes and their corresponding state definitions. This layer orchestrates business logic by consuming repository abstractions and emitting discrete, typed states to the presentation layer.                            |
-| **presentation** | Comprises screens, widgets, and components. Screens observe Cubit state via `BlocProvider` / `BlocBuilder` and render the UI accordingly. Components encapsulate complex, reusable visual sections; widgets represent atomic UI elements. |
-
-### Dependency Injection
-
-All dependencies are resolved through **GetIt**, configured in a single centralized registration file at `lib/core/di/dependency_injection.dart`. The initialization function `initGetIt()` is invoked during application startup in `main.dart`, prior to `runApp`.
-
-The registration strategy follows a deliberate pattern:
-
-- **Repositories** are registered as `LazySingleton` instances, ensuring a single shared instance per data source across the application lifecycle.
-- **Cubits** are registered as `Factory` instances, creating a fresh Cubit for each screen or `BlocProvider` to prevent state leakage between navigations.
-- **Core services** (SupabaseClient, SharedPreferences, AudioPlayer, LocalNotificationService) are registered as `LazySingleton` instances.
-
-### State Management
-
-State management is implemented exclusively through **Cubit** (a lightweight variant of Bloc). Each feature that requires state management defines:
-
-1. A **Cubit** class that extends `Cubit<State>` and accepts the corresponding repository via constructor injection.
-2. A **State** class (or sealed class hierarchy) that extends `Equatable` for value-based equality comparison.
-
-Cubits are provided to the widget tree via `BlocProvider` (or `MultiBlocProvider` for composite screens) at the route level, as configured in `AppRouter.generateRoute()`. This ensures that state lifecycle is tied to route lifecycle.
-
-### Routing
-
-Navigation is managed through a centralized `AppRouter` class using Flutter's `onGenerateRoute` mechanism. All route names are defined as static constants in the `Routes` class. The router handles deep link interception for Supabase email verification callbacks and provides Cubit injection at the route level via `BlocProvider`.
-
-### Shared Module
-
-Features common to both user types reside in `lib/features/common/`, including:
-
-| Feature             | Description                                          |
-| :------------------ | :--------------------------------------------------- |
-| **auth**            | Authentication (login, registration, Google Sign-In) |
-| **on_boarding**     | User type selection and initial onboarding flow      |
-| **forgot_password** | Password recovery via Supabase email verification    |
-| **feed_back**       | In-app feedback and advice submission                |
-| **about_us**        | Static informational screens                         |
-| **settings**        | Shared settings interface                            |
-
-### Error Handling
-
-A centralized `ErrorHandler` utility class provides human-readable error message translation for all Supabase exception types (`AuthException`, `PostgrestException`, `StorageException`) as well as network-level exceptions (`SocketException`, `TimeoutException`). Repositories consume this handler to surface consistent error messages to the Cubit layer via `Either` (from the `dartz` package) for functional error propagation.
-
-### UI Feedback & CustomFeedbackDialog
-
-Feedback and alert messaging across the entire application are standardized through `CustomFeedbackDialog` (`lib/core/widgets/custom_feedback_dialog.dart`), eliminating transient SnackBars in favor of design-system-aligned feedback overlays:
-
-- **Semantic Variants**: Convenient static helper methods (`CustomFeedbackDialog.showSuccess`, `CustomFeedbackDialog.showError`, `CustomFeedbackDialog.showWarning`, `CustomFeedbackDialog.showInfo`) with pre-configured icons and palette colors from `AppColors`.
-- **Animated Progress & Auto-dismiss**: Smooth scale and fade transitions with a dynamic `LinearProgressIndicator` timer that provides clear visual feedback before dismissal.
-- **Reliable Lifecycle & Navigation**: Safe single-invocation `onFinish` callbacks that coordinate route transitions, data refetches, and state resets without race conditions.
+- **State Management**: All business logic lives in `Cubit` classes consuming repository abstractions (`Either<String, T>` via `dartz`).
+- **Loading & Feedback**: Screen-level loading states use `AppSkeletonizer` (`package:skeletonizer`) wrapping real layouts; modal alerts use `CustomFeedbackDialog`.
 
 ---
 
@@ -339,43 +168,36 @@ Feedback and alert messaging across the entire application are standardized thro
 ### Prerequisites
 
 - Flutter SDK (Dart ^3.11.1)
-- A configured Supabase project (with Authentication, Database, and Storage enabled)
-- Android Studio or Xcode (for platform-specific builds)
+- Configured Supabase project (Auth, PostgreSQL, Storage) and Firebase configuration
+- Android Studio or Xcode
 
 ### Steps
 
-**1. Clone the repository.**
+1. **Clone the repository**
 
 ```bash
 git clone https://github.com/Ismail-Magdy/joby.git
 cd joby
 ```
 
-**2. Create the environment configuration file.**
+2. **Create `.env` in the project root**
 
-Create a `.env` file in the project root with the following variables:
-
-```
+```text
 SUPABASE_URL=your_supabase_project_url
 SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
-**3. Install dependencies.**
+3. **Install dependencies and run**
 
 ```bash
 flutter pub get
-```
-
-**4. Run the application.**
-
-```bash
 flutter run
 ```
 
-**5. Build for production (optional).**
+4. **Production builds**
 
 ```bash
-flutter build apk --release
+flutter build appbundle --release
 flutter build ios --release
 ```
 
