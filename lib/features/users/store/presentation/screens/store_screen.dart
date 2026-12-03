@@ -45,7 +45,7 @@ class _StoreScreenState extends State<StoreScreen> {
     return Stack(
       children: [
         Scaffold(
-          backgroundColor: Colors.grey.shade50,
+          backgroundColor: AppColors.white,
           body: BlocConsumer<StoreCubit, StoreState>(
             listener: (context, state) {
               if (state is StoreLoaded) {
@@ -155,9 +155,9 @@ class _StoreScreenState extends State<StoreScreen> {
                               isBusy: isBusy,
                               onMintTap: () =>
                                   context.read<StoreCubit>().mintCrown(
-                                        userHomeCubit:
-                                            context.read<UserHomeCubit>(),
-                                      ),
+                                    userHomeCubit: context
+                                        .read<UserHomeCubit>(),
+                                  ),
                             ),
                             verticalSpace(26),
 
@@ -197,7 +197,7 @@ class _StoreScreenState extends State<StoreScreen> {
                             ),
                             verticalSpace(6),
                             Text(
-                              "Activate either JOBY Buddy solo OR up to 2 Pixel Pets together.",
+                              "Activate Either JOBY Buddy Solo OR Up to Two Pixel Pets Together",
                               style: TextStyle(
                                 fontSize: 12.sp,
                                 color: AppColors.textSecondary,
@@ -211,17 +211,19 @@ class _StoreScreenState extends State<StoreScreen> {
                               isBusy: isBusy,
                               onChanged: (val) =>
                                   context.read<StoreCubit>().toggleBuddy(
-                                        val,
-                                        userHomeCubit:
-                                            context.read<UserHomeCubit>(),
-                                      ),
+                                    val,
+                                    userHomeCubit: context
+                                        .read<UserHomeCubit>(),
+                                  ),
                             ),
 
                             ...PixelPetModel.catalog.map((pet) {
-                              final isUnlocked =
-                                  snapshot.unlockedPets.contains(pet.id);
-                              final isActive =
-                                  snapshot.activePets.contains(pet.id);
+                              final isUnlocked = snapshot.unlockedPets.contains(
+                                pet.id,
+                              );
+                              final isActive = snapshot.activePets.contains(
+                                pet.id,
+                              );
                               final canAfford =
                                   snapshot.totalPoints >= pet.price;
 
@@ -233,16 +235,15 @@ class _StoreScreenState extends State<StoreScreen> {
                                 isBusy: isBusy,
                                 onBuyTap: () =>
                                     context.read<StoreCubit>().buyPet(
-                                          pet,
-                                          userHomeCubit:
-                                              context.read<UserHomeCubit>(),
-                                        ),
-                                onEquipTap: () => context
-                                    .read<StoreCubit>()
-                                    .toggleEquipPet(
                                       pet,
-                                      userHomeCubit:
-                                          context.read<UserHomeCubit>(),
+                                      userHomeCubit: context
+                                          .read<UserHomeCubit>(),
+                                    ),
+                                onEquipTap: () =>
+                                    context.read<StoreCubit>().toggleEquipPet(
+                                      pet,
+                                      userHomeCubit: context
+                                          .read<UserHomeCubit>(),
                                     ),
                               );
                             }),
@@ -319,20 +320,6 @@ class _JobyBuddyToggleCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 56.w,
-            height: 56.w,
-            decoration: BoxDecoration(
-              color: AppColors.primaryColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(14.r),
-            ),
-            child: Icon(
-              Icons.smart_toy_rounded,
-              color: AppColors.primaryColor,
-              size: 28.sp,
-            ),
-          ),
-          horizontalSpace(14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

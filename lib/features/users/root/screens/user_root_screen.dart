@@ -93,9 +93,9 @@ class _UserRootScreenState extends State<UserRootScreen> {
                     title: "Points",
                   ),
                   //
-                  _navIconItem(
+                  _navItem(
                     index: 2,
-                    iconData: Icons.storefront_rounded,
+                    icon: "assets/svgs/store.svg",
                     title: "Store",
                   ),
                   //
@@ -120,53 +120,6 @@ class _UserRootScreenState extends State<UserRootScreen> {
           ),
         ),
         //
-      ),
-    );
-  }
-
-  Widget _navIconItem({
-    required int index,
-    required IconData iconData,
-    required String title,
-  }) {
-    final isSelected = currentIndex == index;
-
-    return GestureDetector(
-      onTap: () => _onTabSelected(index),
-      child: Column(
-        mainAxisAlignment: .center,
-        children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 50),
-            curve: Curves.easeInOut,
-            height: isSelected ? 38.h : 35.h,
-            width: isSelected ? 38.w : 35.w,
-            decoration: BoxDecoration(
-              shape: .circle,
-              color: isSelected
-                  ? const Color(0xffB9E5E8).withValues(alpha: 0.4)
-                  : Colors.transparent,
-            ),
-            child: Center(
-              child: AnimatedScale(
-                duration: const Duration(milliseconds: 50),
-                scale: isSelected ? 1.1 : 1.0,
-                child: Icon(iconData, size: 20.h, color: Colors.white),
-              ),
-            ),
-          ),
-          verticalSpace(isSelected ? 2 : 2.5),
-          AnimatedDefaultTextStyle(
-            duration: const Duration(milliseconds: 300),
-            style: TextStyle(
-              fontFamily: "BrunoAceSC",
-              color: Colors.white,
-              fontSize: isSelected ? 10.sp : 9.sp,
-              fontWeight: isSelected ? .bold : .normal,
-            ),
-            child: Text(title),
-          ),
-        ],
       ),
     );
   }
