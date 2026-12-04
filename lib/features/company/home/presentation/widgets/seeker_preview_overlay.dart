@@ -254,7 +254,7 @@ class SeekerPreviewOverlayState extends State<SeekerPreviewOverlay>
                                   width: 16.w,
                                   height: 16.h,
                                   colorFilter: const .mode(
-                                    AppColors.primaryColor,
+                                    AppColors.white,
                                     .srcIn,
                                   ),
                                 ),
@@ -319,5 +319,3 @@ class SeekerPreviewOverlayState extends State<SeekerPreviewOverlay>
     );
   }
 }
-
-// 640

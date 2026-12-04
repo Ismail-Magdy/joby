@@ -45,11 +45,13 @@ class CompanyInfoCubit extends Cubit<CompanyInfoState> {
         aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
         uiSettings: [
           AndroidUiSettings(
+            activeControlsWidgetColor: AppColors.primaryColor,
+            hideBottomControls: false,
             toolbarTitle: "Crop Company Logo",
             toolbarColor: AppColors.primaryColor,
             toolbarWidgetColor: Colors.white,
             initAspectRatio: CropAspectRatioPreset.square,
-            lockAspectRatio: true,
+            lockAspectRatio: false,
           ),
           IOSUiSettings(
             title: "Crop Company Logo",
