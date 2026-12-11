@@ -1,4 +1,6 @@
 import "package:flutter_bloc/flutter_bloc.dart";
+import "package:joby/core/errors/error_handler.dart";
+import "package:joby/core/helpers/app_logger.dart";
 import "package:joby/core/di/dependency_injection.dart";
 import "package:joby/features/users/notification/services/local_notification_service.dart";
 import "../data/models/auth_credentials.dart";
@@ -59,38 +61,50 @@ class AuthCubit extends Cubit<AuthState> {
   // ignore: strict_top_level_inference
   void _handleResult(result) async {
     result.fold((errorMessage) => emit(AuthError(errorMessage)), (user) async {
-      final dbRole = await authRepo.getUserRole();
-      final rawRole = await SharedPrefHelper.getString("userType");
-      final selectedRole = _normalizeRole(rawRole);
+      try {
+        final dbRole = await authRepo.getUserRole();
+        final rawRole = await SharedPrefHelper.getString("userType");
+        final selectedRole = _normalizeRole(rawRole);
 
-      if (dbRole != "none" && selectedRole != null && dbRole != selectedRole) {
-        await authRepo.signOut();
-        final roleName = dbRole == "seeker" ? "Job Seeker" : "Company";
-        emit(AuthError("This Email is Already Registered as a $roleName"));
-        return;
+        AppLogger.info(
+          "AUTH",
+          "Role check: db=$dbRole, selected=$selectedRole (raw=$rawRole)",
+        );
+
+        if (dbRole != "none" &&
+            selectedRole != null &&
+            dbRole != selectedRole) {
+          AppLogger.warning("AUTH", "Role mismatch, signing out");
+          await authRepo.signOut();
+          final roleName = dbRole == "seeker" ? "Job Seeker" : "Company";
+          emit(AuthError("This Email is Already Registered as a $roleName"));
+          return;
+        }
+
+        if (dbRole != "none") {
+          await SharedPrefHelper.setData("isUserInfoCompleted", true);
+        }
+
+        await SharedPrefHelper.setData("isGoogleSignedInBefore", true);
+
+        final resolvedRole = dbRole != "none"
+            ? dbRole
+            : (selectedRole ?? "seeker");
+
+        if (resolvedRole == "company") {
+          await getIt<LocalNotificationService>().cancelAllNotifications();
+        }
+
+        emit(
+          AuthSuccess(
+            user: user,
+            hasProfile: dbRole != "none",
+            userType: resolvedRole,
+          ),
+        );
+      } catch (error, stackTrace) {
+        emit(AuthError(ErrorHandler.handleError(error, stackTrace)));
       }
-
-      if (dbRole != "none") {
-        await SharedPrefHelper.setData("isUserInfoCompleted", true);
-      }
-
-      await SharedPrefHelper.setData("isGoogleSignedInBefore", true);
-
-      final resolvedRole = dbRole != "none"
-          ? dbRole
-          : (selectedRole ?? "seeker");
-
-      if (resolvedRole == "company") {
-        await getIt<LocalNotificationService>().cancelAllNotifications();
-      }
-
-      emit(
-        AuthSuccess(
-          user: user,
-          hasProfile: dbRole != "none",
-          userType: resolvedRole,
-        ),
-      );
     });
   }
 

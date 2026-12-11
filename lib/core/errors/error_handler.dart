@@ -1,10 +1,15 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
+import 'package:joby/core/helpers/app_logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ErrorHandler {
   /// Converts any given exception into a user-friendly string message.
-  static String handleError(dynamic error) {
+  /// Every error is also logged (with its real details) to the Debug Console.
+  static String handleError(dynamic error, [StackTrace? stackTrace]) {
+    _logError(error, stackTrace ?? StackTrace.current);
+
     if (error == null) {
       return "An Unexpected Error Occurred";
     }
@@ -19,7 +24,9 @@ class ErrorHandler {
         case "email rate limit exceeded":
           return "Too Many Requests";
         default:
-          return "Authentication Failed";
+          // In debug builds show the real reason from Supabase
+          // (e.g. "Unacceptable audience in id_token", nonce mismatch...).
+          return kDebugMode ? error.message : "Authentication Failed";
       }
     }
 
@@ -57,5 +64,32 @@ class ErrorHandler {
 
     // 5. Generic Error handling
     return "An Unexpected Error Occurred";
+  }
+
+  static void _logError(dynamic error, StackTrace stackTrace) {
+    if (error is AuthException) {
+      AppLogger.error(
+        "ERROR",
+        "AuthException: message=\"${error.message}\" statusCode=${error.statusCode} code=${error.code}",
+        error,
+        stackTrace,
+      );
+    } else if (error is PostgrestException) {
+      AppLogger.error(
+        "ERROR",
+        "PostgrestException: message=\"${error.message}\" code=${error.code} details=${error.details} hint=${error.hint}",
+        error,
+        stackTrace,
+      );
+    } else if (error is StorageException) {
+      AppLogger.error(
+        "ERROR",
+        "StorageException: message=\"${error.message}\" statusCode=${error.statusCode}",
+        error,
+        stackTrace,
+      );
+    } else {
+      AppLogger.error("ERROR", "${error.runtimeType}", error, stackTrace);
+    }
   }
 }

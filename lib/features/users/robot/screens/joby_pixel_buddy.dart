@@ -468,13 +468,13 @@ class _JobyPixelBuddyState extends State<JobyPixelBuddy>
       case 1:
         setState(() => _expression = _BuddyExpression.pleading);
         _showSpeech('Mercy');
-        _playAudio('er7m_omy.mp3');
+        _playAudio('er7m_omy.m4a');
         break;
 
       case >= 2:
         setState(() => _expression = _BuddyExpression.resigned);
         _showSpeech('Fine');
-        _playAudio('mashy.mp3');
+        _playAudio('mashy.m4a');
         _tapStage = 0;
         final bounds = _screenBounds();
         final screenW = MediaQuery.of(context).size.width;
