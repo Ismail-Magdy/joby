@@ -49,7 +49,7 @@ dependencies:
   # Utils & Clean Architecture Helpers
   dartz: ^0.10.1
   flutter_svg: ^2.2.4
-  google_sign_in: ^6.2.1
+  google_sign_in: ^7.2.0
   file_picker: ^10.3.10
   image_picker: ^1.2.1
   ionicons: ^0.2.2
@@ -61,6 +61,7 @@ dependencies:
   # Secure Data
   flutter_secure_storage: ^9.0.0
   flutter_dotenv: ^6.0.1
+  crypto: ^3.0.8
 
 dev_dependencies:
   flutter_test:

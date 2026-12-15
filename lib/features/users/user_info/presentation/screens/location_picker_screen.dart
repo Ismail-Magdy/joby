@@ -240,8 +240,9 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                   //
                   Container(
                     constraints: BoxConstraints(maxHeight: 250.h),
+                    // No background color here: the Material below paints it,
+                    // so the ListTile ink splashes stay visible.
                     decoration: BoxDecoration(
-                      color: Colors.white,
                       borderRadius: .circular(14.r),
                       boxShadow: [
                         BoxShadow(
@@ -251,8 +252,10 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                         ),
                       ],
                     ),
-                    child: ClipRRect(
+                    child: Material(
+                      color: Colors.white,
                       borderRadius: .circular(14.r),
+                      clipBehavior: Clip.antiAlias,
                       child: ListView.separated(
                         shrinkWrap: true,
                         padding: .zero,

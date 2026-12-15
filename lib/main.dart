@@ -1,17 +1,41 @@
+import "dart:ui";
+
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
+import "package:flutter_bloc/flutter_bloc.dart";
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import "package:flutter_screenutil/flutter_screenutil.dart";
 import "package:joby/core/di/dependency_injection.dart";
+import "package:joby/core/helpers/app_logger.dart";
+import "package:joby/core/helpers/app_observers.dart";
 import "package:joby/core/helpers/constants.dart";
 import "package:joby/core/helpers/shared_prefrences_helper.dart";
 import "package:joby/core/routes/app_router.dart";
 import "package:joby/core/routes/routes.dart";
 import "package:joby/joby_app.dart";
 import "package:supabase_flutter/supabase_flutter.dart";
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // ---- Debug logging ----
+  AppLogger.info("APP", "App starting...");
+  Bloc.observer = AppBlocObserver();
+
+  FlutterError.onError = (details) {
+    AppLogger.error(
+      "FLUTTER",
+      "Uncaught Flutter error: ${details.exceptionAsString()}",
+      details.exception,
+      details.stack,
+    );
+    FlutterError.presentError(details);
+  };
+
+  PlatformDispatcher.instance.onError = (error, stackTrace) {
+    AppLogger.error("UNCAUGHT", "Uncaught async error", error, stackTrace);
+    return true;
+  };
 
   await SystemChrome.setPreferredOrientations([.portraitUp]);
 
@@ -23,6 +47,16 @@ void main() async {
     url: dotenv.env["SUPABASE_URL"]!,
     publishableKey: dotenv.env["SUPABASE_ANON_KEY"]!,
   );
+  AppLogger.success("APP", "Supabase initialized");
+
+  Supabase.instance.client.auth.onAuthStateChange.listen(
+    (data) => AppLogger.info(
+      "AUTH",
+      "Auth state changed: ${data.event.name} (user=${data.session?.user.email ?? "none"})",
+    ),
+    onError: (Object error, StackTrace stackTrace) =>
+        AppLogger.error("AUTH", "Auth state stream error", error, stackTrace),
+  );
 
   // Initialize GetIt service locator
   await initGetIt();
@@ -31,8 +65,13 @@ void main() async {
   String initialRoute = Routes.onBoardingScreen;
 
   final session = Supabase.instance.client.auth.currentSession;
+  AppLogger.info(
+    "APP",
+    "Saved session: ${session != null ? "yes (${session.user.email})" : "no"}",
+  );
   if (session != null) {
     final userType = await SharedPrefHelper.getString(AppConstants.userTypeKey);
+    AppLogger.info("APP", "Saved user type: $userType");
 
     if (userType == "company") {
       bool isCompanyInfoCompleted = false;
@@ -51,7 +90,13 @@ void main() async {
             true,
           );
         }
-      } catch (_) {
+      } catch (error, stackTrace) {
+        AppLogger.error(
+          "APP",
+          "Company lookup failed, using cache",
+          error,
+          stackTrace,
+        );
         // Fallback to shared preferences if network error
         isCompanyInfoCompleted = await SharedPrefHelper.getBool(
           AppConstants.isCompanyInfoCompletedKey,
@@ -80,7 +125,13 @@ void main() async {
             true,
           );
         }
-      } catch (_) {
+      } catch (error, stackTrace) {
+        AppLogger.error(
+          "APP",
+          "Seeker lookup failed, using cache",
+          error,
+          stackTrace,
+        );
         // Fallback to shared preferences if network error
         isInfoCompleted = await SharedPrefHelper.getBool(
           AppConstants.isUserInfoCompletedKey,
@@ -96,6 +147,8 @@ void main() async {
   }
 
   await ScreenUtil.ensureScreenSize();
+
+  AppLogger.info("APP", "Initial route: $initialRoute");
 
   runApp(JobyApp(appRouter: AppRouter(), initialRoute: initialRoute));
 }

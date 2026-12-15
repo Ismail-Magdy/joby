@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_offline/flutter_offline.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:joby/core/helpers/app_observers.dart';
 import 'package:joby/core/routes/app_router.dart';
 import 'package:joby/core/widgets/offline_mode_widget.dart';
 
@@ -31,6 +32,7 @@ class JobyApp extends StatelessWidget {
           //
           initialRoute: initialRoute,
           onGenerateRoute: appRouter.generateRoute,
+          navigatorObservers: [AppRouteObserver()],
           //
           debugShowCheckedModeBanner: false,
           //

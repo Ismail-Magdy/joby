@@ -67,6 +67,9 @@ class _UserInfoScreenState extends State<UserInfoScreen>
   String _locationName = "Detecting Location";
   final MapController _mapController = MapController();
   bool _isLoadingLocation = true;
+  // Set once the user picks a location manually, so a slow GPS lookup that
+  // finishes later doesn't overwrite their choice.
+  bool _userPickedLocation = false;
   String? _networkAvatarUrl;
 
   @override
@@ -269,50 +272,56 @@ class _UserInfoScreenState extends State<UserInfoScreen>
 
   /// Determine Position
   Future<void> _determinePosition() async {
-    bool serviceEnabled;
-    LocationPermission permission;
+    if (mounted) setState(() => _isLoadingLocation = true);
 
-    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    /// Ends detection with a status message, unless the user already picked
+    /// a location manually (in that case their choice is kept).
+    void stopWithStatus(String status) {
+      if (!mounted) return;
+      setState(() {
+        if (!_userPickedLocation) _locationName = status;
+        _isLoadingLocation = false;
+      });
+    }
+
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
-      if (mounted) {
-        setState(() => _locationName = "Location Services Disabled");
-      }
+      stopWithStatus("Location Services Disabled");
       return;
     }
 
-    permission = await Geolocator.checkPermission();
+    var permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
-        if (mounted) {
-          setState(() => _locationName = "Location Permissions Denied");
-        }
+        stopWithStatus("Location Permissions Denied");
         return;
       }
     }
 
     if (permission == LocationPermission.deniedForever) {
-      if (mounted) {
-        setState(
-          () => _locationName = "Location Permissions Permanently Denied",
-        );
-        _showLocationSettingsDialog();
-      }
+      stopWithStatus("Location Permissions Permanently Denied");
+      if (mounted && !_userPickedLocation) _showLocationSettingsDialog();
       return;
     }
 
     try {
-      Position position = await Geolocator.getCurrentPosition();
-      if (mounted) {
-        setState(() {
-          _latitude = position.latitude;
-          _longitude = position.longitude;
-        });
-        _mapController.move(LatLng(_latitude, _longitude), 14.0);
-        await _updateLocationName(_latitude, _longitude);
+      final position = await Geolocator.getCurrentPosition().timeout(
+        const Duration(seconds: 15),
+      );
+      if (!mounted) return;
+      if (_userPickedLocation) {
+        setState(() => _isLoadingLocation = false);
+        return;
       }
+      setState(() {
+        _latitude = position.latitude;
+        _longitude = position.longitude;
+      });
+      _mapController.move(LatLng(_latitude, _longitude), 14.0);
+      await _updateLocationName(_latitude, _longitude);
     } catch (e) {
-      if (mounted) setState(() => _locationName = "Error Getting Location");
+      stopWithStatus("Error Getting Location");
     }
   }
 
@@ -323,12 +332,14 @@ class _UserInfoScreenState extends State<UserInfoScreen>
 
       final loc = await LocationHelper.getEnglishLocationName(lat, lng);
 
-      if (mounted) {
+      if (mounted && !_userPickedLocation) {
         setState(() => _locationName = loc);
         _saveDraftImmediately();
       }
     } catch (e) {
-      if (mounted) setState(() => _locationName = "Unknown Location");
+      if (mounted && !_userPickedLocation) {
+        setState(() => _locationName = "Unknown Location");
+      }
     } finally {
       if (mounted) setState(() => _isLoadingLocation = false);
     }
@@ -459,6 +470,10 @@ class _UserInfoScreenState extends State<UserInfoScreen>
         _latitude = result.latitude;
         _longitude = result.longitude;
         _locationName = result.locationName;
+        _userPickedLocation = !_transientLocationStatuses.contains(
+          result.locationName.trim(),
+        );
+        _isLoadingLocation = false;
       });
       _mapController.move(LatLng(_latitude, _longitude), 14.0);
       _saveDraftImmediately();
