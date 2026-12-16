@@ -5,15 +5,26 @@ import 'package:joby_design_system/joby_design_system.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/widgets/common.dart';
 import '../../../../core/widgets/feedback.dart';
-import '../../../../core/widgets/labels.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../categories/domain/category.dart';
 import '../../domain/job.dart';
 import '../../domain/job_rules.dart';
 import '../jobs_cubit.dart';
+import 'company_logo.dart';
 import 'job_preview.dart';
 
-enum JobAction { edit, preview, publish, close, duplicate, archive, restore, delete }
+enum JobAction {
+  edit,
+  preview,
+  publish,
+  close,
+  lock,
+  unlock,
+  duplicate,
+  archive,
+  restore,
+  delete,
+}
 
 /// One job with its most likely next step as a button and the rest in a menu.
 class JobRow extends StatelessWidget {
@@ -86,6 +97,28 @@ class JobRow extends StatelessWidget {
             l10n.jobClosed,
           );
         }
+      case JobAction.lock:
+        if (await ask(l10n.confirmLock(job.titleEn), l10n.lockDetails) &&
+            context.mounted) {
+          await change(
+            () => cubit.mutate(
+              (repository) =>
+                  repository.setVisibility(job.id, JobVisibility.locked),
+            ),
+            l10n.jobLockedDone,
+          );
+        }
+      case JobAction.unlock:
+        if (await ask(l10n.confirmUnlock(job.titleEn), l10n.unlockDetails) &&
+            context.mounted) {
+          await change(
+            () => cubit.mutate(
+              (repository) =>
+                  repository.setVisibility(job.id, JobVisibility.public),
+            ),
+            l10n.jobUnlockedDone,
+          );
+        }
       case JobAction.duplicate:
         await change(
           () => cubit.mutate((repository) => repository.duplicate(job.id)),
@@ -148,6 +181,10 @@ class JobRow extends StatelessWidget {
       (JobAction.edit, l10n.edit, Icons.edit_outlined),
       (JobAction.preview, l10n.preview, Icons.visibility_outlined),
       (JobAction.duplicate, l10n.duplicate, Icons.copy_outlined),
+      if (job.visibility == JobVisibility.locked)
+        (JobAction.unlock, l10n.unlockDetails, Icons.lock_open_outlined)
+      else
+        (JobAction.lock, l10n.lockDetails, Icons.lock_outline),
       if (status != JobStatus.archived)
         (JobAction.archive, l10n.archive, Icons.inventory_2_outlined),
       if (status == JobStatus.draft)
@@ -235,6 +272,8 @@ class JobRow extends StatelessWidget {
                 children: [
                   checkbox,
                   const SizedBox(width: JobySpace.sm),
+                  CompanyLogo(name: job.companyName, bytes: job.companyLogo),
+                  const SizedBox(width: JobySpace.md),
                   Expanded(child: info),
                   actions,
                 ],

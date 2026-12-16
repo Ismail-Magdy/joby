@@ -10,8 +10,8 @@ const AppConfig testConfig = AppConfig(
   mockDelay: Duration.zero,
 );
 
-MockBackend testBackend({bool signedIn = true}) {
-  final backend = MockBackend(testConfig, clock: () => testNow);
+MockBackend testBackend({bool signedIn = true, DateTime Function()? clock}) {
+  final backend = MockBackend(testConfig, clock: clock ?? () => testNow);
   if (signedIn) backend.session = backend.admins.first;
   return backend;
 }

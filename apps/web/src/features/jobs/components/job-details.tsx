@@ -8,19 +8,24 @@ import { localizedPath } from "@/shared/i18n/routing";
 import { categories, locations } from "../model/catalog";
 import type { PublicJob, TextBlock } from "../model/job";
 import { textIn } from "../model/public-job";
+import { boldRuns } from "../model/rich-text";
 import { CompanyAvatar } from "./company-avatar";
 import { formatDate } from "./format";
 import { ApplyButton, ShareButton } from "./job-actions";
 
 export const jobTitleId = "job-dialog-title";
 
+function Rich({ text }: { text: string }) {
+  return boldRuns(text).map((run, index) => (run.bold ? <strong key={index}>{run.text}</strong> : run.text));
+}
+
 function Blocks({ blocks }: { blocks: TextBlock[] }) {
   return blocks.map((block, index) => {
-    if (block.type === "heading") return <h3 key={index}>{block.text}</h3>;
-    if (block.type === "paragraph") return <p key={index}>{block.text}</p>;
+    if (block.type === "heading") return <h3 key={index}><Rich text={block.text} /></h3>;
+    if (block.type === "paragraph") return <p key={index}><Rich text={block.text} /></p>;
     return (
       <ul key={index}>
-        {block.items.map((item) => <li key={item}>{item}</li>)}
+        {block.items.map((item, position) => <li key={position}><Rich text={item} /></li>)}
       </ul>
     );
   });
@@ -94,9 +99,9 @@ export function JobDetailsView({ job, locale, dictionary }: { job: PublicJob; lo
         <Blocks blocks={(useArabic && job.description.ar) || job.description.en} />
       </div>
       <div className="job-details__actions">
-        <ApplyButton jobId={job.id} href={job.applyUrl} label={t.apply} />
+        {job.applyUrl && <ApplyButton jobId={job.id} href={job.applyUrl} label={t.apply} />}
         <ShareButton path={sharePath} title={title.value} labels={t} />
-        <small>{t.applyNote}</small>
+        <small>{job.applyUrl ? t.applyNote : t.applyUnavailable}</small>
       </div>
     </article>
   );

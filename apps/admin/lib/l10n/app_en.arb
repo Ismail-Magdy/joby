@@ -226,7 +226,7 @@
   "sectionPublishing": "Publishing",
   "companyExternal": "External company",
   "companyRegistered": "On JOBY",
-  "descriptionHelp": "Start a line with \"## \" for a heading or \"- \" for a bullet.",
+  "descriptionHelp": "Use the buttons above each box for headings, bold text and bullets.",
   "applyUrlHelp": "Where \"Apply now\" takes the visitor.",
   "lockedHelp": "Visitors see the title and company only. Details stay in the app.",
   "lockedPreview": "Locked: visitors see only the title and company",
@@ -360,5 +360,62 @@
   "expiringSoon": "Closing within a week",
   "draftsToFinish": "Drafts to finish",
   "viewsThisWeek": "Views this week",
-  "appliesThisWeek": "Apply clicks this week"
+  "appliesThisWeek": "Apply clicks this week",
+  "errorTooManyAttempts": "Too many attempts. Wait a minute and try again.",
+  "errorDemoDisabled": "Sign-in is off: this build has no backend yet.",
+  "auditJobReopened": "Suggestion returned to review",
+  "auditJobLocked": "Job locked",
+  "auditJobUnlocked": "Job unlocked",
+  "uploadLogo": "Upload logo",
+  "changeLogo": "Change logo",
+  "removeLogo": "Remove logo",
+  "logoHelp": "PNG, JPEG or WebP, up to 1 MB and 2048 px.",
+  "logoTooLarge": "The image is too large. Use up to 1 MB and 2048 px.",
+  "logoType": "Only PNG, JPEG and WebP images are accepted.",
+  "logoUnreadable": "Could not read this image.",
+  "formatHeading": "Heading",
+  "formatBold": "Bold",
+  "formatBullets": "Bulleted list",
+  "lockDetails": "Lock details",
+  "unlockDetails": "Unlock details",
+  "confirmLock": "Visitors will see only the title and company of \"{title}\".",
+  "@confirmLock": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmUnlock": "Everyone will see the full details of \"{title}\".",
+  "@confirmUnlock": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "jobLockedDone": "Details locked.",
+  "jobUnlockedDone": "Details unlocked.",
+  "pendingTab": "Waiting ({count})",
+  "@pendingTab": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rejectedTab": "Rejected ({count})",
+  "@rejectedTab": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rejectedEmptyTitle": "Nothing rejected",
+  "rejectedEmptyBody": "Suggestions you reject are kept here.",
+  "returnToQueue": "Return to review",
+  "jobReturned": "Returned to review.",
+  "reasonOther": "Other reason",
+  "reasonLabel": "Reason"
 }

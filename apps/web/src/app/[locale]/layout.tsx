@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 
 import { usesSampleData } from "@/features/jobs/data/jobs-repository";
@@ -42,6 +43,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function LocaleLayout({ children, params }: Props) {
+  // Each response carries its own CSP nonce, so nothing is pre-rendered.
+  await connection();
   const locale = await resolveLocale(params);
 
   const dictionary = getDictionary(locale);
@@ -51,7 +54,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       <body>
         <a className="skip-link" href="#content">{dictionary.skipToContent}</a>
         <SiteHeader locale={locale} dictionary={dictionary} />
-        {usesSampleData && <p className="sample-banner">{dictionary.sampleData}</p>}
+        {usesSampleData && <aside className="sample-banner">{dictionary.sampleData}</aside>}
         <main id="content" className="container">{children}</main>
         <footer className="site-footer">
           <div className="container">

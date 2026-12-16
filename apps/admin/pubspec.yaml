@@ -17,6 +17,8 @@ dependencies:
   flutter_bloc: ^8.1.6
   equatable: ^2.1.0
   get_it: ^9.2.1
+  image_picker: ^1.2.3
+  shared_preferences: ^2.5.5
   joby_design_system:
     path: ../../packages/flutter_design_system
 

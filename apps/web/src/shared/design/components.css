@@ -14,6 +14,8 @@
 .nav-link { border-radius: var(--radius-nav); padding: var(--space-xs) var(--space-lg); }
 .nav-link:hover, .nav-link[aria-current="page"] { background: var(--color-nav-indicator); }
 .nav-link[aria-current="page"] { font-weight: 700; }
+/* The indicator tint is too light for white text on the blue header. */
+.top-nav .nav-link[aria-current="page"] { background: var(--color-on-primary); color: var(--color-primary); }
 .top-nav { display: none; gap: var(--space-xs); }
 
 /* Narrow screens: the mobile floating pill. */
@@ -54,6 +56,7 @@
 /* Page blocks */
 .hero { display: flex; flex-direction: column; align-items: center; gap: var(--space-lg); text-align: center; padding-block: var(--space-huge); }
 .hero p { color: var(--color-text-secondary); }
+.hero p.note { color: var(--color-text-primary); }
 .benefits { list-style: none; display: grid; gap: var(--space-xs); width: min(420px, 100%); }
 .benefits li { display: flex; align-items: center; gap: var(--space-md); text-align: start; padding: var(--space-md) var(--space-lg); border: 1px solid var(--color-border); border-radius: var(--radius-card); }
 
@@ -61,7 +64,7 @@
 .status { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); padding: var(--space-huge) var(--space-lg); text-align: center; }
 .status__icon { display: grid; place-items: center; width: 120px; height: 120px; margin-block-end: var(--space-lg); border-radius: 50%; background: linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 8%, transparent), color-mix(in srgb, var(--color-primary) 18%, transparent)); }
 .status__icon svg { width: 56px; height: 56px; fill: color-mix(in srgb, var(--color-primary) 55%, transparent); }
-.status h2 { font: 700 var(--font-size-heading) var(--font-body); color: var(--color-text-heading); }
+.status :is(h1, h2) { font: 700 var(--font-size-heading) var(--font-body); color: var(--color-text-heading); }
 .status .button { margin-block-start: var(--space-lg); }
 
 /* Loading: the AppSkeletonizer shimmer. */
@@ -164,6 +167,7 @@ body:has(dialog[open]) { overflow: hidden; }
 
 /* Job details */
 .job-details__head { display: flex; gap: var(--space-md); align-items: center; margin-block-end: var(--space-md); }
+.job-details__head h2 { font-family: var(--font-body); font-weight: 700; }
 .job-details__head p { color: var(--color-primary); font-weight: 500; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-md); margin-block: var(--space-lg); padding: var(--space-lg); border-radius: var(--radius-card); background: var(--color-subtle); }
 .facts dt { color: var(--color-text-secondary); font-size: var(--font-size-caption); }

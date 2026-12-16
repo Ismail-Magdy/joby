@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:equatable/equatable.dart';
 
 enum JobStatus { draft, published, expired, archived }
@@ -25,6 +27,7 @@ class Job extends Equatable {
     this.titleAr = '',
     this.companyId,
     this.companyName = '',
+    this.companyLogo,
     this.categoryId,
     this.locationId,
     this.type = JobType.fullTime,
@@ -51,6 +54,9 @@ class Job extends Equatable {
   /// Set when the employer is a company registered on JOBY.
   final String? companyId;
   final String companyName;
+
+  /// The uploaded logo of an external company.
+  final Uint8List? companyLogo;
   final String? categoryId;
   final String? locationId;
   final JobType type;
@@ -105,6 +111,7 @@ class Job extends Equatable {
       titleAr: titleAr ?? this.titleAr,
       companyId: companyId,
       companyName: companyName,
+      companyLogo: companyLogo,
       categoryId: categoryId ?? this.categoryId,
       locationId: locationId,
       type: type,
@@ -132,6 +139,7 @@ class Job extends Equatable {
     titleAr,
     companyId,
     companyName,
+    companyLogo,
     categoryId,
     locationId,
     type,

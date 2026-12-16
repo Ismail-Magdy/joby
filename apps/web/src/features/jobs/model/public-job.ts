@@ -1,3 +1,4 @@
+import { safeApplyUrl, safeImageUrl } from "../../../shared/security/urls.ts";
 import type { LocalizedText, StoredJob, PublicJob } from "./job.ts";
 
 /** Listed means published and not yet past its expiry date. */
@@ -14,7 +15,7 @@ export function toPublicJob(job: StoredJob): PublicJob {
     id: job.id,
     title: job.title,
     companyName: job.companyName,
-    companyLogoUrl: job.companyLogoUrl,
+    companyLogoUrl: safeImageUrl(job.companyLogoUrl),
   };
   if (job.visibility === "locked") return { ...summary, visibility: "locked" };
 
@@ -28,7 +29,7 @@ export function toPublicJob(job: StoredJob): PublicJob {
     level: job.level,
     publishedAt: job.publishedAt,
     expiresAt: job.expiresAt,
-    applyUrl: job.applyUrl,
+    applyUrl: safeApplyUrl(job.applyUrl),
     description: job.description,
   };
 }

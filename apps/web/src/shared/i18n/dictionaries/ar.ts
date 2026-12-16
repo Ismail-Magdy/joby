@@ -49,6 +49,7 @@ export const ar: Dictionary = {
     lockedDescription: "التفاصيل متاحة في تطبيق JOBY للموبايل.",
     getApp: "حمّل التطبيق",
     apply: "قدّم دلوقتي",
+    applyUnavailable: "التقديم غير متاح لهذه الوظيفة.",
     applyNote: "هيفتح صفحة صاحب العمل في تبويب جديد.",
     share: "مشاركة",
     copied: "تم نسخ الرابط",

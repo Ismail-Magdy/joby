@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:joby_design_system/joby_design_system.dart';
 
+import '../../../../core/config/app_config.dart';
+import '../../../../core/di/injector.dart';
 import '../../../../core/localization/locale_cubit.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/widgets/feedback.dart';
@@ -171,7 +173,9 @@ class _SignInScreenState extends State<SignInScreen> {
                           ),
                           const SizedBox(height: JobySpace.md),
                           Text(
-                            l10n.demoSignInHint,
+                            getIt<AppConfig>().demoEnabled
+                                ? l10n.demoSignInHint
+                                : l10n.errorDemoDisabled,
                             textAlign: TextAlign.center,
                             style: text.bodySmall,
                           ),

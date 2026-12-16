@@ -9,6 +9,8 @@ enum FailureCode {
   categoryInUse,
   incompleteJob,
   notFound,
+  tooManyAttempts,
+  demoDisabled,
 }
 
 class AppFailure implements Exception {

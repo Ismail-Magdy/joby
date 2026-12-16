@@ -36,9 +36,11 @@ class MockBackend {
 
   Future<void> latency() => Future<void>.delayed(config.mockDelay);
 
-  /// Every read goes through here, so failures can be simulated.
+  /// Every read goes through here. Administrator data needs a session, as row
+  /// level security would require.
   Future<void> read() async {
     await latency();
+    if (session == null) throw const AppFailure(FailureCode.notAllowed);
     if (config.mockState == 'error') {
       throw const AppFailure(FailureCode.network);
     }

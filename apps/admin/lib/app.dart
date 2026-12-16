@@ -7,10 +7,18 @@ import 'core/localization/locale_cubit.dart';
 import 'core/routing/app_router.dart';
 import 'core/routing/app_routes.dart';
 import 'features/authentication/presentation/auth_cubit.dart';
+import 'features/authentication/presentation/session_guard.dart';
 import 'l10n/app_localizations.dart';
 
-class AdminApp extends StatelessWidget {
+class AdminApp extends StatefulWidget {
   const AdminApp({super.key});
+
+  @override
+  State<AdminApp> createState() => _AdminAppState();
+}
+
+class _AdminAppState extends State<AdminApp> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +32,11 @@ class AdminApp extends StatelessWidget {
         builder: (context, locale) => MaterialApp(
           onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
           debugShowCheckedModeBanner: false,
+          navigatorKey: _navigatorKey,
+          builder: (context, child) => SessionGuard(
+            navigatorKey: _navigatorKey,
+            child: child ?? const SizedBox.shrink(),
+          ),
           theme: JobyTheme.light,
           // Text direction (RTL/LTR) follows the locale.
           locale: locale,

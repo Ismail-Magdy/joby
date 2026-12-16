@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:joby_admin/core/data/app_failure.dart';
 import 'package:joby_admin/features/admins/data/mock_admins_repository.dart';
 import 'package:joby_admin/features/categories/data/mock_categories_repository.dart';
+import 'package:joby_admin/features/categories/domain/category.dart';
 
 import 'support.dart';
 
@@ -34,5 +35,19 @@ void main() {
     );
     await repository.delete('software', reassignTo: 'engineering');
     expect(backend.jobs.where((job) => job.categoryId == 'software'), isEmpty);
+  });
+
+  test('a category can be added and then deleted', () async {
+    final repository = MockCategoriesRepository(testBackend());
+    await repository.save(
+      const Category(id: '', nameEn: 'Hospitality', nameAr: 'الضيافة'),
+    );
+    final added = (await repository.fetchAll()).last;
+    expect(added.nameEn, 'Hospitality');
+    await repository.delete(added.id);
+    expect(
+      (await repository.fetchAll()).map((c) => c.id),
+      isNot(contains(added.id)),
+    );
   });
 }

@@ -172,6 +172,37 @@ class MockJobsRepository implements JobsRepository {
   );
 
   @override
+  Future<void> reopen(String id) => _change(
+    id,
+    AuditAction.jobReopened,
+    (job) => job.copyWith(
+      status: JobStatus.draft,
+      review: ReviewState.pending,
+      rejectionReason: '',
+    ),
+  );
+
+  @override
+  Future<void> deleteRejected(String id) async {
+    final actor = await _backend.write();
+    final job = _find(id);
+    if (job.review != ReviewState.rejected) {
+      throw const AppFailure(FailureCode.notAllowed);
+    }
+    _backend.jobs.removeWhere((other) => other.id == id);
+    _backend.log(actor, AuditAction.jobDeleted, job.titleEn);
+  }
+
+  @override
+  Future<void> setVisibility(String id, JobVisibility visibility) => _change(
+    id,
+    visibility == JobVisibility.locked
+        ? AuditAction.jobLocked
+        : AuditAction.jobUnlocked,
+    (job) => job.copyWith(visibility: visibility),
+  );
+
+  @override
   Future<void> acceptAsDraft(String id) => _change(
     id,
     AuditAction.jobUpdated,

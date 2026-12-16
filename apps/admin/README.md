@@ -3,10 +3,6 @@
 The administration dashboard: overview, jobs, job editor, review queue,
 categories, administrators, analytics and activity log, in English and Arabic.
 
-**Status: not compiled.** The code was written in an environment without a
-Flutter SDK. No `flutter analyze`, test or build has run on it, so expect to fix
-errors on the first run.
-
 ```bash
 flutter pub get      # also generates lib/l10n/app_localizations.dart
 flutter analyze
@@ -17,11 +13,20 @@ flutter build web --release --dart-define-from-file=env/local.json
 
 Create `env/local.json` from `env/example.json` first.
 
+To try a release build on this computer with the security headers a host must
+send (`security-headers.json`), from the repository root:
+
+```bash
+(cd apps/admin && flutter build web --release --no-web-resources-cdn --dart-define=ALLOW_DEMO=true)
+node scripts/serve-admin.mjs   # http://localhost:8080
+```
+
 ## Sample data
 
 There is no backend yet. Every repository is an in-memory sample, and reloading
 the page resets it. Sign in with `admin@joby.test` and any password of 8 or more
-characters. This sign-in protects nothing: do not deploy it.
+characters. This sign-in protects nothing: do not deploy it. Release builds
+refuse it unless `ALLOW_DEMO=true` is set.
 
 Set `MOCK_STATE` to `empty` or `error` in `env/local.json` to review those
 states.

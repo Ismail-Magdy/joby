@@ -33,6 +33,15 @@ abstract interface class JobsRepository {
   /// Removes an item from the review queue and archives it.
   Future<void> reject(String id, String reason);
 
+  /// Puts a rejected item back in the review queue.
+  Future<void> reopen(String id);
+
+  /// Permanent. Only rejected items can be deleted this way.
+  Future<void> deleteRejected(String id);
+
+  /// Locks or unlocks the details of a job.
+  Future<void> setVisibility(String id, JobVisibility visibility);
+
   /// Moves an item from the review queue to the drafts.
   Future<void> acceptAsDraft(String id);
 

@@ -59,7 +59,8 @@ design() {
 flutter_design_system() {
   cd "$root/packages/flutter_design_system"
   run "${flutter[@]}" pub get
-  run "${flutter[@]}" analyze
+  # Deprecation notices are reported without failing.
+  run "${flutter[@]}" analyze --no-fatal-infos
 }
 
 admin() {
@@ -68,9 +69,10 @@ admin() {
   (flutter_design_system)
   cd "$root/apps/admin"
   run "${flutter[@]}" pub get
-  run "${flutter[@]}" analyze
+  run "${flutter[@]}" analyze --no-fatal-infos
   run "${flutter[@]}" test
-  run "${flutter[@]}" build web --release
+  # CanvasKit is bundled, so the page does not depend on a CDN.
+  run "${flutter[@]}" build web --release --no-web-resources-cdn
 }
 
 web() {

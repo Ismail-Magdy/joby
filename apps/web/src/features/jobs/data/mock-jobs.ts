@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { ExperienceLevel, JobType, StoredJob, TextBlock, WorkMode } from "../model/job";
+import { parseDescription } from "../model/rich-text";
 
 /**
  * Sample records, used until the jobs schema exists. Every company is invented.
@@ -17,21 +18,27 @@ const companies = {
   atlas: { en: "Atlas Learning (sample)", ar: "أطلس للتعليم (تجريبي)" },
 };
 
-const description = (role: string): TextBlock[] => [
-  { type: "paragraph", text: `We are looking for a ${role} to join a small, focused team and ship work that people use every week.` },
-  { type: "heading", text: "What you will do" },
-  { type: "list", items: ["Own your part of the work from idea to release", "Work closely with product and design", "Improve how the team builds, reviews and measures"] },
-  { type: "heading", text: "Requirements" },
-  { type: "list", items: ["Relevant experience or a strong portfolio", "Clear written communication in English or Arabic", "Care for quality and for the people using the result"] },
-];
+const description = (role: string): TextBlock[] =>
+  parseDescription(`We are looking for a **${role}** to join a small, focused team and ship work that people use every week.
+## What you will do
+- Own your part of the work from idea to release
+- Work closely with product and design
+- Improve how the team builds, reviews and measures
+## Requirements
+- Relevant experience or a strong portfolio
+- Clear written communication in English or Arabic
+- Care for quality and for the people using the result`);
 
-const descriptionAr = (role: string): TextBlock[] => [
-  { type: "paragraph", text: `نبحث عن ${role} للانضمام إلى فريق صغير ومركّز يقدّم عملًا يستخدمه الناس كل أسبوع.` },
-  { type: "heading", text: "مهامك" },
-  { type: "list", items: ["مسؤوليتك عن عملك من الفكرة حتى الإطلاق", "التعاون مع فريقي المنتج والتصميم", "تحسين طريقة البناء والمراجعة والقياس"] },
-  { type: "heading", text: "المتطلبات" },
-  { type: "list", items: ["خبرة مناسبة أو معرض أعمال قوي", "تواصل كتابي واضح بالعربية أو الإنجليزية", "اهتمام بالجودة وبمن يستخدم النتيجة"] },
-];
+const descriptionAr = (role: string): TextBlock[] =>
+  parseDescription(`نبحث عن **${role}** للانضمام إلى فريق صغير ومركّز يقدّم عملًا يستخدمه الناس كل أسبوع.
+## مهامك
+- مسؤوليتك عن عملك من الفكرة حتى الإطلاق
+- التعاون مع فريقي المنتج والتصميم
+- تحسين طريقة البناء والمراجعة والقياس
+## المتطلبات
+- خبرة مناسبة أو معرض أعمال قوي
+- تواصل كتابي واضح بالعربية أو الإنجليزية
+- اهتمام بالجودة وبمن يستخدم النتيجة`);
 
 type Row = [string, string, string | undefined, keyof typeof companies, string, string, JobType, WorkMode, ExperienceLevel, number, number, ("locked" | "expired" | "draft")?];
 

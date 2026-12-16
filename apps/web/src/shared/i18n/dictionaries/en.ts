@@ -47,6 +47,7 @@ export const en = {
     lockedDescription: "Details are available in the JOBY mobile app.",
     getApp: "Get the app",
     apply: "Apply now",
+    applyUnavailable: "Applying is not available for this job.",
     applyNote: "Opens the employer's page in a new tab.",
     share: "Share",
     copied: "Link copied",

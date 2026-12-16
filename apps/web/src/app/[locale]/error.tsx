@@ -13,7 +13,7 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
   const { errors } = current === "ar" ? ar : en;
 
   return (
-    <StatusMessage title={errors.title} body={errors.body}>
+    <StatusMessage heading="h1" title={errors.title} body={errors.body}>
       <button className="button" type="button" onClick={reset}>
         {errors.retry}
       </button>

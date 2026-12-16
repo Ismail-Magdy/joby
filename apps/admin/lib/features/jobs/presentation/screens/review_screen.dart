@@ -13,6 +13,7 @@ import '../../domain/job.dart';
 import '../../domain/job_rules.dart';
 import '../jobs_cubit.dart';
 import '../widgets/job_preview.dart';
+import '../widgets/rejected_list.dart';
 
 /// Suggested jobs waiting for a decision. Nothing here is ever public until an
 /// administrator publishes it.
@@ -25,6 +26,7 @@ class ReviewScreen extends StatefulWidget {
 
 class _ReviewScreenState extends State<ReviewScreen> {
   String? _selectedId;
+  bool _rejected = false;
 
   @override
   Widget build(BuildContext context) {
@@ -40,14 +42,44 @@ class _ReviewScreenState extends State<ReviewScreen> {
             final queue = jobs
                 .where((job) => job.review == ReviewState.pending)
                 .toList();
-            if (queue.isEmpty) {
-              return JobyStatusView(
-                icon: Icons.task_alt_rounded,
-                title: l10n.queueEmptyTitle,
-                message: l10n.queueEmptyBody,
-              );
-            }
-            return _queue(context, queue, jobs);
+            final rejected =
+                jobs
+                    .where((job) => job.review == ReviewState.rejected)
+                    .toList()
+                  ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: JobySpace.md),
+                  child: SegmentedButton<bool>(
+                    segments: [
+                      ButtonSegment(
+                        value: false,
+                        label: Text(l10n.pendingTab(queue.length)),
+                      ),
+                      ButtonSegment(
+                        value: true,
+                        label: Text(l10n.rejectedTab(rejected.length)),
+                      ),
+                    ],
+                    selected: {_rejected},
+                    onSelectionChanged: (value) =>
+                        setState(() => _rejected = value.first),
+                  ),
+                ),
+                Expanded(
+                  child: _rejected
+                      ? RejectedList(jobs: rejected)
+                      : queue.isEmpty
+                      ? JobyStatusView(
+                          icon: Icons.task_alt_rounded,
+                          title: l10n.queueEmptyTitle,
+                          message: l10n.queueEmptyBody,
+                        )
+                      : _queue(context, queue, jobs),
+                ),
+              ],
+            );
           },
         ),
       ),
@@ -184,6 +216,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             l10n.reasonIrrelevant,
             l10n.reasonIncomplete,
             l10n.reasonSuspicious,
+            l10n.reasonOther,
           ])
             SimpleDialogOption(
               padding: const EdgeInsets.symmetric(
@@ -207,12 +240,23 @@ class _ReviewScreenState extends State<ReviewScreen> {
       ),
     );
     if (reason == null || !context.mounted) return;
+    final String text;
+    if (reason == l10n.reasonOther) {
+      final typed = await showDialog<String>(
+        context: context,
+        builder: (_) => const _ReasonDialog(),
+      );
+      if (typed == null || !context.mounted) return;
+      text = typed;
+    } else {
+      text = reason;
+    }
     await _decide(
       context,
       job,
       queue,
       action: (cubit) =>
-          cubit.mutate((repository) => repository.reject(job.id, reason)),
+          cubit.mutate((repository) => repository.reject(job.id, text)),
       success: l10n.jobRejected,
     );
   }
@@ -359,6 +403,61 @@ class _ReviewScreenState extends State<ReviewScreen> {
             ],
           ),
         ),
+      ],
+    );
+  }
+}
+
+class _ReasonDialog extends StatefulWidget {
+  const _ReasonDialog();
+
+  @override
+  State<_ReasonDialog> createState() => _ReasonDialogState();
+}
+
+class _ReasonDialogState extends State<_ReasonDialog> {
+  final _form = GlobalKey<FormState>();
+  final _reason = TextEditingController();
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  void _send() {
+    if (_form.currentState!.validate()) {
+      Navigator.of(context).pop(_reason.text.trim());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.rejectTitle),
+      content: SizedBox(
+        width: 400,
+        child: Form(
+          key: _form,
+          child: TextFormField(
+            controller: _reason,
+            autofocus: true,
+            maxLength: 200,
+            onFieldSubmitted: (_) => _send(),
+            decoration: InputDecoration(labelText: l10n.reasonLabel),
+            validator: (value) => (value ?? '').trim().isEmpty
+                ? l10n.validationRequired
+                : null,
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(onPressed: _send, child: Text(l10n.reject)),
       ],
     );
   }

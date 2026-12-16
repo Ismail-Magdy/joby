@@ -15,7 +15,7 @@ export default function NotFound() {
   const { errors } = current === "ar" ? ar : en;
 
   return (
-    <StatusMessage icon="home" title={errors.notFoundTitle} body={errors.notFoundBody}>
+    <StatusMessage heading="h1" icon="home" title={errors.notFoundTitle} body={errors.notFoundBody}>
       <Link className="button" href={localizedPath("/", current)}>
         {errors.backHome}
       </Link>

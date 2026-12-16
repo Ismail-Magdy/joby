@@ -1,5 +1,7 @@
 import "server-only";
 
+import { isSecretKey } from "@/shared/security/keys";
+
 function optional(name: string): string | null {
   const value = process.env[name]?.trim();
   return value ? value : null;
@@ -13,6 +15,9 @@ export const env = {
   supabase: (() => {
     const url = optional("SUPABASE_URL");
     const anonKey = optional("SUPABASE_ANON_KEY");
+    if (anonKey && isSecretKey(anonKey)) {
+      throw new Error("SUPABASE_ANON_KEY holds a secret key. Use the anon (publishable) key.");
+    }
     return url && anonKey ? { url, anonKey } : null;
   })(),
 };

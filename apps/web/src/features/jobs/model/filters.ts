@@ -1,3 +1,4 @@
+import { categories, locations } from "./catalog.ts";
 import { experienceLevels, jobTypes, workModes, type ExperienceLevel, type JobType, type StoredJob, type WorkMode } from "./job.ts";
 
 export type SortOrder = "newest" | "closing";
@@ -30,8 +31,8 @@ export function parseFilters(params: Params): JobFilters {
   const page = Number.parseInt(first(params.page), 10);
   return {
     q: first(params.q).slice(0, 100),
-    category: first(params.category),
-    location: first(params.location),
+    category: oneOf(first(params.category), categories.map((item) => item.id)),
+    location: oneOf(first(params.location), locations.map((item) => item.id)),
     type: oneOf(first(params.type), jobTypes),
     mode: oneOf(first(params.mode), workModes),
     level: oneOf(first(params.level), experienceLevels),

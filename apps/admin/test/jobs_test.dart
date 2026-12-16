@@ -71,6 +71,34 @@ void main() {
     expect(published.review, ReviewState.none);
   });
 
+  test('a rejected suggestion can go back to the queue', () async {
+    final repository = MockJobsRepository(testBackend());
+    await repository.reject('job-20', 'Duplicate');
+    expect((await repository.fetch('job-20')).review, ReviewState.rejected);
+    await repository.reopen('job-20');
+    final reopened = await repository.fetch('job-20');
+    expect(reopened.review, ReviewState.pending);
+    expect(reopened.rejectionReason, isEmpty);
+  });
+
+  test('only a rejected item can be deleted as rejected', () async {
+    final repository = MockJobsRepository(testBackend());
+    await expectLater(
+      repository.deleteRejected('job-1'),
+      failsWith(FailureCode.notAllowed),
+    );
+    await repository.deleteRejected('job-23');
+    expect(repository.fetch('job-23'), failsWith(FailureCode.notFound));
+  });
+
+  test('locking changes visibility only', () async {
+    final repository = MockJobsRepository(testBackend());
+    await repository.setVisibility('job-1', JobVisibility.locked);
+    final job = await repository.fetch('job-1');
+    expect(job.visibility, JobVisibility.locked);
+    expect(job.status, JobStatus.published);
+  });
+
   test('a published job cannot be deleted', () {
     final repository = MockJobsRepository(testBackend());
     expect(repository.deleteDraft('job-1'), failsWith(FailureCode.notAllowed));

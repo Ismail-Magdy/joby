@@ -16,11 +16,16 @@ class AuthState extends Equatable {
   List<Object?> get props => [user, submitting, error];
 }
 
-/// The session. It is not persisted, so reloading the page signs out.
+/// The session, restored from the repository on start.
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit(this._repository) : super(const AuthState());
 
   final AuthRepository _repository;
+
+  Future<void> restore() async {
+    final user = await _repository.restore();
+    if (user != null) emit(AuthState(user: user));
+  }
 
   Future<void> signIn(String email, String password) async {
     emit(const AuthState(submitting: true));

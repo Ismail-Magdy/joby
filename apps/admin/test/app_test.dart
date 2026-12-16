@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joby_admin/app.dart';
 import 'package:joby_admin/core/di/injector.dart';
+import 'package:joby_admin/core/storage/key_value_store.dart';
+import 'package:joby_admin/features/authentication/presentation/auth_cubit.dart';
 import 'package:joby_design_system/joby_design_system.dart';
 
 import 'support.dart';
@@ -78,5 +80,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Senior Flutter Developer'), findsOneWidget);
     expect(find.text('Product Designer'), findsNothing);
+  });
+
+  testWidgets('remembers the language and the session', (tester) async {
+    useWidth(tester, 1200);
+    final store = MemoryStore();
+    await getIt.reset();
+    configureDependencies(testConfig, store: store);
+    await tester.pumpWidget(const AdminApp());
+    await tester.pumpAndSettle();
+    await signIn(tester);
+
+    // A reload builds everything again from the same stored values.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await getIt.reset();
+    store.values['joby.admin.locale'] = 'ar';
+    configureDependencies(testConfig, store: store);
+    await tester.runAsync(() => getIt<AuthCubit>().restore());
+    await tester.pumpWidget(const AdminApp());
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.text('الرئيسية'), findsWidgets);
+  });
+
+  testWidgets('shows rejected suggestions', (tester) async {
+    useWidth(tester, 1200);
+    await tester.pumpWidget(const AdminApp());
+    await tester.pumpAndSettle();
+    await signIn(tester);
+    await tester.tap(find.byIcon(Icons.fact_check_outlined).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Rejected ('));
+    await tester.pumpAndSettle();
+    expect(find.text('Easy Money Agent'), findsOneWidget);
+    expect(find.text('Return to review'), findsOneWidget);
   });
 }

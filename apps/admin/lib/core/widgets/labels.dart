@@ -57,6 +57,9 @@ extension Labels on AppLocalizations {
     AuditAction.jobRestored => auditJobRestored,
     AuditAction.jobDeleted => auditJobDeleted,
     AuditAction.jobRejected => auditJobRejected,
+    AuditAction.jobReopened => auditJobReopened,
+    AuditAction.jobLocked => auditJobLocked,
+    AuditAction.jobUnlocked => auditJobUnlocked,
     AuditAction.categorySaved => auditCategorySaved,
     AuditAction.categoryDeleted => auditCategoryDeleted,
     AuditAction.adminInvited => auditAdminInvited,
@@ -73,5 +76,7 @@ extension Labels on AppLocalizations {
     FailureCode.categoryInUse => errorCategoryInUse,
     FailureCode.incompleteJob => errorIncompleteJob,
     FailureCode.notFound => errorNotFound,
+    FailureCode.tooManyAttempts => errorTooManyAttempts,
+    FailureCode.demoDisabled => errorDemoDisabled,
   };
 }

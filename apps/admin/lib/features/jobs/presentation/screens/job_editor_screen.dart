@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:joby_design_system/joby_design_system.dart';
@@ -12,6 +14,8 @@ import '../../domain/job_rules.dart';
 import '../../domain/reference_data.dart';
 import '../editor_cubit.dart';
 import '../widgets/job_preview.dart';
+import '../widgets/logo_field.dart';
+import '../widgets/rich_text_editor.dart';
 
 class JobEditorScreen extends StatelessWidget {
   const JobEditorScreen({super.key});
@@ -50,12 +54,8 @@ class _EditorFormState extends State<_EditorForm> {
   late final Job _initial = widget.data.job;
   late final _titleEn = TextEditingController(text: _initial.titleEn);
   late final _titleAr = TextEditingController(text: _initial.titleAr);
-  late final _descriptionEn = TextEditingController(
-    text: _initial.descriptionEn,
-  );
-  late final _descriptionAr = TextEditingController(
-    text: _initial.descriptionAr,
-  );
+  late final _descriptionEn = RichTextController(text: _initial.descriptionEn);
+  late final _descriptionAr = RichTextController(text: _initial.descriptionAr);
   late final _applyUrl = TextEditingController(text: _initial.applyUrl);
   late final _externalName = TextEditingController(
     text: _initial.companyId == null ? _initial.companyName : '',
@@ -63,6 +63,7 @@ class _EditorFormState extends State<_EditorForm> {
 
   late bool _registered = _initial.companyId != null;
   late String? _companyId = _initial.companyId;
+  late Uint8List? _logo = _initial.companyLogo;
   late String? _categoryId = _initial.categoryId;
   late String? _locationId = _initial.locationId;
   late JobType _type = _initial.type;
@@ -107,6 +108,8 @@ class _EditorFormState extends State<_EditorForm> {
       titleAr: _titleAr.text.trim(),
       companyId: _registered ? _companyId : null,
       companyName: companyName,
+      // A registered company brings its own logo.
+      companyLogo: _registered ? null : _logo,
       categoryId: _categoryId,
       locationId: _locationId,
       type: _type,
@@ -226,7 +229,6 @@ class _EditorFormState extends State<_EditorForm> {
     TextEditingController controller,
     String label, {
     JobField? field,
-    int lines = 1,
     TextDirection? direction,
     String? helper,
     Key? key,
@@ -237,14 +239,11 @@ class _EditorFormState extends State<_EditorForm> {
         key: key,
         controller: controller,
         onChanged: (_) => _changed(),
-        minLines: lines,
-        maxLines: lines == 1 ? 1 : lines + 12,
         textDirection: direction,
         decoration: InputDecoration(
           labelText: label,
           helperText: helper,
           helperMaxLines: 3,
-          alignLabelWithHint: true,
           errorText: field == null ? null : _error(field),
         ),
       ),
@@ -351,29 +350,41 @@ class _EditorFormState extends State<_EditorForm> {
             },
             onChanged: (value) => _companyId = value,
           )
-        else
+        else ...[
           _text(
             _externalName,
             l10n.fieldCompany,
             field: JobField.company,
             key: const Key('company'),
           ),
+          LogoField(
+            name: _externalName.text.trim(),
+            bytes: _logo,
+            onChanged: (bytes) {
+              _logo = bytes;
+              _changed();
+            },
+          ),
+        ],
       ]),
       _section(l10n.sectionDescription, [
-        _text(
-          _descriptionEn,
-          l10n.fieldDescriptionEn,
-          field: JobField.description,
-          lines: 6,
-          direction: TextDirection.ltr,
-          helper: l10n.descriptionHelp,
-          key: const Key('descriptionEn'),
+        RichTextEditor(
+          controller: _descriptionEn,
+          label: l10n.fieldDescriptionEn,
+          errorText: _error(JobField.description),
+          textDirection: TextDirection.ltr,
+          onChanged: _changed,
+          fieldKey: const Key('descriptionEn'),
         ),
-        _text(
-          _descriptionAr,
-          l10n.fieldDescriptionAr,
-          lines: 6,
-          direction: TextDirection.rtl,
+        RichTextEditor(
+          controller: _descriptionAr,
+          label: l10n.fieldDescriptionAr,
+          textDirection: TextDirection.rtl,
+          onChanged: _changed,
+        ),
+        Text(
+          l10n.descriptionHelp,
+          style: Theme.of(context).textTheme.bodySmall,
         ),
       ]),
     ];

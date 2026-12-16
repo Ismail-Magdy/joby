@@ -6,6 +6,8 @@ import '../../../../core/widgets/labels.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/job.dart';
 import '../../domain/reference_data.dart';
+import 'company_logo.dart';
+import 'rich_text_editing.dart';
 
 /// How visitors will read a job, in the chosen content language.
 class JobPreview extends StatefulWidget {
@@ -56,6 +58,15 @@ class _JobPreviewState extends State<JobPreview> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: CompanyLogo(
+                  name: job.companyName,
+                  bytes: job.companyLogo,
+                  size: JobySize.buttonHeightLarge,
+                ),
+              ),
+              const SizedBox(height: JobySpace.sm),
               Text(
                 title.isEmpty ? l10n.untitled : title,
                 style: Theme.of(context).textTheme.titleLarge,
@@ -97,7 +108,26 @@ class _JobPreviewState extends State<JobPreview> {
   }
 }
 
-/// Renders the description's `## ` headings and `- ` bullets.
+/// Turns `**text**` into bold spans.
+TextSpan boldSpans(String text) {
+  final parts = <TextSpan>[];
+  var last = 0;
+  for (final match in boldPattern.allMatches(text)) {
+    parts
+      ..add(TextSpan(text: text.substring(last, match.start)))
+      ..add(
+        TextSpan(
+          text: match.group(1),
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+      );
+    last = match.end;
+  }
+  parts.add(TextSpan(text: text.substring(last)));
+  return TextSpan(children: parts);
+}
+
+/// Renders headings, bullets and bold text.
 List<Widget> descriptionBlocks(BuildContext context, String text) => [
   for (final line in text.split('\n'))
     if (line.startsWith('## '))
@@ -113,11 +143,11 @@ List<Widget> descriptionBlocks(BuildContext context, String text) => [
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text('•  '),
-          Expanded(child: Text(line.substring(2))),
+          Expanded(child: Text.rich(boldSpans(line.substring(2)))),
         ],
       )
     else if (line.trim().isNotEmpty)
-      Text(line),
+      Text.rich(boldSpans(line)),
 ];
 
 Future<void> showJobPreview(BuildContext context, Job job) {

@@ -32,7 +32,8 @@ export type JobDetails = {
   /** ISO dates, `YYYY-MM-DD`. */
   publishedAt: string;
   expiresAt: string;
-  applyUrl: string;
+  /** `null` when the stored address is not safe to open. */
+  applyUrl: string | null;
   description: { en: TextBlock[]; ar?: TextBlock[] };
 };
 

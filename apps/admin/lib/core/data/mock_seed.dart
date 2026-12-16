@@ -21,7 +21,8 @@ List<AdminUser> seedAdmins(DateTime now) => [
 ];
 
 /// The category list of the mobile app.
-List<Category> seedCategories() => const [
+// A copy, because administrators add and remove categories.
+List<Category> seedCategories() => List.of(const [
   Category(id: 'software', nameEn: 'Software Engineering', nameAr: 'هندسة البرمجيات'),
   Category(id: 'data-ai', nameEn: 'Data & Artificial Intelligence', nameAr: 'البيانات والذكاء الاصطناعي'),
   Category(id: 'devops', nameEn: 'DevOps, Cloud & Infrastructure', nameAr: 'DevOps والسحابة والبنية التحتية'),
@@ -39,7 +40,7 @@ List<Category> seedCategories() => const [
   Category(id: 'operations', nameEn: 'Operations, Supply Chain & Logistics', nameAr: 'العمليات وسلاسل الإمداد'),
   Category(id: 'education', nameEn: 'Education & Training', nameAr: 'التعليم والتدريب'),
   Category(id: 'legal', nameEn: 'Legal & Consulting', nameAr: 'القانون والاستشارات'),
-];
+]);
 
 List<Job> seedJobs(DateTime now) {
   final today = dateOnly(now);
@@ -67,6 +68,7 @@ List<Job> seedJobs(DateTime now) {
     ExperienceLevel level = ExperienceLevel.mid,
     ReviewState review = ReviewState.none,
     String? body,
+    String reason = '',
   }) {
     final updated = now.subtract(Duration(hours: number * 5));
     final live = status == JobStatus.published || status == JobStatus.expired;
@@ -92,6 +94,7 @@ List<Job> seedJobs(DateTime now) {
           ? 'https://example.com/source/$number'
           : '',
       review: review,
+      rejectionReason: reason,
       views: live ? 640 - number * 27 : 0,
       applyClicks: live ? 90 - number * 4 : 0,
       createdAt: updated.subtract(const Duration(days: 3)),
@@ -117,6 +120,7 @@ List<Job> seedJobs(DateTime now) {
     // The review queue, as the nightly automation would fill it.
     job(20, 'Mobile QA Intern', 'متدرب اختبار تطبيقات', 'Cedar Health (sample)', 'qa', 'cairo', status: JobStatus.draft, review: ReviewState.pending, type: JobType.internship, level: ExperienceLevel.junior),
     job(21, 'Data Analyst', 'محلل بيانات', 'Lotus Retail (sample)', 'data-ai', 'cairo', status: JobStatus.draft, review: ReviewState.pending),
+    job(23, 'Easy Money Agent', '', 'Unknown (sample)', 'sales', 'cairo', status: JobStatus.archived, review: ReviewState.rejected, reason: 'Looks suspicious'),
     job(22, 'Growth Marketer', '', 'Atlas Learning (sample)', 'marketing', 'dubai', status: JobStatus.draft, review: ReviewState.pending, body: ''),
   ];
 }
