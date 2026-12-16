@@ -1,0 +1,18 @@
+{
+  "@@locale": "ar",
+  "appTitle": "لوحة تحكم JOBY",
+  "signInTitle": "تسجيل دخول المشرف",
+  "signInUnavailable": "تسجيل الدخول غير متاح بعد.",
+  "dashboardTitle": "لوحة التحكم",
+  "backendConfigured": "تم العثور على إعدادات الخادم.",
+  "backendMissing": "لم يتم إعداد الخادم.",
+  "switchLanguage": "English",
+  "pageNotFound": "الصفحة غير موجودة",
+  "emailHint": "البريد الإلكتروني",
+  "passwordHint": "كلمة المرور",
+  "signIn": "تسجيل الدخول",
+  "previewLayout": "معاينة التخطيط",
+  "jobsTitle": "الوظائف",
+  "categoriesTitle": "الفئات",
+  "comingSoon": "قريبًا"
+}

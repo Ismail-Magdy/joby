@@ -1,0 +1,30 @@
+name: joby_admin
+description: "JOBY administration dashboard (Flutter Web)."
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  # Same constraints as the mobile app's resolved versions.
+  flutter_bloc: ^8.1.6
+  equatable: ^2.1.0
+  get_it: ^9.2.1
+  joby_design_system:
+    path: ../../packages/flutter_design_system
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  generate: true
+  uses-material-design: true

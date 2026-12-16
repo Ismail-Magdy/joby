@@ -1,0 +1,70 @@
+/*
+ * Component styles translated from the mobile widgets. Hover and focus states
+ * do not exist on mobile and are documented in docs/design/DESIGN_SYSTEM.md.
+ */
+
+/* Header: the company home header (primary block, rounded bottom, white logo). */
+.site-header { background: var(--color-primary); border-end-start-radius: var(--radius-card-large); border-end-end-radius: var(--radius-card-large); }
+.site-header__inner { display: flex; justify-content: space-between; align-items: center; gap: var(--space-lg); min-height: 88px; }
+.site-header__logo { display: block; filter: brightness(0) invert(1); }
+.site-header__end { display: flex; align-items: center; gap: var(--space-md); }
+.site-header a, .bottom-nav a { color: var(--color-on-primary); font-family: var(--font-display); }
+.site-header :focus-visible, .bottom-nav :focus-visible { outline-color: var(--color-on-primary); }
+
+.nav-link { border-radius: var(--radius-nav); padding: var(--space-xs) var(--space-lg); }
+.nav-link:hover, .nav-link[aria-current="page"] { background: var(--color-nav-indicator); }
+.nav-link[aria-current="page"] { font-weight: 700; }
+.top-nav { display: none; gap: var(--space-xs); }
+
+/* Narrow screens: the mobile floating pill. */
+.bottom-nav { position: fixed; z-index: 10; inset-inline: 28px; max-width: 480px; margin-inline: auto; inset-block-end: max(var(--space-xl), env(safe-area-inset-bottom)); display: flex; height: var(--size-nav-height); border-radius: var(--radius-nav); background: var(--color-primary); }
+.bottom-nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: var(--radius-nav); font-size: 10px; line-height: 1.4; }
+.bottom-nav__icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; }
+.bottom-nav a:hover .bottom-nav__icon, .bottom-nav a[aria-current="page"] .bottom-nav__icon { background: var(--color-nav-indicator); }
+.bottom-nav a[aria-current="page"] { font-size: var(--font-size-nav); font-weight: 700; }
+.bottom-nav svg { width: var(--size-nav-icon); height: var(--size-nav-icon); fill: currentColor; }
+
+@media (min-width: 840px) {
+  .top-nav { display: flex; }
+  .bottom-nav { display: none; }
+}
+
+/* Buttons */
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: var(--size-button-height-large); padding-inline: var(--space-xxl); border: 1px solid transparent; border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-on-primary); font: 700 var(--font-size-title) var(--font-body); cursor: pointer; }
+.button:hover { filter: brightness(1.08); }
+.button:active { filter: brightness(0.92); }
+.button:disabled { background: var(--color-border-strong); color: var(--color-text-muted); cursor: not-allowed; filter: none; }
+.button--outline { min-height: var(--size-button-height); background: var(--color-surface); border-color: var(--color-border-strong); color: var(--color-text-strong); font: 600 var(--font-size-button) var(--font-display); }
+.button--outline:hover { background: var(--color-subtle); filter: none; }
+
+/* Inputs */
+.input { width: 100%; min-height: var(--size-button-height); padding-inline: var(--space-lg); border: 1.5px solid transparent; border-radius: var(--radius-control); background: var(--color-input-fill); color: var(--color-primary); font: var(--font-size-body) var(--font-body); }
+.input::placeholder { color: var(--color-input-hint); }
+.input:focus { border-color: var(--color-primary); outline: none; }
+.input[aria-invalid="true"] { border-color: var(--color-danger); }
+.input[aria-invalid="true"]:focus { border-color: var(--color-danger-accent); border-width: 2px; }
+.input:disabled { cursor: not-allowed; opacity: 0.6; }
+
+/* Cards and chips */
+.card { padding: var(--space-lg); border-radius: var(--radius-card-large); background: var(--color-surface); box-shadow: 0 5px 15px var(--color-card-shadow); }
+.chip { display: inline-flex; align-items: center; min-height: 34px; padding-inline: var(--space-lg); border: 1px solid var(--color-border); border-radius: var(--radius-card-large); background: var(--color-surface); color: var(--color-chip-text); font: 500 var(--font-size-chip) var(--font-body); cursor: pointer; }
+.chip:hover { border-color: var(--color-primary); }
+.chip[aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; box-shadow: 0 3px 8px color-mix(in srgb, var(--color-primary) 25%, transparent); }
+
+/* Page blocks */
+.hero { display: flex; flex-direction: column; align-items: center; gap: var(--space-lg); text-align: center; padding-block: var(--space-huge); }
+.hero p { color: var(--color-text-secondary); }
+.benefits { list-style: none; display: grid; gap: var(--space-xs); width: min(420px, 100%); }
+.benefits li { padding: var(--space-md) var(--space-lg); border: 1px solid var(--color-border); border-radius: var(--radius-card); }
+
+/* Empty, error and not-found states: the "no saved talents" view. */
+.status { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); padding: var(--space-huge) var(--space-lg); text-align: center; }
+.status__icon { display: grid; place-items: center; width: 120px; height: 120px; margin-block-end: var(--space-lg); border-radius: 50%; background: linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 8%, transparent), color-mix(in srgb, var(--color-primary) 18%, transparent)); }
+.status__icon svg { width: 56px; height: 56px; fill: color-mix(in srgb, var(--color-primary) 55%, transparent); }
+.status h2 { font: 700 var(--font-size-heading) var(--font-body); color: var(--color-text-heading); }
+.status .button { margin-block-start: var(--space-lg); }
+
+/* Loading: the AppSkeletonizer shimmer. */
+.skeleton { height: 120px; margin-block-end: var(--space-lg); border-radius: var(--radius-card-large); background: linear-gradient(100deg, var(--color-shimmer-base) 30%, var(--color-shimmer-highlight) 50%, var(--color-shimmer-base) 70%) 0 0 / 300% 100%; animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }

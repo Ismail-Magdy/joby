@@ -1,0 +1,18 @@
+{
+  "@@locale": "en",
+  "appTitle": "JOBY Admin",
+  "signInTitle": "Administrator sign-in",
+  "signInUnavailable": "Sign-in is not implemented yet.",
+  "dashboardTitle": "Dashboard",
+  "backendConfigured": "Backend configuration found.",
+  "backendMissing": "Backend is not configured.",
+  "switchLanguage": "العربية",
+  "pageNotFound": "Page not found",
+  "emailHint": "Email Address",
+  "passwordHint": "Password",
+  "signIn": "Login",
+  "previewLayout": "Preview layout",
+  "jobsTitle": "Jobs",
+  "categoriesTitle": "Categories",
+  "comingSoon": "Coming soon"
+}

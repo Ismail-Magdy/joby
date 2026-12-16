@@ -1,0 +1,13 @@
+# Repository-wide rules. Each application keeps its own .gitignore as well.
+
+# Secrets: never commit environment files
+.env
+.env.*
+!.env.example
+
+*.log
+.DS_Store
+.idea/
+
+# macOS metadata files on external drives
+._*

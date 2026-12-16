@@ -1,0 +1,8 @@
+{
+  "name": "JOBY Admin",
+  "short_name": "JOBY Admin",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#096DCA"
+}
