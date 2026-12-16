@@ -26,15 +26,15 @@ git status --short -uall > verify-after.log
 | Step | Expected |
 | --- | --- |
 | Token check | `Design tokens are in sync.` |
-| Design package and admin `analyze` | `No issues found!` |
-| Admin `test` | `All tests passed!` (3 tests) |
+| Design package and admin `analyze` | `No issues found!` (the admin code has never been compiled, so expect errors on the first run) |
+| Admin `test` | `All tests passed!` |
 | Admin web build | `Built build/web` |
 | Mobile `analyze` | No `error` lines; existing infos and warnings are allowed |
 | Mobile debug APK | `Built build/app/outputs/flutter-apk/app-debug.apk` |
 | Mobile release APK | `Built build/app/outputs/flutter-apk/app-release.apk` |
 | iOS | `Built build/ios/iphoneos/Runner.app` |
 | Mobile tests | Skipped: the app has no test files |
-| Website | `pass 5`, `fail 0`, `Compiled successfully` |
+| Website | `pass 12`, `fail 0`, `Compiled successfully` |
 | Last line of the log | `VERIFY PASSED: all` |
 | Git | `verify-after.log` adds only `pubspec.lock` files for admin and the design package |
 

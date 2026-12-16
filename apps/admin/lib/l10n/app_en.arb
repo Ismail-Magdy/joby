@@ -2,17 +2,363 @@
   "@@locale": "en",
   "appTitle": "JOBY Admin",
   "signInTitle": "Administrator sign-in",
-  "signInUnavailable": "Sign-in is not implemented yet.",
-  "dashboardTitle": "Dashboard",
-  "backendConfigured": "Backend configuration found.",
-  "backendMissing": "Backend is not configured.",
+  "emailHint": "Email",
+  "passwordHint": "Password",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "forgotPassword": "Forgot password?",
+  "sendReset": "Send reset link",
+  "resetSent": "If that address belongs to an administrator, a reset link is on its way. (Demo mode sends nothing.)",
+  "demoSignInHint": "Demo mode: use admin@joby.test with any password of 8 or more characters.",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
   "switchLanguage": "العربية",
   "pageNotFound": "Page not found",
-  "emailHint": "Email Address",
-  "passwordHint": "Password",
-  "signIn": "Login",
-  "previewLayout": "Preview layout",
-  "jobsTitle": "Jobs",
-  "categoriesTitle": "Categories",
-  "comingSoon": "Coming soon"
+  "sampleData": "Sample data: changes are lost when you reload the page.",
+  "navOverview": "Overview",
+  "navJobs": "Jobs",
+  "navReview": "Review",
+  "navCategories": "Categories",
+  "navAdmins": "Admins",
+  "navAnalytics": "Analytics",
+  "navAudit": "Activity log",
+  "more": "More",
+  "loading": "Loading",
+  "errorTitle": "Could not load",
+  "retry": "Try again",
+  "errorNetwork": "Something went wrong. Check your connection and try again.",
+  "errorCredentials": "The email or password is not correct.",
+  "errorNotAllowed": "You are not allowed to do this. Sign in again.",
+  "errorLastAdmin": "The last administrator cannot be removed.",
+  "errorDuplicateEmail": "That email is already an administrator.",
+  "errorDuplicateCategory": "A category with that name already exists.",
+  "errorCategoryInUse": "Move its jobs to another category first.",
+  "errorIncompleteJob": "Some required information is missing.",
+  "errorNotFound": "This item no longer exists.",
+  "cancel": "Cancel",
+  "close": "Close",
+  "save": "Save",
+  "delete": "Delete",
+  "edit": "Edit",
+  "undo": "Undo",
+  "undone": "Change undone.",
+  "all": "All",
+  "copied": "Copied.",
+  "statusDraft": "Draft",
+  "statusPublished": "Published",
+  "statusExpired": "Expired",
+  "statusArchived": "Archived",
+  "visibilityPublic": "Public",
+  "visibilityLocked": "Locked",
+  "typeFullTime": "Full time",
+  "typePartTime": "Part time",
+  "typeContract": "Contract",
+  "typeInternship": "Internship",
+  "modeOnSite": "On site",
+  "modeRemote": "Remote",
+  "modeHybrid": "Hybrid",
+  "levelJunior": "Junior",
+  "levelMid": "Mid level",
+  "levelSenior": "Senior",
+  "levelLead": "Lead",
+  "fieldTitleEn": "Job title (English)",
+  "fieldTitleAr": "Job title (Arabic)",
+  "fieldCompany": "Company",
+  "fieldCategory": "Category",
+  "fieldLocation": "Location",
+  "fieldType": "Job type",
+  "fieldMode": "Work mode",
+  "fieldLevel": "Experience",
+  "fieldVisibility": "Visibility",
+  "fieldDescriptionEn": "Description and requirements (English)",
+  "fieldDescriptionAr": "Description and requirements (Arabic)",
+  "fieldApplyUrl": "Application link",
+  "fieldExpiresAt": "Closing date",
+  "auditJobCreated": "Job created",
+  "auditJobUpdated": "Job updated",
+  "auditJobPublished": "Job published",
+  "auditJobClosed": "Job closed",
+  "auditJobArchived": "Job archived",
+  "auditJobRestored": "Job restored",
+  "auditJobDeleted": "Draft deleted",
+  "auditJobRejected": "Suggestion rejected",
+  "auditCategorySaved": "Category saved",
+  "auditCategoryDeleted": "Category deleted",
+  "auditAdminInvited": "Administrator invited",
+  "auditAdminRemoved": "Administrator removed",
+  "validationRequired": "Required",
+  "validationEmail": "Enter a valid email address",
+  "validationPassword": "Enter your password",
+  "validationUrl": "Use a full https:// link or a mailto: address",
+  "validationExpiry": "Choose a closing date from today onwards",
+  "listSeparator": ", ",
+  "fixFields": "Please complete: {fields}",
+  "@fixFields": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "newJob": "New job",
+  "editJob": "Edit job",
+  "untitled": "Untitled",
+  "noCompany": "No company yet",
+  "searchJobs": "Search by title or company",
+  "sortBy": "Sort by",
+  "sortUpdated": "Last updated",
+  "sortClosing": "Closing date",
+  "sortViews": "Most viewed",
+  "sortTitle": "Title",
+  "clearFilters": "Clear filters",
+  "selectedCount": "{count} selected",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearSelection": "Clear selection",
+  "selectJob": "Select {title}",
+  "@selectJob": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "archive": "Archive",
+  "restore": "Restore",
+  "publish": "Publish",
+  "closeJob": "Close job",
+  "renew": "Renew",
+  "duplicate": "Duplicate",
+  "preview": "Preview",
+  "deleteDraft": "Delete draft",
+  "moreActions": "More actions",
+  "confirmPublish": "\"{title}\" will be visible to everyone.",
+  "@confirmPublish": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmClose": "Applications for \"{title}\" end now and it leaves the website.",
+  "@confirmClose": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmDelete": "Delete \"{name}\"? This cannot be undone.",
+  "@confirmDelete": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmArchiveMany": "Archive {count} jobs? They leave the website.",
+  "@confirmArchiveMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jobsArchived": "Archived: {count}",
+  "@jobsArchived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jobPublished": "Job published.",
+  "jobClosed": "Job closed.",
+  "jobDuplicated": "Copy saved as a draft.",
+  "jobRestored": "Restored as a draft.",
+  "jobDeleted": "Draft deleted.",
+  "jobSaved": "Saved.",
+  "jobRejected": "Suggestion rejected.",
+  "closesOn": "Closes {date}",
+  "@closesOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "jobStats": "{views} views · {applies} apply clicks",
+  "@jobStats": {
+    "placeholders": {
+      "views": {
+        "type": "int"
+      },
+      "applies": {
+        "type": "int"
+      }
+    }
+  },
+  "noJobsTitle": "No jobs yet",
+  "noJobsBody": "Create your first job. It stays a draft until you publish it.",
+  "noMatchTitle": "No matching jobs",
+  "noMatchBody": "Try another search or remove a filter.",
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "pageOf": "Page {page} of {count}",
+  "@pageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sectionBasics": "Basics",
+  "sectionDescription": "Description",
+  "sectionDetails": "Details",
+  "sectionPublishing": "Publishing",
+  "companyExternal": "External company",
+  "companyRegistered": "On JOBY",
+  "descriptionHelp": "Start a line with \"## \" for a heading or \"- \" for a bullet.",
+  "applyUrlHelp": "Where \"Apply now\" takes the visitor.",
+  "lockedHelp": "Visitors see the title and company only. Details stay in the app.",
+  "lockedPreview": "Locked: visitors see only the title and company",
+  "duplicateWarning": "A job with this title at this company already exists",
+  "saveDraft": "Save as draft",
+  "saveChanges": "Save changes",
+  "discardTitle": "Discard changes?",
+  "discardBody": "Your changes have not been saved.",
+  "discard": "Discard",
+  "queueEmptyTitle": "Nothing to review",
+  "queueEmptyBody": "New suggestions appear here. Nothing is published without you.",
+  "queueCount": "Waiting for review: {count}",
+  "@queueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewNow": "Review now",
+  "possibleDuplicate": "Possible duplicate",
+  "missingCount": "Missing: {count}",
+  "@missingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ready": "Ready",
+  "backToQueue": "Back to the queue",
+  "duplicateOf": "Looks like the existing job \"{title}\".",
+  "@duplicateOf": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "compare": "Compare",
+  "missingFields": "Missing before publishing: {fields}",
+  "@missingFields": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "copySource": "Copy source link",
+  "reject": "Reject",
+  "rejectTitle": "Why reject it?",
+  "reasonDuplicate": "Duplicate",
+  "reasonIrrelevant": "Not relevant to JOBY",
+  "reasonIncomplete": "Not enough information",
+  "reasonSuspicious": "Looks suspicious",
+  "editAndPublish": "Edit and publish",
+  "approveAndPublish": "Approve and publish",
+  "fixBeforePublish": "Edit the missing information first",
+  "newCategory": "New category",
+  "editCategory": "Edit category",
+  "nameEn": "Name (English)",
+  "nameAr": "Name (Arabic)",
+  "categorySaved": "Category saved.",
+  "categoryDeleted": "Category deleted.",
+  "moveJobsTitle": "Move {count} jobs from \"{name}\" to:",
+  "@moveJobsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jobsCount": "Jobs: {count}",
+  "@jobsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activeHelp": "Inactive categories cannot be picked for new jobs",
+  "inviteAdmin": "Invite administrator",
+  "name": "Name",
+  "sendInvite": "Send invitation",
+  "inviteSent": "Invitation recorded for {email}. (Demo mode sends nothing.)",
+  "@inviteSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteHelp": "They set their own password from the invitation email.",
+  "removeAdmin": "Remove administrator",
+  "confirmRemoveSelf": "Remove your own access? You will be signed out.",
+  "adminRemoved": "Administrator removed.",
+  "equalAdmins": "All administrators have the same permissions.",
+  "you": "You",
+  "invited": "Invited",
+  "lastAdmin": "Last administrator",
+  "addedOn": "Added {date}",
+  "@addedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lastDays": "{days} days",
+  "@lastDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "noDataTitle": "No data yet",
+  "noDataBody": "Numbers appear once visitors use the website.",
+  "eventCardClick": "Job card clicks",
+  "eventDetailsView": "Details views",
+  "eventLockedClick": "Locked job clicks",
+  "eventApplyClick": "Apply clicks",
+  "viewsPerDay": "Details views per day",
+  "topJobs": "Most viewed jobs",
+  "filterActor": "Administrator",
+  "filterAction": "Action",
+  "nothingHere": "Nothing here right now.",
+  "expiringSoon": "Closing within a week",
+  "draftsToFinish": "Drafts to finish",
+  "viewsThisWeek": "Views this week",
+  "appliesThisWeek": "Apply clicks this week"
 }

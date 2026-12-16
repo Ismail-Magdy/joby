@@ -23,6 +23,7 @@ were read from that code (not from a running app).
 - **Radius:** chip 8, small button 12, input and button 14, card 16, large card
   and dialog 20, sheet 24, navigation 40.
 - **Theme:** light only.
+- **Scrim:** `#00000080` behind web dialogs and sheets (Flutter's default in mobile).
 
 ## Components
 

@@ -1,6 +1,16 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
-import { findPublicJob } from "@/features/jobs/data/jobs-repository";
+import { formatNumber } from "@/features/jobs/components/format";
+import { JobCard } from "@/features/jobs/components/job-card";
+import { JobDetailsView, JobUnavailable, jobTitleId } from "@/features/jobs/components/job-details";
+import { JobModal } from "@/features/jobs/components/job-modal";
+import { JobsBrowser, type FilterOptions } from "@/features/jobs/components/jobs-browser";
+import { Pagination } from "@/features/jobs/components/pagination";
+import { jobsRepository } from "@/features/jobs/data/jobs-repository";
+import { categories, locations } from "@/features/jobs/model/catalog";
+import { activeFilterCount, parseFilters, toQuery, usesRestrictedFilter } from "@/features/jobs/model/filters";
+import { experienceLevels, jobTypes, workModes } from "@/features/jobs/model/job";
 import { parseJobId, toShareMetadata } from "@/features/jobs/model/job-metadata";
 import { StatusMessage } from "@/shared/components/status-message";
 import { getDictionary, resolveLocale } from "@/shared/i18n/get-dictionary";
@@ -8,7 +18,7 @@ import { localizedPath } from "@/shared/i18n/routing";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ job?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 /**
@@ -19,11 +29,12 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const locale = await resolveLocale(params);
   const dictionary = getDictionary(locale);
   const jobId = parseJobId((await searchParams).job);
-  const job = jobId ? await findPublicJob(jobId, locale) : null;
+  // A failed lookup must not break the page: the error state renders below.
+  const job = jobId ? await jobsRepository.findById(jobId).catch(() => null) : null;
 
   if (!job) return { title: dictionary.jobs.title };
 
-  const share = toShareMetadata(job, dictionary.jobs.lockedDescription);
+  const share = toShareMetadata(job, locale, dictionary.jobs.lockedDescription);
   const images = share.imageUrl ? [share.imageUrl] : undefined;
 
   return {
@@ -42,13 +53,59 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   };
 }
 
-export default async function JobsPage({ params }: Props) {
-  const { jobs } = getDictionary(await resolveLocale(params));
+export default async function JobsPage({ params, searchParams }: Props) {
+  const locale = await resolveLocale(params);
+  const dictionary = getDictionary(locale);
+  const t = dictionary.jobs;
+  const query = await searchParams;
+  const filters = parseFilters(query);
+  const basePath = localizedPath("/jobs", locale);
+
+  const result = await jobsRepository.search(filters);
+  const rawJob = query.job;
+  const jobId = parseJobId(rawJob);
+  const job = jobId ? await jobsRepository.findById(jobId) : null;
+  const closeHref = `${basePath}${toQuery(filters)}`;
+
+  const options: FilterOptions = {
+    category: categories.map((item) => ({ value: item.id, label: item.name[locale] })),
+    location: locations.map((item) => ({ value: item.id, label: item.name[locale] })),
+    type: jobTypes.map((value) => ({ value, label: dictionary.types[value] })),
+    mode: workModes.map((value) => ({ value, label: dictionary.modes[value] })),
+    level: experienceLevels.map((value) => ({ value, label: dictionary.levels[value] })),
+  };
+  const searching = Boolean(filters.q) || activeFilterCount(filters) > 0;
 
   return (
     <>
-      <h1>{jobs.title}</h1>
-      <StatusMessage title={jobs.emptyTitle} body={jobs.emptyBody} />
+      <h1>{t.title}</h1>
+      <JobsBrowser
+        basePath={basePath}
+        filters={filters}
+        options={options}
+        labels={t}
+        resultsLabel={`${t.title}: ${formatNumber(result.total, locale)}`}
+      >
+        {usesRestrictedFilter(filters) && <p className="note">{t.lockedHidden}</p>}
+        {result.items.length === 0 ? (
+          <StatusMessage title={searching ? t.noMatchTitle : t.emptyTitle} body={searching ? t.noMatchBody : t.emptyBody}>
+            {searching && <Link className="button" href={basePath}>{t.clear}</Link>}
+          </StatusMessage>
+        ) : (
+          <ul className="job-list">
+            {result.items.map((item) => (
+              <JobCard key={item.id} job={item} locale={locale} dictionary={dictionary} href={`${basePath}${toQuery({ ...filters, page: result.page }, item.id)}`} />
+            ))}
+          </ul>
+        )}
+        <Pagination page={result.page} pageCount={result.pageCount} locale={locale} labels={t} hrefFor={(page) => `${basePath}${toQuery({ ...filters, page })}`} />
+      </JobsBrowser>
+
+      {rawJob !== undefined && (
+        <JobModal key={jobId ?? "unknown"} jobId={jobId ?? ""} closeHref={closeHref} closeLabel={t.close} labelledBy={jobTitleId} viewed={job?.visibility === "public"}>
+          {job ? <JobDetailsView job={job} locale={locale} dictionary={dictionary} /> : <JobUnavailable locale={locale} dictionary={dictionary} />}
+        </JobModal>
+      )}
     </>
   );
 }

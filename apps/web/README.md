@@ -9,6 +9,15 @@ npm run dev        # http://localhost:3000 (Arabic at /ar)
 npm run lint && npm run typecheck && npm test && npm run build
 ```
 
+## Sample data
+
+The pages run on invented jobs from `features/jobs/data`. While they do, a banner
+says so and search engines are told not to index the site. Set
+`MOCK_JOBS_STATE` to `empty`, `error` or `slow` to review those states.
+
+Analytics events are raised in the browser (`features/analytics/track.ts`) and
+not sent anywhere yet.
+
 Layout: `src/app` (routes only), `src/features/<name>/{model,data,components}`,
 `src/shared` (i18n, config, Supabase, components, design).
 

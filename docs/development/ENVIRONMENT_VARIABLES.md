@@ -9,6 +9,8 @@ it belongs only in server-side functions (none exist yet).
 | Mobile | `apps/mobile/.env` | `SUPABASE_ANON_KEY` | yes | Public `anon` key, bundled into the app |
 | Admin | `apps/admin/env/local.json` | `SUPABASE_URL` | not yet | Compiled into public JS |
 | Admin | `apps/admin/env/local.json` | `SUPABASE_ANON_KEY` | not yet | Compiled into public JS |
+| Admin | `apps/admin/env/local.json` | `MOCK_STATE` | no | Sample data: `empty` or `error` |
+| Web | `apps/web/.env.local` | `MOCK_JOBS_STATE` | no | Sample data: `empty`, `error` or `slow` |
 | Web | `apps/web/.env.local` | `SITE_URL` | in production | Share and Open Graph URLs |
 | Web | `apps/web/.env.local` | `SUPABASE_URL` | not yet | Server only |
 | Web | `apps/web/.env.local` | `SUPABASE_ANON_KEY` | not yet | Server only |

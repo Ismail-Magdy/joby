@@ -17,6 +17,7 @@ abstract final class JobyColors {
   static const Color danger = Color(0xFFF44336);
   static const Color dangerAccent = Color(0xFFFF5252);
   static const Color dialogShadow = Color(0x1A000000);
+  static const Color scrim = Color(0x80000000);
   static const Color cardShadow = Color(0x14000000);
   static const Color muted = Color(0xFFF1F5F9);
   static const Color subtle = Color(0xFFF8FAFC);

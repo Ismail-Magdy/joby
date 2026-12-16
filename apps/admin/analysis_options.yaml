@@ -7,3 +7,4 @@ analyzer:
   exclude:
     - build/**
     - lib/l10n/app_localizations*.dart
+    - web/**

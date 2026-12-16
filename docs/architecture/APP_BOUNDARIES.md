@@ -60,5 +60,5 @@ admin membership, `audit_logs`, `job_analytics_events`.
 
 `/jobs` is English and `/ar/jobs` Arabic. The share link is `/jobs?job=ID` (or
 `/ar/jobs?job=ID`). The server renders Open Graph tags from the query string, so
-crawlers see them without running scripts; the modal (not built yet) opens over
-the listing from the same parameter.
+crawlers see them without running scripts; the modal opens over the listing from
+the same parameter.

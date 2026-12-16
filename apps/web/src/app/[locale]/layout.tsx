@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
+import { usesSampleData } from "@/features/jobs/data/jobs-repository";
 import { SiteHeader } from "@/shared/components/site-header";
 import { env } from "@/shared/config/env";
 import { themeColor } from "@/shared/design/theme-color";
@@ -36,17 +37,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     metadataBase: new URL(env.siteUrl),
     title: { default: dictionary.siteName, template: `%s | ${dictionary.siteName}` },
     description: dictionary.siteDescription,
+    robots: usesSampleData ? { index: false, follow: false } : undefined,
   };
 }
 
 export default async function LocaleLayout({ children, params }: Props) {
   const locale = await resolveLocale(params);
 
+  const dictionary = getDictionary(locale);
+
   return (
     <html lang={locale} dir={directionOf(locale)} className={`${poppins.variable} ${brunoAce.variable}`}>
       <body>
-        <SiteHeader locale={locale} dictionary={getDictionary(locale)} />
-        <main className="container">{children}</main>
+        <a className="skip-link" href="#content">{dictionary.skipToContent}</a>
+        <SiteHeader locale={locale} dictionary={dictionary} />
+        {usesSampleData && <p className="sample-banner">{dictionary.sampleData}</p>}
+        <main id="content" className="container">{children}</main>
+        <footer className="site-footer">
+          <div className="container">
+            <strong>{dictionary.footer.rights}</strong>
+            <span>{dictionary.footer.tagline}</span>
+          </div>
+        </footer>
       </body>
     </html>
   );

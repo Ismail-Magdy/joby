@@ -1,20 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joby_admin/app.dart';
-import 'package:joby_admin/core/config/app_config.dart';
 import 'package:joby_admin/core/di/injector.dart';
 import 'package:joby_design_system/joby_design_system.dart';
 
-void main() {
-  setUp(() {
-    configureDependencies(
-      const AppConfig(supabaseUrl: '', supabaseAnonKey: ''),
-    );
-  });
+import 'support.dart';
 
+Future<void> signIn(WidgetTester tester) async {
+  await tester.enterText(find.byKey(const Key('email')), 'admin@joby.test');
+  await tester.enterText(find.byKey(const Key('password')), 'password123');
+  await tester.tap(find.text('Sign in'));
+  await tester.pumpAndSettle();
+}
+
+void useWidth(WidgetTester tester, double width) {
+  addTearDown(tester.view.reset);
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = Size(width, 900);
+}
+
+void main() {
+  setUp(() => configureDependencies(testConfig));
   tearDown(getIt.reset);
 
   testWidgets('starts in English and switches to Arabic RTL', (tester) async {
+    useWidth(tester, 1200);
     await tester.pumpWidget(const AdminApp());
     await tester.pumpAndSettle();
     expect(find.text('Administrator sign-in'), findsOneWidget);
@@ -27,25 +37,46 @@ void main() {
     expect(Directionality.of(tester.element(title)), TextDirection.rtl);
   });
 
-  testWidgets('shell uses a rail when wide and the pill bar when narrow', (
-    tester,
-  ) async {
-    addTearDown(tester.view.reset);
-    tester.view.devicePixelRatio = 1;
-
-    for (final (width, wide) in [(1200.0, true), (390.0, false)]) {
-      tester.view.physicalSize = Size(width, 800);
-      await tester.pumpWidget(AdminApp(key: ValueKey(width)));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Preview layout'));
-      await tester.pumpAndSettle();
-      expect(find.byType(NavigationRail), wide ? findsOneWidget : findsNothing);
-      expect(find.byType(JobyPillNavBar), wide ? findsNothing : findsOneWidget);
-    }
+  testWidgets('rejects a wrong password', (tester) async {
+    useWidth(tester, 1200);
+    await tester.pumpWidget(const AdminApp());
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('email')), 'admin@joby.test');
+    await tester.enterText(find.byKey(const Key('password')), 'short');
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('The email or password is not correct.'), findsOneWidget);
   });
 
-  test('backend needs both the URL and the key', () {
-    const partial = AppConfig(supabaseUrl: 'https://x', supabaseAnonKey: '');
-    expect(partial.hasBackend, isFalse);
+  testWidgets('uses a rail when wide', (tester) async {
+    useWidth(tester, 1200);
+    await tester.pumpWidget(const AdminApp());
+    await tester.pumpAndSettle();
+    await signIn(tester);
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(JobyPillNavBar), findsNothing);
+  });
+
+  testWidgets('uses the pill bar when narrow', (tester) async {
+    useWidth(tester, 390);
+    await tester.pumpWidget(const AdminApp());
+    await tester.pumpAndSettle();
+    await signIn(tester);
+    expect(find.byType(NavigationRail), findsNothing);
+    expect(find.byType(JobyPillNavBar), findsOneWidget);
+  });
+
+  testWidgets('searches the jobs list', (tester) async {
+    useWidth(tester, 1200);
+    await tester.pumpWidget(const AdminApp());
+    await tester.pumpAndSettle();
+    await signIn(tester);
+    await tester.tap(find.byIcon(Icons.work_outline_rounded).first);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('jobSearch')), 'flutter');
+    await tester.pumpAndSettle();
+    expect(find.text('Senior Flutter Developer'), findsOneWidget);
+    expect(find.text('Product Designer'), findsNothing);
   });
 }

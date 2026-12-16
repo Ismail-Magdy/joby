@@ -1,4 +1,5 @@
 import type { PublicJob } from "./job.ts";
+import { textIn } from "./public-job.ts";
 
 export type JobShareMetadata = {
   title: string;
@@ -8,15 +9,19 @@ export type JobShareMetadata = {
 
 const MAX_DESCRIPTION_LENGTH = 200;
 
-export function toShareMetadata(job: PublicJob, lockedDescription: string): JobShareMetadata {
-  // Descriptions are expected to become rich text, so strip markup for previews.
-  const description =
-    job.visibility === "locked"
-      ? lockedDescription
-      : job.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+export function toShareMetadata(job: PublicJob, locale: "en" | "ar", lockedDescription: string): JobShareMetadata {
+  let description = lockedDescription;
+  if (job.visibility === "public") {
+    const blocks = (locale === "ar" && job.description.ar) || job.description.en;
+    description = blocks
+      .flatMap((block) => (block.type === "list" ? block.items : [block.text]))
+      .join(" ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
 
   return {
-    title: `${job.title} – ${job.companyName}`,
+    title: `${textIn(job.title, locale).value} – ${textIn(job.companyName, locale).value}`,
     description:
       description.length > MAX_DESCRIPTION_LENGTH
         ? `${description.slice(0, MAX_DESCRIPTION_LENGTH - 1).trimEnd()}…`
