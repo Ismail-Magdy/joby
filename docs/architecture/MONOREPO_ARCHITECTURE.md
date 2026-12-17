@@ -7,11 +7,12 @@ joby/
 ├── apps/
 │   ├── mobile/    # Flutter app (Android, iOS)
 │   ├── admin/     # Flutter Web
-│   └── web/       # Next.js
+│   ├── web/       # Next.js
+│   ├── api/       # Web API and database (Cloudflare Workers, D1)
+│   └── collector/ # Job suggestions
 ├── packages/
 │   ├── design_tokens/          # tokens.json and generator
 │   └── flutter_design_system/  # theme, fonts, logo, widgets
-├── supabase/
 ├── docs/
 └── scripts/
 ```
@@ -27,6 +28,8 @@ design system.
 | `apps/mobile` | Nothing outside its folder |
 | `apps/admin` | `packages/flutter_design_system` (path dependency) |
 | `apps/web` | Nothing at run time; its tokens and assets are generated and committed |
+| `apps/api` | Nothing |
+| `apps/collector` | The API over HTTP; one test imports the API's test harness |
 
 `packages/design_tokens/generate.mjs` reads the fonts, logo and colors from
 `apps/mobile`. It is a development step, not a build dependency of any app.

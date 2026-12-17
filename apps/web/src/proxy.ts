@@ -36,6 +36,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next internals, API routes and files with an extension.
-  matcher: ["/((?!_next|api/|.*\\..*).*)"],
+  // Skip Next internals, API routes, logos and files with an extension.
+  matcher: ["/((?!_next|api/|logos/|.*\\..*).*)"],
 };

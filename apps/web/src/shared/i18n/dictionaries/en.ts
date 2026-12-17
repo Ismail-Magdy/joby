@@ -3,7 +3,6 @@ export const en = {
   siteDescription: "Discover job opportunities on JOBY.",
   skipToContent: "Skip to content",
   nav: { home: "Home", jobs: "Jobs", download: "Get the app", switchLocale: "العربية", main: "Main" },
-  sampleData: "Sample data: these jobs and companies are invented.",
   footer: { tagline: "Jobs you can browse without an account.", rights: "JOBY" },
   home: {
     title: "Find your next job",
@@ -52,6 +51,8 @@ export const en = {
     share: "Share",
     copied: "Link copied",
     copyFailed: "Could not copy. Copy the address from your browser.",
+    salary: "Salary",
+    requirements: "Requirements",
     englishOnly: "This job is available in English only.",
     closes: "Closes",
     posted: "Posted",

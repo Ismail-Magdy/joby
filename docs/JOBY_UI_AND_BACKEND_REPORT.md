@@ -1,5 +1,8 @@
 # JOBY Web Platform: UI Status and Backend Proposal
 
+> **Historical and superseded.** The Supabase proposal below was replaced by an
+> independent, zero-cost backend. See `architecture/WEB_BACKEND_ARCHITECTURE.md`.
+
 December 2026. Nothing in sections 4 to 9 is built or approved. No Supabase
 table, policy or data was touched, and nothing was committed or pushed.
 

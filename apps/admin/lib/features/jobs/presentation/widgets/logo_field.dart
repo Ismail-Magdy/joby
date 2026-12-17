@@ -9,18 +9,23 @@ import '../../../../l10n/app_localizations.dart';
 import '../../domain/logo.dart';
 import 'company_logo.dart';
 
-/// Upload, preview and remove the logo of an external company.
+/// Upload, preview and remove the logo of a company.
 class LogoField extends StatefulWidget {
   const LogoField({
     super.key,
     required this.name,
     required this.bytes,
+    required this.logoKey,
     required this.onChanged,
+    required this.onRemove,
   });
 
   final String name;
   final Uint8List? bytes;
-  final ValueChanged<Uint8List?> onChanged;
+  /// The logo already stored for this company, if any.
+  final String? logoKey;
+  final ValueChanged<Uint8List> onChanged;
+  final VoidCallback onRemove;
 
   @override
   State<LogoField> createState() => _LogoFieldState();
@@ -67,6 +72,7 @@ class _LogoFieldState extends State<LogoField> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final problem = _problem;
+    final hasLogo = widget.bytes != null || widget.logoKey != null;
     return Padding(
       padding: const EdgeInsets.only(bottom: JobySpace.md),
       child: Column(
@@ -77,6 +83,7 @@ class _LogoFieldState extends State<LogoField> {
               CompanyLogo(
                 name: widget.name,
                 bytes: widget.bytes,
+                logoKey: widget.logoKey,
                 size: JobySize.buttonHeightLarge,
               ),
               const SizedBox(width: JobySpace.md),
@@ -89,16 +96,14 @@ class _LogoFieldState extends State<LogoField> {
                       onPressed: _busy ? null : _pick,
                       icon: const Icon(Icons.upload_outlined),
                       label: Text(
-                        widget.bytes == null
-                            ? l10n.uploadLogo
-                            : l10n.changeLogo,
+                        hasLogo ? l10n.changeLogo : l10n.uploadLogo,
                       ),
                     ),
-                    if (widget.bytes != null)
+                    if (hasLogo)
                       TextButton.icon(
                         onPressed: () {
                           setState(() => _problem = null);
-                          widget.onChanged(null);
+                          widget.onRemove();
                         },
                         icon: const Icon(Icons.delete_outline),
                         label: Text(l10n.removeLogo),

@@ -1,65 +1,38 @@
-import 'dart:convert';
-
 import 'package:equatable/equatable.dart';
-import 'package:flutter/foundation.dart';
 
 /// Build-time configuration, supplied with `--dart-define-from-file`.
 ///
-/// Everything here is compiled into public JavaScript. Only the project URL and
-/// the anon/publishable key belong here, never a service role key.
+/// Everything here is compiled into public JavaScript. It must never hold a
+/// secret: the API address and the OAuth client ID are both public.
 class AppConfig extends Equatable {
   const AppConfig({
-    required this.supabaseUrl,
-    required this.supabaseAnonKey,
-    this.mockState = '',
-    this.mockDelay = const Duration(milliseconds: 350),
-    this.demoEnabled = true,
+    this.apiUrl = 'http://localhost:8787',
+    this.googleClientId = '',
+    this.devSignIn = false,
   });
 
-  factory AppConfig.fromEnvironment() => const AppConfig(
-    supabaseUrl: String.fromEnvironment('SUPABASE_URL'),
-    supabaseAnonKey: String.fromEnvironment('SUPABASE_ANON_KEY'),
-    mockState: String.fromEnvironment('MOCK_STATE'),
-    // The demo sign-in protects nothing, so a release build refuses it unless
-    // someone asks for it on purpose.
-    demoEnabled: !kReleaseMode || bool.fromEnvironment('ALLOW_DEMO'),
-  );
-
-  final String supabaseUrl;
-  final String supabaseAnonKey;
-
-  /// `empty` or `error`, to review those states with sample data.
-  final String mockState;
-
-  /// Simulated network latency, so loading states are visible.
-  final Duration mockDelay;
-
-  final bool demoEnabled;
-
-  bool get hasBackend => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
-
-  /// True when the key would bypass row level security if it shipped.
-  bool get hasSecretKey {
-    if (supabaseAnonKey.startsWith('sb_secret_')) return true;
-    final parts = supabaseAnonKey.split('.');
-    if (parts.length != 3) return false;
-    try {
-      final payload = utf8.decode(
-        base64Url.decode(base64Url.normalize(parts[1])),
-      );
-      final claims = jsonDecode(payload);
-      return claims is Map && claims['role'] == 'service_role';
-    } on FormatException {
-      return false;
-    }
+  factory AppConfig.fromEnvironment() {
+    const apiUrl = String.fromEnvironment(
+      'API_URL',
+      defaultValue: 'http://localhost:8787',
+    );
+    return AppConfig(
+      apiUrl: apiUrl.replaceAll(RegExp(r'/+$'), ''),
+      googleClientId: const String.fromEnvironment('GOOGLE_CLIENT_ID'),
+      devSignIn: const bool.fromEnvironment('DEV_SIGN_IN'),
+    );
   }
 
+  final String apiUrl;
+  final String googleClientId;
+
+  /// Shows the email-only sign-in. The API accepts it only when it runs on
+  /// this computer in development, so it cannot open a deployed system.
+  final bool devSignIn;
+
+  /// The public address of an uploaded company logo.
+  String logoUrl(String key) => '$apiUrl/v1/public/logos/$key';
+
   @override
-  List<Object?> get props => [
-    supabaseUrl,
-    supabaseAnonKey,
-    mockState,
-    mockDelay,
-    demoEnabled,
-  ];
+  List<Object?> get props => [apiUrl, googleClientId, devSignIn];
 }

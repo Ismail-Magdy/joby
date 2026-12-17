@@ -128,8 +128,7 @@ class JobRow extends StatelessWidget {
         await change(
           () => cubit.mutate((repository) => repository.archive(job.id)),
           l10n.jobsArchived(1),
-          // Saving the previous version puts the job back as it was.
-          undo: () => cubit.mutate((repository) => repository.restoreSnapshot(job)),
+          undo: () => cubit.mutate((repository) => repository.undoArchive(job)),
         );
       case JobAction.restore:
         await change(
@@ -272,7 +271,11 @@ class JobRow extends StatelessWidget {
                 children: [
                   checkbox,
                   const SizedBox(width: JobySpace.sm),
-                  CompanyLogo(name: job.companyName, bytes: job.companyLogo),
+                  CompanyLogo(
+                    name: job.companyName,
+                    bytes: job.companyLogo,
+                    logoKey: job.companyLogoKey,
+                  ),
                   const SizedBox(width: JobySpace.md),
                   Expanded(child: info),
                   actions,

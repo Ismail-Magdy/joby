@@ -1,8 +1,9 @@
 import 'job.dart';
 import 'reference_data.dart';
 
-/// Jobs as administrators manage them. Implement with Supabase later; the
-/// database must enforce the same rules as the sample implementation.
+/// Jobs as administrators manage them. The API enforces every rule.
+///
+/// Suggestions from the collector appear here too, marked by [Job.review].
 abstract interface class JobsRepository {
   Future<List<Job>> fetchAll();
 
@@ -45,6 +46,6 @@ abstract interface class JobsRepository {
   /// Moves an item from the review queue to the drafts.
   Future<void> acceptAsDraft(String id);
 
-  /// Puts a job back exactly as it was, to undo an action.
-  Future<void> restoreSnapshot(Job original);
+  /// Undoes [archive], given the job as it was before.
+  Future<void> undoArchive(Job original);
 }

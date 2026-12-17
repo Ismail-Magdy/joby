@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Serves the built admin app on this computer only, with the security headers a
-// real host must send. Usage: node scripts/serve-admin.mjs [port]
+// real host must send. Usage: [API_URL=...] node scripts/serve-admin.mjs [port]
 import { createReadStream, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, extname, join, resolve, sep } from "node:path";
@@ -8,7 +8,9 @@ import { fileURLToPath } from "node:url";
 
 const admin = join(dirname(fileURLToPath(import.meta.url)), "../apps/admin");
 const root = resolve(admin, "build/web");
-const headers = JSON.parse(readFileSync(join(admin, "security-headers.json"), "utf8"));
+// The policy names the one API origin the dashboard may call.
+const apiOrigin = new URL(process.env.API_URL ?? "http://localhost:8787").origin;
+const headers = JSON.parse(readFileSync(join(admin, "security-headers.json"), "utf8").replaceAll("{API_ORIGIN}", apiOrigin));
 const port = Number(process.argv[2] ?? 8080);
 
 const types = {

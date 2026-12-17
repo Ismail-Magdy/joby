@@ -16,6 +16,9 @@ enum AuditAction {
   categoryDeleted,
   adminInvited,
   adminRemoved,
+  jobUnpublished,
+  sourceSaved,
+  sourceDeleted,
 }
 
 class AuditEntry extends Equatable {

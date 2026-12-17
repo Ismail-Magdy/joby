@@ -1,14 +1,15 @@
 import 'package:equatable/equatable.dart';
 
-/// A company registered on JOBY.
+/// A company that has had a job here.
 class Company extends Equatable {
-  const Company(this.id, this.name);
+  const Company(this.id, this.name, {this.logoKey});
 
   final String id;
   final String name;
+  final String? logoKey;
 
   @override
-  List<Object?> get props => [id, name];
+  List<Object?> get props => [id, name, logoKey];
 }
 
 class JobLocation extends Equatable {
@@ -24,7 +25,8 @@ class JobLocation extends Equatable {
   List<Object?> get props => [id, nameEn, nameAr];
 }
 
-/// A short starting list. The real list is an open product decision.
+/// The locations seeded in the database (`apps/api/migrations`). Change both
+/// together.
 const List<JobLocation> jobLocations = [
   JobLocation('cairo', 'Cairo', 'القاهرة'),
   JobLocation('giza', 'Giza', 'الجيزة'),

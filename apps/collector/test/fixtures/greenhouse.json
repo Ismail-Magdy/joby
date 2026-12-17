@@ -1,0 +1,6 @@
+{"jobs":[
+ {"id":1,"title":"Senior Flutter Developer","absolute_url":"https://boards.greenhouse.io/acme/jobs/1","location":{"name":"Cairo, Egypt"},"departments":[{"name":"Engineering"}],
+  "content":"&lt;h2&gt;About&lt;/h2&gt;&lt;p&gt;Build apps &amp;amp; ship them.&lt;/p&gt;&lt;h3&gt;Requirements&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Dart&lt;/strong&gt; experience&lt;/li&gt;&lt;li&gt;Testing&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Benefits&lt;/h3&gt;&lt;p&gt;Remote days&lt;/p&gt;&lt;script&gt;alert(1)&lt;/script&gt;"},
+ {"id":2,"title":"Sales Intern","absolute_url":"https://boards.greenhouse.io/acme/jobs/2","location":{"name":"Berlin"},"content":"Sell"},
+ {"id":3,"title":"Broken","absolute_url":"javascript:alert(1)","location":{"name":"Cairo"},"content":"x"}
+]}

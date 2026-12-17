@@ -4,11 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/data/app_failure.dart';
 import '../../../core/routing/app_routes.dart';
 import 'auth_cubit.dart';
 
 /// Signs out after a period without pointer or keyboard activity, so an
-/// unattended screen does not stay open. The server must also expire sessions.
+/// unattended screen does not stay open. The server expires sessions too.
 class SessionGuard extends StatefulWidget {
   const SessionGuard({
     super.key,
@@ -56,6 +57,10 @@ class _SessionGuardState extends State<SessionGuard> {
 
   Future<void> _expire() async {
     await context.read<AuthCubit>().signOut();
+    await _toSignIn();
+  }
+
+  Future<void> _toSignIn() async {
     await widget.navigatorKey.currentState?.pushNamedAndRemoveUntil(
       AppRoutes.signIn,
       (_) => false,
@@ -65,7 +70,11 @@ class _SessionGuardState extends State<SessionGuard> {
   @override
   Widget build(BuildContext context) {
     return BlocListener<AuthCubit, AuthState>(
-      listener: (context, state) => _restart(),
+      listener: (context, state) {
+        _restart();
+        // The server refused the session while a screen was open.
+        if (state.error == FailureCode.sessionExpired) _toSignIn();
+      },
       child: Listener(
         behavior: HitTestBehavior.translucent,
         onPointerDown: (_) => _restart(),

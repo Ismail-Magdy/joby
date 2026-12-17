@@ -1,67 +1,52 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { applyFilters, emptyFilters, pageSize, parseFilters, toQuery } from "./filters.ts";
-import type { StoredJob } from "./job.ts";
-import { isListed, textIn, toPublicJob } from "./public-job.ts";
+import { emptyFilters, parseFilters, toQuery, usesRestrictedFilter } from "./filters.ts";
+import type { Reference } from "./job.ts";
+import { fromApi, logoPath, textIn, type ApiJob } from "./public-job.ts";
 
-function job(id: string, overrides: Partial<StoredJob> = {}): StoredJob {
-  return {
-    id,
-    title: { en: `Role ${id}` },
-    companyName: { en: "Acme" },
-    companyLogoUrl: null,
-    visibility: "public",
-    status: "published",
-    categoryId: "software",
-    locationId: "cairo",
-    jobType: "fullTime",
-    workMode: "remote",
-    level: "mid",
-    publishedAt: "2026-12-01",
-    expiresAt: "2027-01-01",
-    applyUrl: "https://example.com/apply",
-    description: { en: [{ type: "paragraph", text: "secret" }] },
-    ...overrides,
-  };
-}
+const reference: Reference = {
+  categories: [{ id: "software", name: { en: "Software", ar: "برمجيات" } }],
+  locations: [{ id: "cairo", name: { en: "Cairo", ar: "القاهرة" } }],
+};
 
-test("a locked job carries no details", () => {
-  const locked = toPublicJob(job("1", { visibility: "locked" }));
-  assert.deepEqual(Object.keys(locked).sort(), ["companyLogoUrl", "companyName", "id", "title", "visibility"]);
-  assert.ok(!JSON.stringify(locked).includes("secret"));
+const job: ApiJob = {
+  id: "1", titleEn: "Role", titleAr: "", companyName: "Acme", logoKey: "0".repeat(32), visibility: "public",
+  categoryId: "software", locationId: null, jobType: "fullTime", workMode: "remote", level: "mid",
+  publishedAt: "2026-12-01", expiresOn: "2027-01-01", descriptionEn: "## A\n- b", descriptionAr: "", requirementsEn: "", requirementsAr: "",
+  salaryText: "secret-salary", applyUrl: "javascript:alert(1)",
+};
+
+test("an API job is mapped with names, safe links and parsed text", () => {
+  const mapped = fromApi(job, reference);
+  assert.equal(mapped.visibility, "public");
+  if (mapped.visibility !== "public") return;
+  assert.deepEqual(mapped.category, { en: "Software", ar: "برمجيات" });
+  assert.equal(mapped.location, null);
+  assert.equal(mapped.applyUrl, null);
+  assert.equal(mapped.companyLogoUrl, `/logos/${"0".repeat(32)}`);
+  assert.equal(mapped.description.ar, undefined);
+  assert.deepEqual(mapped.requirements.en, []);
 });
 
-test("only published, unexpired jobs are listed", () => {
-  assert.equal(isListed(job("1"), "2026-12-17"), true);
-  assert.equal(isListed(job("1", { status: "draft" }), "2026-12-17"), false);
-  assert.equal(isListed(job("1", { expiresAt: "2026-12-16" }), "2026-12-17"), false);
+test("a job not explicitly public keeps its summary only, even if details arrive", () => {
+  const leaked = { ...job, visibility: "locked" } as unknown as ApiJob;
+  const mapped = fromApi(leaked, reference);
+  assert.deepEqual(Object.keys(mapped).sort(), ["companyLogoUrl", "companyName", "id", "title", "visibility"]);
+  assert.ok(!JSON.stringify(mapped).includes("secret"));
 });
 
-test("restricted filters hide locked jobs; search still finds them", () => {
-  const jobs = [job("1"), job("2", { visibility: "locked" })];
-  assert.equal(applyFilters(jobs, { ...emptyFilters, q: "role" }).total, 2);
-  assert.deepEqual(applyFilters(jobs, { ...emptyFilters, location: "cairo" }).items.map((j) => j.id), ["1"]);
-});
-
-test("closing sort never orders locked jobs by their hidden date", () => {
-  const jobs = [job("l", { visibility: "locked", expiresAt: "2026-12-18" }), job("b", { expiresAt: "2027-02-01" }), job("a", { expiresAt: "2026-12-20" })];
-  assert.deepEqual(applyFilters(jobs, { ...emptyFilters, sort: "closing" }).items.map((j) => j.id), ["a", "b", "l"]);
-});
-
-test("pagination clamps the page", () => {
-  const jobs = Array.from({ length: pageSize + 1 }, (_, i) => job(String(i)));
-  const result = applyFilters(jobs, { ...emptyFilters, page: 99 });
-  assert.equal(result.page, 2);
-  assert.equal(result.items.length, 1);
+test("logo keys cannot point elsewhere", () => {
+  for (const key of ["../x", "https://evil.example/a.png", "abc", "", null]) assert.equal(logoPath(key), null);
 });
 
 test("filters survive a round trip through the query string", () => {
-  const filters = { ...emptyFilters, q: "data", mode: "hybrid" as const, sort: "closing" as const, page: 3 };
-  const parsed = parseFilters(Object.fromEntries(new URLSearchParams(toQuery(filters))));
-  assert.deepEqual(parsed, filters);
+  const filters = { ...emptyFilters, q: "data", category: "data-ai", mode: "hybrid" as const, sort: "closing" as const, page: 3 };
+  assert.deepEqual(parseFilters(Object.fromEntries(new URLSearchParams(toQuery(filters)))), filters);
   assert.equal(parseFilters({ type: "nonsense", page: "-2" }).type, "");
+  assert.equal(parseFilters({ category: "a b<" }).category, "");
   assert.equal(toQuery(emptyFilters), "");
+  assert.equal(usesRestrictedFilter(filters), true);
 });
 
 test("Arabic falls back to English", () => {

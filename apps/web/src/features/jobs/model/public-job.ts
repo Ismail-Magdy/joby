@@ -1,36 +1,73 @@
-import { safeApplyUrl, safeImageUrl } from "../../../shared/security/urls.ts";
-import type { LocalizedText, StoredJob, PublicJob } from "./job.ts";
+import { safeApplyUrl } from "../../../shared/security/urls.ts";
+import type { LocalizedText, PublicJob, Reference, RichText, ExperienceLevel, JobType, WorkMode } from "./job.ts";
+import { parseDescription } from "./rich-text.ts";
 
-/** Listed means published and not yet past its expiry date. */
-export function isListed(job: StoredJob, today: string): boolean {
-  return job.status === "published" && job.expiresAt >= today;
+/** A job as the public API sends it. */
+export type ApiJob = {
+  id: string;
+  titleEn: string;
+  titleAr: string;
+  companyName: string;
+  logoKey: string | null;
+} & (
+  | { visibility: "locked" }
+  | {
+      visibility: "public";
+      categoryId: string;
+      locationId: string | null;
+      jobType: JobType;
+      workMode: WorkMode;
+      level: ExperienceLevel;
+      publishedAt: string;
+      expiresOn: string;
+      descriptionEn: string;
+      descriptionAr: string;
+      requirementsEn: string;
+      requirementsAr: string;
+      salaryText: string;
+      applyUrl: string;
+    }
+);
+
+const logoKey = /^[0-9a-f]{32}$/;
+
+/** Logos are served from this site, which fetches them from the API. */
+export function logoPath(key: string | null): string | null {
+  return key && logoKey.test(key) ? `/logos/${key}` : null;
+}
+
+function rich(en: string, ar: string): RichText {
+  return { en: parseDescription(en), ar: ar.trim() ? parseDescription(ar) : undefined };
 }
 
 /**
- * The only way a stored job becomes visible. Fields are copied one by one so a
- * new column can never leak from a locked job by accident.
+ * Turns an API job into what the pages render. Fields are copied one by one,
+ * and a job that is not explicitly public keeps its summary only, so a fault
+ * upstream still cannot show a locked job's details.
  */
-export function toPublicJob(job: StoredJob): PublicJob {
+export function fromApi(job: ApiJob, reference: Reference): PublicJob {
   const summary = {
     id: job.id,
-    title: job.title,
+    title: { en: job.titleEn, ar: job.titleAr || undefined },
     companyName: job.companyName,
-    companyLogoUrl: safeImageUrl(job.companyLogoUrl),
+    companyLogoUrl: logoPath(job.logoKey),
   };
-  if (job.visibility === "locked") return { ...summary, visibility: "locked" };
+  if (job.visibility !== "public") return { ...summary, visibility: "locked" };
 
   return {
     ...summary,
     visibility: "public",
-    categoryId: job.categoryId,
-    locationId: job.locationId,
+    category: reference.categories.find((item) => item.id === job.categoryId)?.name ?? null,
+    location: reference.locations.find((item) => item.id === job.locationId)?.name ?? null,
     jobType: job.jobType,
     workMode: job.workMode,
     level: job.level,
     publishedAt: job.publishedAt,
-    expiresAt: job.expiresAt,
+    expiresAt: job.expiresOn,
+    salary: job.salaryText,
     applyUrl: safeApplyUrl(job.applyUrl),
-    description: job.description,
+    description: rich(job.descriptionEn, job.descriptionAr),
+    requirements: rich(job.requirementsEn, job.requirementsAr),
   };
 }
 

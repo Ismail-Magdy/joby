@@ -39,7 +39,11 @@ class RejectedList extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    CompanyLogo(name: job.companyName, bytes: job.companyLogo),
+                    CompanyLogo(
+                      name: job.companyName,
+                      bytes: job.companyLogo,
+                      logoKey: job.companyLogoKey,
+                    ),
                     const SizedBox(width: JobySpace.md),
                     Expanded(
                       child: Column(

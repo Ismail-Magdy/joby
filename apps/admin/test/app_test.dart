@@ -10,8 +10,7 @@ import 'support.dart';
 
 Future<void> signIn(WidgetTester tester) async {
   await tester.enterText(find.byKey(const Key('email')), 'admin@joby.test');
-  await tester.enterText(find.byKey(const Key('password')), 'password123');
-  await tester.tap(find.text('Sign in'));
+  await tester.tap(find.text('Sign in (development)'));
   await tester.pumpAndSettle();
 }
 
@@ -22,7 +21,7 @@ void useWidth(WidgetTester tester, double width) {
 }
 
 void main() {
-  setUp(() => configureDependencies(testConfig));
+  setUp(() => configureDependencies(testConfig, data: registerFakeData));
   tearDown(getIt.reset);
 
   testWidgets('starts in English and switches to Arabic RTL', (tester) async {
@@ -39,15 +38,16 @@ void main() {
     expect(Directionality.of(tester.element(title)), TextDirection.rtl);
   });
 
-  testWidgets('rejects a wrong password', (tester) async {
+  testWidgets('refuses an address that is not an administrator', (
+    tester,
+  ) async {
     useWidth(tester, 1200);
     await tester.pumpWidget(const AdminApp());
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('email')), 'admin@joby.test');
-    await tester.enterText(find.byKey(const Key('password')), 'short');
-    await tester.tap(find.text('Sign in'));
+    await tester.enterText(find.byKey(const Key('email')), 'someone@joby.test');
+    await tester.tap(find.text('Sign in (development)'));
     await tester.pumpAndSettle();
-    expect(find.text('The email or password is not correct.'), findsOneWidget);
+    expect(find.text('This account is not an administrator.'), findsOneWidget);
   });
 
   testWidgets('uses a rail when wide', (tester) async {
@@ -86,7 +86,11 @@ void main() {
     useWidth(tester, 1200);
     final store = MemoryStore();
     await getIt.reset();
-    configureDependencies(testConfig, store: store);
+    configureDependencies(
+      testConfig,
+      store: store,
+      data: registerFakeData,
+    );
     await tester.pumpWidget(const AdminApp());
     await tester.pumpAndSettle();
     await signIn(tester);
@@ -95,7 +99,11 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await getIt.reset();
     store.values['joby.admin.locale'] = 'ar';
-    configureDependencies(testConfig, store: store);
+    configureDependencies(
+      testConfig,
+      store: store,
+      data: registerFakeData,
+    );
     await tester.runAsync(() => getIt<AuthCubit>().restore());
     await tester.pumpWidget(const AdminApp());
     await tester.pumpAndSettle();

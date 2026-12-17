@@ -25,9 +25,10 @@ class Job extends Equatable {
     required this.updatedAt,
     this.titleEn = '',
     this.titleAr = '',
-    this.companyId,
     this.companyName = '',
     this.companyLogo,
+    this.companyLogoKey,
+    this.logoRemoved = false,
     this.categoryId,
     this.locationId,
     this.type = JobType.fullTime,
@@ -35,6 +36,9 @@ class Job extends Equatable {
     this.level = ExperienceLevel.mid,
     this.descriptionEn = '',
     this.descriptionAr = '',
+    this.requirementsEn = '',
+    this.requirementsAr = '',
+    this.salaryText = '',
     this.applyUrl = '',
     this.expiresAt,
     this.status = JobStatus.draft,
@@ -51,12 +55,16 @@ class Job extends Equatable {
   final String titleEn;
   final String titleAr;
 
-  /// Set when the employer is a company registered on JOBY.
-  final String? companyId;
   final String companyName;
 
-  /// The uploaded logo of an external company.
+  /// A newly chosen logo, not uploaded yet.
   final Uint8List? companyLogo;
+
+  /// The stored logo of the company.
+  final String? companyLogoKey;
+
+  /// The administrator asked to remove the stored logo.
+  final bool logoRemoved;
   final String? categoryId;
   final String? locationId;
   final JobType type;
@@ -66,6 +74,11 @@ class Job extends Equatable {
   /// Plain text. `## ` starts a heading and `- ` a bullet.
   final String descriptionEn;
   final String descriptionAr;
+  final String requirementsEn;
+  final String requirementsAr;
+
+  /// Free text, such as "Negotiable". Empty when not stated.
+  final String salaryText;
   final String applyUrl;
   final DateTime? expiresAt;
   final JobStatus status;
@@ -109,9 +122,10 @@ class Job extends Equatable {
       updatedAt: updatedAt ?? this.updatedAt,
       titleEn: titleEn ?? this.titleEn,
       titleAr: titleAr ?? this.titleAr,
-      companyId: companyId,
       companyName: companyName,
       companyLogo: companyLogo,
+      companyLogoKey: companyLogoKey,
+      logoRemoved: logoRemoved,
       categoryId: categoryId ?? this.categoryId,
       locationId: locationId,
       type: type,
@@ -119,6 +133,9 @@ class Job extends Equatable {
       level: level,
       descriptionEn: descriptionEn,
       descriptionAr: descriptionAr,
+      requirementsEn: requirementsEn,
+      requirementsAr: requirementsAr,
+      salaryText: salaryText,
       applyUrl: applyUrl,
       expiresAt: expiresAt ?? this.expiresAt,
       status: status ?? this.status,
@@ -137,9 +154,10 @@ class Job extends Equatable {
     id,
     titleEn,
     titleAr,
-    companyId,
     companyName,
     companyLogo,
+    companyLogoKey,
+    logoRemoved,
     categoryId,
     locationId,
     type,
@@ -147,6 +165,9 @@ class Job extends Equatable {
     level,
     descriptionEn,
     descriptionAr,
+    requirementsEn,
+    requirementsAr,
+    salaryText,
     applyUrl,
     expiresAt,
     status,

@@ -5,7 +5,6 @@ export const ar: Dictionary = {
   siteDescription: "اكتشف فرص العمل على JOBY.",
   skipToContent: "تخطَّ إلى المحتوى",
   nav: { home: "الرئيسية", jobs: "الوظائف", download: "حمّل التطبيق", switchLocale: "English", main: "الرئيسي" },
-  sampleData: "بيانات تجريبية: الوظائف والشركات هنا غير حقيقية.",
   footer: { tagline: "وظائف تتصفحها من غير حساب.", rights: "JOBY" },
   home: {
     title: "دوّر على وظيفتك الجاية",
@@ -54,6 +53,8 @@ export const ar: Dictionary = {
     share: "مشاركة",
     copied: "تم نسخ الرابط",
     copyFailed: "مقدرناش ننسخ. انسخ العنوان من المتصفح.",
+    salary: "الراتب",
+    requirements: "المتطلبات",
     englishOnly: "الوظيفة دي متاحة بالإنجليزية فقط.",
     closes: "آخر موعد",
     posted: "نُشرت",

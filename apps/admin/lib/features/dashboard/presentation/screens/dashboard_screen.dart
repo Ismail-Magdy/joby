@@ -40,6 +40,7 @@ class DashboardScreen extends StatelessWidget {
         builder: (context, state) => LoadView<OverviewData>(
           status: state.status,
           data: state.data,
+          error: state.error,
           onRetry: context.read<LoadCubit<OverviewData>>().load,
           builder: _content,
         ),

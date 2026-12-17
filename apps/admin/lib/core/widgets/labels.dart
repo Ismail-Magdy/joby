@@ -64,12 +64,18 @@ extension Labels on AppLocalizations {
     AuditAction.categoryDeleted => auditCategoryDeleted,
     AuditAction.adminInvited => auditAdminInvited,
     AuditAction.adminRemoved => auditAdminRemoved,
+    AuditAction.jobUnpublished => auditJobUnpublished,
+    AuditAction.sourceSaved => auditSourceSaved,
+    AuditAction.sourceDeleted => auditSourceDeleted,
   };
 
   String failure(FailureCode code) => switch (code) {
     FailureCode.network => errorNetwork,
-    FailureCode.invalidCredentials => errorCredentials,
+    FailureCode.server => errorServer,
+    FailureCode.invalidInput => errorInvalidInput,
     FailureCode.notAllowed => errorNotAllowed,
+    FailureCode.notAnAdmin => errorNotAnAdmin,
+    FailureCode.sessionExpired => errorSessionExpired,
     FailureCode.lastAdmin => errorLastAdmin,
     FailureCode.duplicateEmail => errorDuplicateEmail,
     FailureCode.duplicateCategory => errorDuplicateCategory,
@@ -77,6 +83,5 @@ extension Labels on AppLocalizations {
     FailureCode.incompleteJob => errorIncompleteJob,
     FailureCode.notFound => errorNotFound,
     FailureCode.tooManyAttempts => errorTooManyAttempts,
-    FailureCode.demoDisabled => errorDemoDisabled,
   };
 }

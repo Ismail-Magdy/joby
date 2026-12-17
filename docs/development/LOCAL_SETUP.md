@@ -1,67 +1,81 @@
-# Local Setup
+# Local setup, from scratch
 
-## Versions
+Everything runs on your computer. No online account is needed.
 
-| Tool | Version |
-| --- | --- |
-| Flutter / Dart | >= 3.47.0 / >= 3.13.0 (from the mobile lock file) |
-| Java | 17 |
-| Node | >= 22.18 |
+## Tools
 
-With FVM, use `fvm flutter` wherever `flutter` appears, or
-`FLUTTER="fvm flutter" scripts/verify.sh`.
+| Tool | Version | Needed for |
+|---|---|---|
+| Node | 22.18 or newer | API, website, collector |
+| Flutter | 3.47 or newer | Dashboard, mobile |
+| Chrome | any recent | Dashboard |
+| Ollama | optional | Arabic translation |
 
-## Mobile
+## Quick setup
 
-```bash
-cd apps/mobile
-# create .env here first, see ENVIRONMENT_VARIABLES.md
-flutter pub get
-flutter run
-flutter analyze
-flutter build apk --debug
-flutter build apk --release
-flutter build ios --debug --no-codesign   # macOS only
-```
-
-Open `apps/mobile` (not the repository root) in Android Studio or VS Code. Open
-`apps/mobile/ios/Runner.xcworkspace` in Xcode. There are no mobile tests.
-
-## Admin
+From the repository root, once:
 
 ```bash
-cd apps/admin
-cp env/example.json env/local.json
-flutter pub get
-flutter run -d chrome --dart-define-from-file=env/local.json
-flutter analyze && flutter test
-flutter build web --release --dart-define-from-file=env/local.json
+bash scripts/setup-local.sh you@example.com "Your Name"
 ```
 
-Commit the generated `pubspec.lock`.
+It does the installing, settings files and database steps below. Then only start
+each app: `npm run dev` in `apps/api` and `apps/web`, and the `flutter run`
+command for the dashboard.
 
-## Public web
+## 1. API (terminal 1)
+
+```bash
+cd apps/api
+npm ci
+cp .dev.vars.example .dev.vars
+```
+
+Put two different secrets (`openssl rand -hex 32`) in `.dev.vars` as
+`WEB_API_SECRET` and `INGEST_SECRET`. Then:
+
+```bash
+npm run db:migrate
+npm run admin:add -- you@example.com "Your Name"
+npm run db:seed      # optional invented jobs
+npm run dev          # http://localhost:8787
+```
+
+## 2. Website (terminal 2)
 
 ```bash
 cd apps/web
 npm ci
-cp .env.example .env.local
-npm run dev
-npm run lint && npm run typecheck && npm test && npm run build
-npm start
+cp .env.example .env.local   # set WEB_API_SECRET to the same value
+npm run dev                  # http://localhost:3000, Arabic at /ar
 ```
 
-## Everything
-
-See `VERIFICATION.md` for expected results.
+## 3. Dashboard (terminal 3)
 
 ```bash
-scripts/verify.sh            # or: scripts/verify.sh mobile|design|admin|web
+cd apps/admin
+cp env/example.json env/local.json   # once
+flutter pub get
+flutter run -d chrome --web-port 8080 --dart-define-from-file=env/local.json
 ```
 
-On this external drive, macOS metadata files (`._*`) have appeared next to new
-files. They are binary and break ESLint, and can break Flutter tooling. Git and
-ESLint ignore them, and `scripts/verify.sh` removes them from `apps/` and
-`packages/`. If you run Flutter by hand and see "invalid character" or ARB
-errors, run `dot_clean -m apps packages`, or move the repository to the internal
-disk.
+Sign in with the address you added, using "Sign in (development)". This button
+works only against a local development API. For Google sign-in locally, create an
+OAuth client (see `docs/operations/DEPLOYMENT.md`), add `http://localhost:8080`
+as an authorized origin, and put its id in `env/local.json` and `.dev.vars`.
+
+## 4. Collector (optional)
+
+See `apps/collector/README.md`.
+
+## Mobile app
+
+Unchanged and separate: `cd apps/mobile`, create `.env` there, then
+`flutter pub get && flutter run`. It talks to its own live backend, so use test
+accounts.
+
+## External drive
+
+macOS metadata files (`._*`) can appear next to new files and break tooling.
+`scripts/verify.sh` removes them from `apps/` and `packages/`; by hand, run
+`dot_clean -m apps packages`.

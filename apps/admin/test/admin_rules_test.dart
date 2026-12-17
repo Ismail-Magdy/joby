@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joby_admin/core/data/app_failure.dart';
-import 'package:joby_admin/features/admins/data/mock_admins_repository.dart';
-import 'package:joby_admin/features/categories/data/mock_categories_repository.dart';
+import 'fakes/mock_admins_repository.dart';
+import 'fakes/mock_categories_repository.dart';
 import 'package:joby_admin/features/categories/domain/category.dart';
 
 import 'support.dart';

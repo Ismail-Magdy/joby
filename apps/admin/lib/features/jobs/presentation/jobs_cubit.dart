@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/data/app_failure.dart';
 import '../../../core/state/load_cubit.dart';
 import '../../categories/domain/categories_repository.dart';
 import '../../categories/domain/category.dart';
@@ -15,6 +16,7 @@ class JobsState extends Equatable {
     this.categories = const [],
     this.query = const JobQuery(),
     this.selected = const {},
+    this.error,
   });
 
   final LoadStatus status;
@@ -23,22 +25,35 @@ class JobsState extends Equatable {
   final JobQuery query;
   final Set<String> selected;
 
+  /// Why the last load failed.
+  final FailureCode? error;
+
   JobsState copyWith({
     LoadStatus? status,
     List<Job>? jobs,
     List<Category>? categories,
     JobQuery? query,
     Set<String>? selected,
+    FailureCode? error,
   }) => JobsState(
     status: status ?? this.status,
     jobs: jobs ?? this.jobs,
     categories: categories ?? this.categories,
     query: query ?? this.query,
     selected: selected ?? this.selected,
+    // Each new state says whether it is an error.
+    error: error,
   );
 
   @override
-  List<Object?> get props => [status, jobs, categories, query, selected];
+  List<Object?> get props => [
+    status,
+    jobs,
+    categories,
+    query,
+    selected,
+    error,
+  ];
 }
 
 class JobsCubit extends Cubit<JobsState> {
@@ -62,8 +77,15 @@ class JobsCubit extends Cubit<JobsState> {
           categories: categories,
         ),
       );
-    } on Exception {
-      if (!isClosed) emit(state.copyWith(status: LoadStatus.failure));
+    } on Exception catch (error) {
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            status: LoadStatus.failure,
+            error: error is AppFailure ? error.code : null,
+          ),
+        );
+      }
     }
   }
 

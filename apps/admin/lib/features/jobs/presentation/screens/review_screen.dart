@@ -37,6 +37,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
         builder: (context, state) => LoadView<List<Job>>(
           status: state.status,
           data: state.jobs,
+          error: state.error,
           onRetry: context.read<JobsCubit>().load,
           builder: (context, jobs) {
             final queue = jobs
@@ -186,6 +187,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     List<Job> queue, {
     required Future<void> Function(JobsCubit cubit) action,
     required String success,
+    Future<void> Function(JobsCubit cubit)? undo,
   }) async {
     final cubit = context.read<JobsCubit>();
     final next = _nextId(queue, job);
@@ -193,7 +195,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
       context,
       () => action(cubit),
       success: success,
-      undo: () => cubit.mutate((repository) => repository.restoreSnapshot(job)),
+      // Only a rejection can be undone: an approval has already made a job.
+      undo: undo == null ? null : () => undo(cubit),
     );
     if (done && mounted) setState(() => _selectedId = next);
   }
@@ -258,6 +261,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       action: (cubit) =>
           cubit.mutate((repository) => repository.reject(job.id, text)),
       success: l10n.jobRejected,
+      undo: (cubit) => cubit.mutate((repository) => repository.reopen(job.id)),
     );
   }
 

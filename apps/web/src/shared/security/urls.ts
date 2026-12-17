@@ -13,8 +13,3 @@ export function safeApplyUrl(value: string | null | undefined): string | null {
   const url = value ? parse(value.trim()) : null;
   return url && (url.protocol === "https:" || url.protocol === "mailto:") ? url.href : null;
 }
-
-export function safeImageUrl(value: string | null | undefined): string | null {
-  const url = value ? parse(value.trim()) : null;
-  return url?.protocol === "https:" ? url.href : null;
-}

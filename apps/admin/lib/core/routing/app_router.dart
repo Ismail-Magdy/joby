@@ -23,6 +23,9 @@ import '../../features/jobs/presentation/jobs_cubit.dart';
 import '../../features/jobs/presentation/screens/job_editor_screen.dart';
 import '../../features/jobs/presentation/screens/jobs_screen.dart';
 import '../../features/jobs/presentation/screens/review_screen.dart';
+import '../../features/sources/domain/job_source.dart';
+import '../../features/sources/domain/sources_repository.dart';
+import '../../features/sources/presentation/screens/sources_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../di/injector.dart';
 import '../state/load_cubit.dart';
@@ -30,7 +33,7 @@ import 'app_routes.dart';
 
 abstract final class AppRouter {
   static Route<void> onGenerateRoute(RouteSettings settings) {
-    // A convenience only: the database must enforce administrator access.
+    // A convenience only: the API enforces administrator access.
     final signedIn = getIt<AuthCubit>().state.user != null;
     final builder = signedIn
         ? _screen(settings)
@@ -104,6 +107,10 @@ abstract final class AppRouter {
       AppRoutes.analytics => (_) => _load<AnalyticsReport>(
         () => getIt<AnalyticsRepository>().fetch(days: 30),
         AnalyticsScreen(repository: getIt<AnalyticsRepository>()),
+      ),
+      AppRoutes.sources => (_) => _load<List<JobSourceFeed>>(
+        getIt<SourcesRepository>().fetchAll,
+        SourcesScreen(repository: getIt<SourcesRepository>()),
       ),
       AppRoutes.audit => (_) => _load<List<AuditEntry>>(
         getIt<AuditRepository>().fetchAll,

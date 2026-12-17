@@ -1,46 +1,56 @@
 # JOBY Admin (Flutter Web)
 
 The administration dashboard: overview, jobs, job editor, review queue,
-categories, administrators, analytics and activity log, in English and Arabic.
+categories, administrators, analytics, activity log and job sources, in English
+and Arabic. All data comes from the JOBY Web API (`apps/api`). It has no
+connection to the mobile app or its backend.
+
+## Run it on this computer
+
+Start the API first (`apps/api/README.md`), then:
 
 ```bash
-flutter pub get      # also generates lib/l10n/app_localizations.dart
-flutter analyze
-flutter test
-flutter run -d chrome --dart-define-from-file=env/local.json
-flutter build web --release --dart-define-from-file=env/local.json
+cp env/example.json env/local.json   # once
+flutter pub get                      # also generates the localizations
+flutter run -d chrome --web-port 8080 --dart-define-from-file=env/local.json
 ```
 
-Create `env/local.json` from `env/example.json` first.
+The port matters: the API only answers the origins in `ADMIN_ORIGINS`.
 
-To try a release build on this computer with the security headers a host must
-send (`security-headers.json`), from the repository root:
+| Value | Meaning |
+|---|---|
+| `API_URL` | Address of the API |
+| `GOOGLE_CLIENT_ID` | OAuth web client ID. Public, not a secret. Shows "Sign in with Google" |
+| `DEV_SIGN_IN` | Shows the email-only sign-in. The API accepts it only on localhost in development |
+
+Never put a secret in these files: everything is compiled into public
+JavaScript.
+
+## Check and build
 
 ```bash
-(cd apps/admin && flutter build web --release --no-web-resources-cdn --dart-define=ALLOW_DEMO=true)
+flutter analyze
+flutter test
+flutter build web --release --no-web-resources-cdn --dart-define-from-file=env/production.json
+```
+
+`env/production.json` holds the deployed `API_URL` and `GOOGLE_CLIENT_ID`, and
+no `DEV_SIGN_IN`.
+
+To try a release build locally with the security headers a host must send
+(`security-headers.json`), from the repository root:
+
+```bash
 node scripts/serve-admin.mjs   # http://localhost:8080
 ```
 
-## Sample data
-
-There is no backend yet. Every repository is an in-memory sample, and reloading
-the page resets it. Sign in with `admin@joby.test` and any password of 8 or more
-characters. This sign-in protects nothing: do not deploy it. Release builds
-refuse it unless `ALLOW_DEMO=true` is set.
-
-Set `MOCK_STATE` to `empty` or `error` in `env/local.json` to review those
-states.
-
-## Connecting Supabase
-
-Implement the repository interfaces in each feature's `domain` folder and change
-the registrations in `lib/core/di/injector.dart`. The rules the sample enforces
-(administrator session, complete jobs, last administrator, categories in use)
-must be enforced by the database or server functions.
-
 ## Layout
 
-- `lib/core`: config, DI, routing, localization, shared widgets
-- `lib/features/<name>/{data,domain,presentation}`
+- `lib/core`: configuration, API client, DI, routing, localization, widgets
+- `lib/features/<name>/{data,domain,presentation}`: `data` holds the API
+  repositories
+- `test/fakes`: in-memory repositories used by the widget tests only
 - Theme, fonts and logo come from `packages/flutter_design_system`. Do not style
   with literal colors here.
+
+The API enforces every rule. Checks in this app are for guidance only.

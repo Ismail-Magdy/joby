@@ -3,7 +3,6 @@ import localFont from "next/font/local";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 
-import { usesSampleData } from "@/features/jobs/data/jobs-repository";
 import { SiteHeader } from "@/shared/components/site-header";
 import { env } from "@/shared/config/env";
 import { themeColor } from "@/shared/design/theme-color";
@@ -38,7 +37,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     metadataBase: new URL(env.siteUrl),
     title: { default: dictionary.siteName, template: `%s | ${dictionary.siteName}` },
     description: dictionary.siteDescription,
-    robots: usesSampleData ? { index: false, follow: false } : undefined,
   };
 }
 
@@ -54,7 +52,6 @@ export default async function LocaleLayout({ children, params }: Props) {
       <body>
         <a className="skip-link" href="#content">{dictionary.skipToContent}</a>
         <SiteHeader locale={locale} dictionary={dictionary} />
-        {usesSampleData && <aside className="sample-banner">{dictionary.sampleData}</aside>}
         <main id="content" className="container">{children}</main>
         <footer className="site-footer">
           <div className="container">

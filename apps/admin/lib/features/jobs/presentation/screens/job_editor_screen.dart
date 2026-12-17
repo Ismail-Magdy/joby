@@ -32,6 +32,7 @@ class JobEditorScreen extends StatelessWidget {
           body: LoadView<EditorData>(
             status: state.status,
             data: null,
+            error: state.error,
             onRetry: context.read<LoadCubit<EditorData>>().load,
             builder: (context, _) => const SizedBox.shrink(),
           ),
@@ -57,13 +58,17 @@ class _EditorFormState extends State<_EditorForm> {
   late final _descriptionEn = RichTextController(text: _initial.descriptionEn);
   late final _descriptionAr = RichTextController(text: _initial.descriptionAr);
   late final _applyUrl = TextEditingController(text: _initial.applyUrl);
-  late final _externalName = TextEditingController(
-    text: _initial.companyId == null ? _initial.companyName : '',
+  late final _requirementsEn = RichTextController(
+    text: _initial.requirementsEn,
   );
+  late final _requirementsAr = RichTextController(
+    text: _initial.requirementsAr,
+  );
+  late final _salary = TextEditingController(text: _initial.salaryText);
+  late final _companyName = TextEditingController(text: _initial.companyName);
 
-  late bool _registered = _initial.companyId != null;
-  late String? _companyId = _initial.companyId;
   late Uint8List? _logo = _initial.companyLogo;
+  late bool _logoRemoved = _initial.logoRemoved;
   late String? _categoryId = _initial.categoryId;
   late String? _locationId = _initial.locationId;
   late JobType _type = _initial.type;
@@ -84,32 +89,42 @@ class _EditorFormState extends State<_EditorForm> {
       _titleAr,
       _descriptionEn,
       _descriptionAr,
+      _requirementsEn,
+      _requirementsAr,
+      _salary,
       _applyUrl,
-      _externalName,
+      _companyName,
     ]) {
       controller.dispose();
     }
     super.dispose();
   }
 
+  /// The stored logo of the company named in the form.
+  String? get _storedLogo {
+    final name = _companyName.text.trim().toLowerCase();
+    if (name.isEmpty || _logoRemoved) return null;
+    if (name == _initial.companyName.toLowerCase()) {
+      return _initial.companyLogoKey;
+    }
+    for (final company in widget.data.companies) {
+      if (company.name.toLowerCase() == name) return company.logoKey;
+    }
+    return null;
+  }
+
   /// The job as the form currently describes it.
   Job _build() {
-    final companyName = _registered
-        ? [
-            for (final company in widget.data.companies)
-              if (company.id == _companyId) company.name,
-          ].join()
-        : _externalName.text.trim();
     return Job(
       id: _initial.id,
       createdAt: _initial.createdAt,
       updatedAt: _initial.updatedAt,
       titleEn: _titleEn.text.trim(),
       titleAr: _titleAr.text.trim(),
-      companyId: _registered ? _companyId : null,
-      companyName: companyName,
-      // A registered company brings its own logo.
-      companyLogo: _registered ? null : _logo,
+      companyName: _companyName.text.trim(),
+      companyLogo: _logo,
+      companyLogoKey: _initial.companyLogoKey,
+      logoRemoved: _logoRemoved,
       categoryId: _categoryId,
       locationId: _locationId,
       type: _type,
@@ -117,6 +132,9 @@ class _EditorFormState extends State<_EditorForm> {
       level: _level,
       descriptionEn: _descriptionEn.text,
       descriptionAr: _descriptionAr.text,
+      requirementsEn: _requirementsEn.text,
+      requirementsAr: _requirementsAr.text,
+      salaryText: _salary.text.trim(),
       applyUrl: _applyUrl.text.trim(),
       expiresAt: _expiresAt,
       status: _initial.status,
@@ -324,48 +342,27 @@ class _EditorFormState extends State<_EditorForm> {
               icon: Icons.warning_amber_rounded,
             ),
           ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: SegmentedButton<bool>(
-            segments: [
-              ButtonSegment(value: false, label: Text(l10n.companyExternal)),
-              ButtonSegment(value: true, label: Text(l10n.companyRegistered)),
-            ],
-            selected: {_registered},
-            onSelectionChanged: (value) {
-              _registered = value.first;
-              _changed();
-            },
-          ),
+        _text(
+          _companyName,
+          l10n.fieldCompany,
+          field: JobField.company,
+          key: const Key('company'),
         ),
-        const SizedBox(height: JobySpace.md),
-        if (_registered)
-          _select<String>(
-            label: l10n.fieldCompany,
-            value: _companyId,
-            field: JobField.company,
-            options: {
-              for (final company in widget.data.companies)
-                company.id: company.name,
-            },
-            onChanged: (value) => _companyId = value,
-          )
-        else ...[
-          _text(
-            _externalName,
-            l10n.fieldCompany,
-            field: JobField.company,
-            key: const Key('company'),
-          ),
-          LogoField(
-            name: _externalName.text.trim(),
-            bytes: _logo,
-            onChanged: (bytes) {
-              _logo = bytes;
-              _changed();
-            },
-          ),
-        ],
+        LogoField(
+          name: _companyName.text.trim(),
+          bytes: _logo,
+          logoKey: _storedLogo,
+          onChanged: (bytes) {
+            _logo = bytes;
+            _logoRemoved = false;
+            _changed();
+          },
+          onRemove: () {
+            _logo = null;
+            _logoRemoved = true;
+            _changed();
+          },
+        ),
       ]),
       _section(l10n.sectionDescription, [
         RichTextEditor(
@@ -379,6 +376,18 @@ class _EditorFormState extends State<_EditorForm> {
         RichTextEditor(
           controller: _descriptionAr,
           label: l10n.fieldDescriptionAr,
+          textDirection: TextDirection.rtl,
+          onChanged: _changed,
+        ),
+        RichTextEditor(
+          controller: _requirementsEn,
+          label: l10n.fieldRequirementsEn,
+          textDirection: TextDirection.ltr,
+          onChanged: _changed,
+        ),
+        RichTextEditor(
+          controller: _requirementsAr,
+          label: l10n.fieldRequirementsAr,
           textDirection: TextDirection.rtl,
           onChanged: _changed,
         ),
@@ -404,13 +413,15 @@ class _EditorFormState extends State<_EditorForm> {
         ),
         _select<String>(
           label: l10n.fieldLocation,
-          value: _locationId,
-          field: JobField.location,
+          value: _locationId ?? '',
+          // Optional: the empty id stands for "not specified".
           options: {
+            '': l10n.locationNone,
             for (final location in jobLocations)
               location.id: location.name(language),
           },
-          onChanged: (value) => _locationId = value,
+          onChanged: (value) =>
+              _locationId = value == null || value.isEmpty ? null : value,
         ),
         _select<JobType>(
           label: l10n.fieldType,
@@ -430,6 +441,7 @@ class _EditorFormState extends State<_EditorForm> {
           options: {for (final v in ExperienceLevel.values) v: l10n.level(v)},
           onChanged: (value) => _level = value ?? _level,
         ),
+        _text(_salary, l10n.fieldSalary, helper: l10n.salaryHelp),
       ]),
       _section(l10n.sectionPublishing, [
         _text(

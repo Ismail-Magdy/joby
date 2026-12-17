@@ -10,3 +10,5 @@ lib/l10n/app_localizations*.dart
 # Local environment files; only the example is committed.
 env/*.json
 !env/example.json
+!env/production.example.json
+*.old

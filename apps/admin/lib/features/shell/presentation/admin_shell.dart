@@ -14,7 +14,8 @@ enum AdminSection {
   categories(AppRoutes.categories, Icons.category_outlined),
   admins(AppRoutes.admins, Icons.group_outlined),
   analytics(AppRoutes.analytics, Icons.bar_chart_rounded),
-  audit(AppRoutes.audit, Icons.history_rounded);
+  audit(AppRoutes.audit, Icons.history_rounded),
+  sources(AppRoutes.sources, Icons.rss_feed_rounded);
 
   const AdminSection(this.route, this.icon);
 
@@ -29,6 +30,7 @@ enum AdminSection {
     AdminSection.admins => l10n.navAdmins,
     AdminSection.analytics => l10n.navAnalytics,
     AdminSection.audit => l10n.navAudit,
+    AdminSection.sources => l10n.navSources,
   };
 }
 
@@ -156,22 +158,6 @@ class AdminShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isWide = MediaQuery.sizeOf(context).width >= JobyBreakpoint.wide;
-    final body = Column(
-      children: [
-        Container(
-          width: double.infinity,
-          color: JobyColors.tintBlue,
-          padding: const EdgeInsets.all(JobySpace.xxs),
-          child: Text(
-            l10n.sampleData,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ),
-        Expanded(child: child),
-      ],
-    );
-
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -183,10 +169,10 @@ class AdminShell extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _rail(context),
-                Expanded(child: body),
+                Expanded(child: child),
               ],
             )
-          : body,
+          : child,
       bottomNavigationBar: isWide
           ? null
           : JobyPillNavBar(

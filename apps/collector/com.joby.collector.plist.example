@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Runs the collector once a day on macOS. Replace the two paths, copy to
+     ~/Library/LaunchAgents/com.joby.collector.plist, then:
+     launchctl load ~/Library/LaunchAgents/com.joby.collector.plist
+     If the Mac was asleep at the time, the run happens when it wakes. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.joby.collector</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/npm</string>
+    <string>run</string>
+    <string>collect</string>
+  </array>
+  <key>WorkingDirectory</key><string>/path/to/joby/apps/collector</string>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>/opt/homebrew/bin:/usr/bin:/bin</string></dict>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>10</integer><key>Minute</key><integer>0</integer></dict>
+  <key>StandardOutPath</key><string>/tmp/joby-collector.log</string>
+  <key>StandardErrorPath</key><string>/tmp/joby-collector.log</string>
+</dict>
+</plist>

@@ -27,13 +27,29 @@ class AuthCubit extends Cubit<AuthState> {
     if (user != null) emit(AuthState(user: user));
   }
 
-  Future<void> signIn(String email, String password) async {
+  Future<void> signInWithGoogle(String idToken) =>
+      _signIn(() => _repository.signInWithGoogle(idToken));
+
+  Future<void> signInForDevelopment(String email) =>
+      _signIn(() => _repository.signInForDevelopment(email));
+
+  Future<void> _signIn(Future<AdminUser> Function() start) async {
     emit(const AuthState(submitting: true));
     try {
-      final user = await _repository.signIn(email, password);
+      final user = await start();
       emit(AuthState(user: user));
     } on AppFailure catch (error) {
       emit(AuthState(error: error.code));
+    }
+  }
+
+  /// Sign-in could not even start, for example Google was unreachable.
+  void signInFailed() => emit(const AuthState(error: FailureCode.network));
+
+  /// The server ended the session.
+  void expire() {
+    if (state.user != null) {
+      emit(const AuthState(error: FailureCode.sessionExpired));
     }
   }
 
@@ -41,7 +57,4 @@ class AuthCubit extends Cubit<AuthState> {
     await _repository.signOut();
     emit(const AuthState());
   }
-
-  Future<void> sendPasswordReset(String email) =>
-      _repository.sendPasswordReset(email);
 }

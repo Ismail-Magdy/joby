@@ -32,6 +32,9 @@ class _JobPreviewState extends State<JobPreview> {
     final description = arabic && job.descriptionAr.isNotEmpty
         ? job.descriptionAr
         : job.descriptionEn;
+    final requirements = arabic && job.requirementsAr.isNotEmpty
+        ? job.requirementsAr
+        : job.requirementsEn;
     final location = [
       for (final item in jobLocations)
         if (item.id == job.locationId) item.name(language),
@@ -63,6 +66,7 @@ class _JobPreviewState extends State<JobPreview> {
                 child: CompanyLogo(
                   name: job.companyName,
                   bytes: job.companyLogo,
+                  logoKey: job.logoRemoved ? null : job.companyLogoKey,
                   size: JobySize.buttonHeightLarge,
                 ),
               ),
@@ -95,10 +99,20 @@ class _JobPreviewState extends State<JobPreview> {
                     Tag(l10n.level(job.level)),
                     if (location.isNotEmpty)
                       Tag(location, icon: Icons.location_on_outlined),
+                    if (job.salaryText.isNotEmpty)
+                      Tag(job.salaryText, icon: Icons.payments_outlined),
                   ],
                 ),
                 const SizedBox(height: JobySpace.md),
                 ...descriptionBlocks(context, description),
+                if (requirements.isNotEmpty) ...[
+                  const SizedBox(height: JobySpace.md),
+                  Text(
+                    arabic ? 'المتطلبات' : 'Requirements',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  ...descriptionBlocks(context, requirements),
+                ],
               ],
             ],
           ),

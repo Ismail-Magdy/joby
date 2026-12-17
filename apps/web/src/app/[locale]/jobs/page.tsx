@@ -7,8 +7,7 @@ import { JobDetailsView, JobUnavailable, jobTitleId } from "@/features/jobs/comp
 import { JobModal } from "@/features/jobs/components/job-modal";
 import { JobsBrowser, type FilterOptions } from "@/features/jobs/components/jobs-browser";
 import { Pagination } from "@/features/jobs/components/pagination";
-import { jobsRepository } from "@/features/jobs/data/jobs-repository";
-import { categories, locations } from "@/features/jobs/model/catalog";
+import { findJob, getReference, searchJobs } from "@/features/jobs/data/jobs-repository";
 import { activeFilterCount, parseFilters, toQuery, usesRestrictedFilter } from "@/features/jobs/model/filters";
 import { experienceLevels, jobTypes, workModes } from "@/features/jobs/model/job";
 import { parseJobId, toShareMetadata } from "@/features/jobs/model/job-metadata";
@@ -30,7 +29,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const dictionary = getDictionary(locale);
   const jobId = parseJobId((await searchParams).job);
   // A failed lookup must not break the page: the error state renders below.
-  const job = jobId ? await jobsRepository.findById(jobId).catch(() => null) : null;
+  const job = jobId ? await findJob(jobId).catch(() => null) : null;
 
   if (!job) return { title: dictionary.jobs.title };
 
@@ -61,10 +60,9 @@ export default async function JobsPage({ params, searchParams }: Props) {
   const filters = parseFilters(query);
   const basePath = localizedPath("/jobs", locale);
 
-  const result = await jobsRepository.search(filters);
   const rawJob = query.job;
   const jobId = parseJobId(rawJob);
-  const job = jobId ? await jobsRepository.findById(jobId) : null;
+  const [result, job, { categories, locations }] = await Promise.all([searchJobs(filters), jobId ? findJob(jobId) : null, getReference()]);
   const closeHref = `${basePath}${toQuery(filters)}`;
 
   const options: FilterOptions = {

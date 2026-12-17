@@ -1,29 +1,50 @@
-# Environment Variables
+# Environment variables
 
-Never commit real values. **No app may contain the Supabase service role key**;
-it belongs only in server-side functions (none exist yet).
+Never commit real values. **Secret** values must never appear in the website's
+browser bundle, the dashboard or the mobile app.
 
-| App | File | Variable | Required | Notes |
-| --- | --- | --- | --- | --- |
-| Mobile | `apps/mobile/.env` | `SUPABASE_URL` | yes | Project API URL, bundled into the app |
-| Mobile | `apps/mobile/.env` | `SUPABASE_ANON_KEY` | yes | Public `anon` key, bundled into the app |
-| Admin | `apps/admin/env/local.json` | `SUPABASE_URL` | not yet | Compiled into public JS |
-| Admin | `apps/admin/env/local.json` | `SUPABASE_ANON_KEY` | not yet | Compiled into public JS |
-| Admin | `apps/admin/env/local.json` | `MOCK_STATE` | no | Sample data: `empty` or `error` |
-| Web | `apps/web/.env.local` | `MOCK_JOBS_STATE` | no | Sample data: `empty`, `error` or `slow` |
-| Web | `apps/web/.env.local` | `SITE_URL` | in production | Share and Open Graph URLs |
-| Web | `apps/web/.env.local` | `SUPABASE_URL` | not yet | Server only |
-| Web | `apps/web/.env.local` | `SUPABASE_ANON_KEY` | not yet | Server only |
-| Web | `apps/web/.env.local` | `GOOGLE_PLAY_URL` | no | Empty shows "coming soon" |
+## API (`apps/api/.dev.vars` locally; Cloudflare in production)
 
-## Mobile
+| Variable | Secret | Where in production | Meaning |
+|---|---|---|---|
+| `ENVIRONMENT` | no | `wrangler.jsonc` (`production`) | `development` only locally |
+| `DEV_LOGIN` | no | never set | Email-only sign-in on localhost |
+| `ADMIN_ORIGINS` | no | `wrangler.jsonc` | Dashboard origins allowed by CORS, comma separated |
+| `GOOGLE_CLIENT_ID` | no | `wrangler.jsonc` | OAuth web client id |
+| `WEB_API_SECRET` | **yes** | `wrangler secret put` | Shared with the website |
+| `INGEST_SECRET` | **yes** | `wrangler secret put` | Shared with the collector |
 
-`lib/main.dart` loads `.env` with `flutter_dotenv` before it starts Supabase, and
-`pubspec.yaml` lists the file as an asset. The path is relative to the Flutter
-project, so the file must be `apps/mobile/.env`. A build fails if it is missing.
+## Website (`apps/web/.env.local` locally)
 
-The file is ignored by Git. Anyone can read it from the built app, so it may hold
-public values only.
+| Variable | Secret | Meaning |
+|---|---|---|
+| `API_URL` | no | Address of the API |
+| `SITE_URL` | no | Public address of the site, used in share links |
+| `WEB_API_SECRET` | **yes** | Same as the API's |
+| `GOOGLE_PLAY_URL` | no | Empty shows "coming soon" |
 
-The download page and page metadata are built statically, so set web variables
-at build time, not only at start.
+None is prefixed `NEXT_PUBLIC_`: all are read on the server. In production set
+`SITE_URL`, `API_URL`, `GOOGLE_PLAY_URL` in `apps/web/wrangler.jsonc` and also
+for the build, and `WEB_API_SECRET` with `wrangler secret put`.
+
+## Dashboard (`apps/admin/env/*.json`, compiled into public JavaScript)
+
+| Variable | Meaning |
+|---|---|
+| `API_URL` | Address of the API |
+| `GOOGLE_CLIENT_ID` | Same as the API's |
+| `DEV_SIGN_IN` | `true` locally only |
+
+## Collector (`apps/collector/.env`)
+
+| Variable | Secret | Meaning |
+|---|---|---|
+| `API_URL` | no | Address of the API |
+| `INGEST_SECRET` | **yes** | Same as the API's |
+| `OLLAMA_URL`, `OLLAMA_MODEL` | no | Local translation; empty model skips it |
+| `COLLECT_LOCATIONS`, `MAX_PER_SOURCE` | no | Filters |
+
+## Mobile (`apps/mobile/.env`, unchanged)
+
+`SUPABASE_URL` and `SUPABASE_ANON_KEY` of the mobile app's own backend. The web
+platform does not read them. Never put a service role key here.

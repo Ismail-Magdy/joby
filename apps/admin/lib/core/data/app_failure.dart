@@ -1,8 +1,11 @@
-/// Why the backend refused an operation. Each code has a localized message.
+/// Why an operation was refused. Each code has a localized message.
 enum FailureCode {
   network,
-  invalidCredentials,
+  server,
+  invalidInput,
   notAllowed,
+  notAnAdmin,
+  sessionExpired,
   lastAdmin,
   duplicateEmail,
   duplicateCategory,
@@ -10,7 +13,6 @@ enum FailureCode {
   incompleteJob,
   notFound,
   tooManyAttempts,
-  demoDisabled,
 }
 
 class AppFailure implements Exception {

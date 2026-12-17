@@ -1,5 +1,5 @@
 {
-  "SUPABASE_URL": "",
-  "SUPABASE_ANON_KEY": "",
-  "MOCK_STATE": ""
+  "API_URL": "http://localhost:8787",
+  "GOOGLE_CLIENT_ID": "",
+  "DEV_SIGN_IN": true
 }

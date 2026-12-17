@@ -3,18 +3,20 @@ import { test } from "node:test";
 
 import { parseJobId, toShareMetadata } from "./job-metadata.ts";
 
-const summary = { id: "1", title: { en: "Designer", ar: "مصمم" }, companyName: { en: "Acme" }, companyLogoUrl: null };
+const summary = { id: "1", title: { en: "Designer", ar: "مصمم" }, companyName: "Acme", companyLogoUrl: null };
 
 const details = {
   visibility: "public" as const,
-  categoryId: "design",
-  locationId: "cairo",
+  category: { en: "Design", ar: "تصميم" },
+  location: null,
   jobType: "fullTime" as const,
   workMode: "remote" as const,
   level: "mid" as const,
   publishedAt: "2026-12-01",
   expiresAt: "2027-01-01",
   applyUrl: "https://example.com",
+  salary: "",
+  requirements: { en: [] },
 };
 
 test("public job preview uses a plain-text, truncated description", () => {

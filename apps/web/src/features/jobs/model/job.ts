@@ -2,7 +2,7 @@
 export type JobSummary = {
   id: string;
   title: LocalizedText;
-  companyName: LocalizedText;
+  companyName: string;
   companyLogoUrl: string | null;
 };
 
@@ -23,32 +23,34 @@ export type TextBlock =
   | { type: "paragraph"; text: string }
   | { type: "list"; items: string[] };
 
+export type RichText = { en: TextBlock[]; ar?: TextBlock[] };
+
+/** A category or location. */
+export type Named = { id: string; name: { en: string; ar: string } };
+
 export type JobDetails = {
-  categoryId: string;
-  locationId: string;
+  category: Named["name"] | null;
+  location: Named["name"] | null;
   jobType: JobType;
   workMode: WorkMode;
   level: ExperienceLevel;
   /** ISO dates, `YYYY-MM-DD`. */
   publishedAt: string;
   expiresAt: string;
+  /** Free text, empty when not stated. */
+  salary: string;
   /** `null` when the stored address is not safe to open. */
   applyUrl: string | null;
-  description: { en: TextBlock[]; ar?: TextBlock[] };
+  description: RichText;
+  requirements: RichText;
 };
 
 /**
- * A locked job has no details *in its type*: the backend must not return them,
- * and the UI cannot render what it never receives. Which other fields stay
- * visible is an open product decision.
+ * A locked job has no details *in its type*: the API does not return them,
+ * and the UI cannot render what it never receives.
  */
 export type PublicJob =
   | (JobSummary & JobDetails & { visibility: "public" })
   | (JobSummary & { visibility: "locked" });
 
-/** A job as the backend stores it. Never send this type to the browser. */
-export type StoredJob = JobSummary &
-  JobDetails & {
-    visibility: "public" | "locked";
-    status: "draft" | "published" | "expired" | "archived";
-  };
+export type Reference = { categories: Named[]; locations: Named[] };

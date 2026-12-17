@@ -84,6 +84,7 @@ class AdminsScreen extends StatelessWidget {
         builder: (context, state) => LoadView<List<AdminUser>>(
           status: state.status,
           data: state.data,
+          error: state.error,
           onRetry: context.read<LoadCubit<List<AdminUser>>>().load,
           builder: (context, admins) {
             final active = admins.where((admin) => !admin.invited).length;

@@ -1,20 +1,15 @@
-# Next Phase
+# Next steps
 
-## Agreed order
+1. Compile and test the dashboard (`scripts/verify.sh admin`) and walk through
+   the checklist in `../development/VERIFICATION.md`.
+2. Confirm the free plan limits, then deploy (`../operations/DEPLOYMENT.md`).
+3. Product decisions in `OPEN_DECISIONS.md`.
 
-1. Export and inspect the real Supabase schema, RLS policies, storage
-   configuration and database functions.
-2. Propose the backend architecture and get it approved.
-3. Only then design jobs and admin tables.
+## Issues in the mobile app (not changed by the web platform)
 
-Until step 2 is approved: **no database changes, and the new apps are not
-connected to production data.**
-
-## Issues to carry in
-
-| Issue | Detail | Done when |
-| --- | --- | --- |
-| Locked jobs have nothing to open | The mobile app has no job listings | Product decides: add jobs to mobile, or change the message |
-| Supabase security audit | RLS; direct client writes to Points and Crowns; CV access through public URLs; whole seeker rows returned to companies; `check_email_exists` | Each item in audit section 5 is verified and fixed or accepted |
-| Production domain unconfirmed | `joby.com` appears to belong to another brand | Owned domain confirmed and set as `SITE_URL` |
-| Android release signing | Release builds use the debug key | Upload keystore configured, kept out of Git, release build signed with it |
+| Issue | Done when |
+| --- | --- |
+| A Gemini API key is in the Git history | Revoked in Google Cloud |
+| Points and Crowns written directly by the client; CVs behind public URLs; `check_email_exists` allows address probing | Row Level Security and functions reviewed in the mobile Supabase project |
+| Release builds use the debug signing key | Upload keystore configured, kept out of Git |
+| Locked jobs on the website send visitors to the app, which has no job listings | Product decides: add jobs to mobile, or change the message |

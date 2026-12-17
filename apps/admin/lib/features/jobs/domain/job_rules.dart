@@ -19,7 +19,9 @@ bool isValidApplyUrl(String value) {
   final uri = Uri.tryParse(value.trim());
   if (uri == null) return false;
   if (uri.scheme == 'mailto') return uri.path.contains('@');
-  return uri.scheme == 'https' && uri.host.contains('.');
+  return uri.scheme == 'https' &&
+      uri.host.contains('.') &&
+      uri.userInfo.isEmpty;
 }
 
 /// A draft only needs a title, so work in progress can always be saved.
@@ -37,7 +39,6 @@ Set<JobField> publishProblems(Job job, DateTime today) {
     ...draftProblems(job),
     if (job.companyName.trim().isEmpty) JobField.company,
     if (job.categoryId == null) JobField.category,
-    if (job.locationId == null) JobField.location,
     if (job.descriptionEn.trim().isEmpty) JobField.description,
     if (!isValidApplyUrl(job.applyUrl)) JobField.applyUrl,
     if (end == null || end.isBefore(today)) JobField.expiresAt,

@@ -1,7 +1,7 @@
 # Security audit: public website and admin dashboard
 
-Scope: `apps/web`, `apps/admin` and repository hygiene, before any backend
-integration. No database, Supabase policy or production data was touched.
+Scope: the web platform (`apps/api`, `apps/web`, `apps/admin`, `apps/collector`)
+and repository hygiene. No production system or data was touched.
 
 ## Action needed now
 
@@ -12,59 +12,37 @@ the file did not remove the key. Revoke it in Google AI Studio or Google Cloud
 Console and review its usage and billing. Rewriting history is not needed once
 the key is revoked, and was not done.
 
-## Fixed: public website
+## Reviewed and verified
 
-Verified with unit tests, lint, type check, production build and browser tests.
+Design decisions are in `security/AUTH_AND_SECURITY.md`. "Test" means an
+automated test fails if the protection is removed.
 
-| Area | Change |
-| --- | --- |
-| XSS | Per-request nonce Content Security Policy with `strict-dynamic`, no `unsafe-eval` in production. Descriptions are parsed into data, never HTML. |
-| Headers | `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `COOP`, HSTS. |
-| External links | Apply links must be `https` or `mailto` without embedded credentials; logos must be `https`. Unsafe values are dropped on the server. |
-| Input | Category and location filters accept known values only. |
-| Events endpoint | `POST /api/events`: same-origin, JSON only, 512 byte limit, strict schema, rate limited. It stores nothing yet. |
-| Secrets | The server refuses to start with a secret (service role) key in `SUPABASE_ANON_KEY`. No server setting names appear in the client bundle. |
-| Locked jobs | Details are not part of the public type and are not in the server response. |
-| Open redirect | The locale redirect was probed with `//`, encoded slashes and backslashes; it stays on the site. |
+| Area | Result | Verified by |
+| --- | --- | --- |
+| Authentication | Google ID token checked for signature, audience, issuer, expiry and verified email; allow-list; account binding | API tests with locally signed tokens. **Not yet with a real Google account** |
+| Authorization | Every administrator route refuses missing, forged, expired and idle sessions, and removed administrators | API tests |
+| Locked jobs | No details in public list, search, filter, single job or page HTML | API and browser tests |
+| Collector credential | Cannot read or write jobs or publish | API and collector tests |
+| Last administrator, publish completeness, append-only log | Enforced by database triggers | API tests |
+| Input and injection | Strict schemas, bound parameters, size limits | API tests |
+| Uploads | Content-checked PNG, JPEG, WebP up to 1 MB | API tests |
+| Links and redirects | `https`/`mailto` only, no credentials | API and website tests |
+| XSS and headers | Nonce CSP, security headers | Website browser tests (no console errors) |
+| CSRF and CORS | No cookies; only listed origins | API tests |
+| Secrets | None in the repository or client code; local secret files ignored by Git | Search of the sources |
+| Dashboard | Same rules enforced by the API | **Dashboard code not compiled or tested where it was written** |
 
-## Fixed: admin dashboard
+## Found and fixed during the review
 
-These are client-side protections for a dashboard that still runs on sample data.
-**Run `flutter analyze`, `flutter test` and a web build before relying on them.**
+- A flood of requests could spend the free plan's daily database writes through
+  the rate limiter. An in-memory check now runs first.
+- Per-job totals in the dashboard would have scanned all analytics rows for every
+  job. An index was added.
 
-- Sample reads and writes require a signed-in administrator.
-- Release builds refuse the sample sign-in unless built with `ALLOW_DEMO=true`.
-- A secret key in the configuration stops the app from starting.
-- Five failed sign-ins pause sign-in for a minute.
-- Sessions expire after 8 hours, and after 30 minutes without input.
-- Logo upload accepts PNG, JPEG and WebP by content, up to 1 MB and 2048 px.
-- `apps/admin/security-headers.json` lists the headers a host must send;
-  `scripts/serve-admin.mjs` applies them locally.
+## Accepted limitations
 
-## Needs the backend or database
-
-Nothing below can be enforced by a client.
-
-1. **Admin authorization**: an administrator role checked by Row Level Security
-   or server functions on every table and action. UI and route guards are not
-   authorization.
-2. **Admin invitations**: a server function holding the service role key;
-   single-use, expiring links; no public sign-up path to the role.
-3. **Last active administrator**: a database constraint or transaction.
-4. **Locked jobs**: a view or function that does not return restricted columns
-   to the anonymous role.
-5. **Publishing**: server-side validation; automated suggestions can never
-   publish themselves.
-6. **Logo storage**: bucket policies for administrator-only writes, size and MIME
-   limits, and server-side re-encoding.
-7. **Apply URLs**: validate on write as well as on read.
-8. **Rate limiting**: the current limiter is per server instance. Page and search
-   requests need a limit at the host or CDN.
-9. **Sessions**: Supabase Auth with refresh token rotation and sign-out
-   everywhere; multi-factor authentication is recommended for administrators.
-10. **Audit log**: written by the database, append-only.
-11. **Existing schema and RLS policies have not been reviewed.** The anon key is
-    in the Git history; that is acceptable only if every policy is correct.
+See the end of `security/AUTH_AND_SECURITY.md`. Also untested until deployment:
+behaviour behind Cloudflare and its limits.
 
 ## Found in the mobile app and repository (not changed)
 
@@ -78,6 +56,6 @@ Nothing below can be enforced by a client.
 
 ## Dependencies
 
-`npm audit` for the website: 0 known vulnerabilities (production and
-development). Dart and Flutter packages were not checked for advisories: no tool
-for that was available. `flutter pub outdated` shows upgrades, not advisories.
+`npm audit` for the API, collector and website: 0 known vulnerabilities (the
+website pins `terser` to a fixed version through `overrides`). Dart and Flutter
+packages were not checked for advisories: no tool for that was available.

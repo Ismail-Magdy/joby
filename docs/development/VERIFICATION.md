@@ -1,19 +1,6 @@
-# Verification
+# Testing guide
 
-Run on macOS from the repository root. Logs end in `.log`, which Git ignores.
-
-## Prerequisites
-
-| Check | Command | Expected |
-| --- | --- | --- |
-| Flutter | `flutter --version` | 3.47.0 or newer |
-| Node | `node --version` | v22.18 or newer |
-| Toolchains | `flutter doctor` | Android and Xcode entries without errors |
-| Mobile config | `ls apps/mobile/.env` | File exists with `SUPABASE_URL` and `SUPABASE_ANON_KEY` (never a service role key) |
-
-With FVM, run `export FLUTTER="fvm flutter"` first.
-
-## Commands
+## Everything at once
 
 ```bash
 git status --short -uall > verify-before.log
@@ -21,50 +8,54 @@ bash scripts/verify.sh all 2>&1 | tee verify-all.log
 git status --short -uall > verify-after.log
 ```
 
-## Expected results
+Single targets: `design`, `api`, `collector`, `web`, `admin`, `mobile`.
 
-| Step | Expected |
-| --- | --- |
-| Token check | `Design tokens are in sync.` |
-| Design package and admin `analyze` | `No issues found!` (the admin code has never been compiled, so expect errors on the first run) |
-| Admin `test` | `All tests passed!` |
-| Admin web build | `Built build/web` |
-| Mobile `analyze` | No `error` lines; existing infos and warnings are allowed |
-| Mobile debug APK | `Built build/app/outputs/flutter-apk/app-debug.apk` |
-| Mobile release APK | `Built build/app/outputs/flutter-apk/app-release.apk` |
-| iOS | `Built build/ios/iphoneos/Runner.app` |
-| Mobile tests | Skipped: the app has no test files |
-| Website | `pass 12`, `fail 0`, `Compiled successfully` |
-| Last line of the log | `VERIFY PASSED: all` |
-| Git | `verify-after.log` adds only `pubspec.lock` files for admin and the design package |
+## What is covered
 
-Flutter may rewrite tracked files (`pubspec.lock`, `ios/Podfile.lock`, Gradle or
-Xcode project files). Any such line is something to review before continuing, not
-to commit blindly.
+| Part | Command | Covers |
+|---|---|---|
+| API | `npm test` in `apps/api` | Migrations, database rules, every route, sign-in and token checks, authorization on each admin route, locked-data exposure, limits, uploads, ingestion |
+| Collector | `npm test` in `apps/collector` | Feed parsing, classification, translation checks, and one run against the real API |
+| Website | `npm run lint`, `typecheck`, `test`, `build` | Rules and mapping |
+| Website in a browser | see below | Listing, filters, search, share, apply, locked, Arabic, sizes, accessibility, publish then lock then close |
+| Dashboard | `flutter analyze`, `flutter test` | Rules, screens with in-memory data, API client and mapping |
 
-## Smoke test
+API tests use a throwaway local D1 and KV; they never touch your local data.
 
-A build does not show the app works. Use **test accounts**: the mobile app talks
-to the live project. Run `flutter run` on an Android device or emulator and on an
-iOS simulator, then check:
+## Browser test
 
-- [ ] Launches past the splash screen
-- [ ] Email sign-in and Google sign-in
-- [ ] Seeker: home, points, store, settings
-- [ ] Company: home with filters, saved, settings
-- [ ] Profile photo and CV upload, then the CV opens
-- [ ] Location picker shows a map
-
-## If the mobile build fails
-
-The app was not built before it moved to `apps/mobile`, so a failure may not be
-caused by the move. Compare with the original layout in a temporary copy:
+Needs Python with `playwright` (`pip install playwright && playwright install
+chromium`) and `axe-core` from `npm ci`. Start the API on an **empty** local
+database that was just seeded and has the administrator the script expects (see
+the top of `apps/web/e2e/run.py`), start the website, then:
 
 ```bash
-git worktree add ../joby-baseline 22138fe
-cp apps/mobile/.env ../joby-baseline/.env
-(cd ../joby-baseline && flutter pub get && flutter build apk --debug)
-git worktree remove --force ../joby-baseline
+cd apps/web
+WEB_URL=http://localhost:3000 API_URL=http://localhost:8787 python3 e2e/run.py
 ```
 
-If the same error appears there, it existed before the move.
+## Not covered
+
+- No automated browser test drives the Flutter dashboard. Use the checklist below.
+- Google Sign-In with a real account: needs your OAuth client.
+- Behaviour and limits on real Cloudflare.
+
+## Dashboard checklist
+
+- [ ] Sign in; refresh the page and stay signed in; sign out
+- [ ] Create a draft, preview, publish; see it on the website
+- [ ] Lock it: the website shows the locked card, no details
+- [ ] Unlock, close, republish, archive, restore
+- [ ] Upload a logo; see it on the website
+- [ ] Add, edit and delete a category in use (choose where jobs move)
+- [ ] Add and remove an administrator; the last one cannot be removed
+- [ ] Review queue: approve, reject, reopen, delete
+- [ ] Analytics ranges; activity log
+- [ ] Arabic: layout is right to left
+- [ ] Stop the API: screens show an error and recover on retry
+
+## Mobile
+
+The mobile app has no tests. After building, smoke test with test accounts:
+launch, sign in, seeker and company home, uploads, map. It talks to its live
+backend.

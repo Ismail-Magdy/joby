@@ -20,7 +20,30 @@ class AnalyticsScreen extends StatefulWidget {
 }
 
 class _AnalyticsScreenState extends State<AnalyticsScreen> {
+  /// The preset length, or `0` for a chosen period.
   int _days = 30;
+  DateTimeRange? _range;
+
+  Future<void> _chooseRange() async {
+    final cubit = context.read<LoadCubit<AnalyticsReport>>();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final picked = await showDateRangePicker(
+      context: context,
+      initialDateRange: _range,
+      // The API answers for a year at most.
+      firstDate: today.subtract(const Duration(days: 365)),
+      lastDate: today,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _days = 0;
+      _range = picked;
+    });
+    await cubit.load(
+      using: () => widget.repository.fetchRange(picked.start, picked.end),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,28 +57,79 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             builder: (context, state) => LoadView<AnalyticsReport>(
               status: state.status,
               data: state.data,
+              error: state.error,
               onRetry: cubit.load,
               builder: (context, report) => PageBody(
                 children: [
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: SegmentedButton<int>(
-                      segments: [
-                        for (final days in const [7, 30, 90])
-                          ButtonSegment(
-                            value: days,
-                            label: Text(l10n.lastDays(days)),
-                          ),
+                    child: Wrap(
+                      spacing: JobySpace.sm,
+                      runSpacing: JobySpace.sm,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        SegmentedButton<int>(
+                          emptySelectionAllowed: true,
+                          segments: [
+                            for (final days in const [1, 7, 30, 90])
+                              ButtonSegment(
+                                value: days,
+                                label: Text(
+                                  days == 1 ? l10n.today : l10n.lastDays(days),
+                                ),
+                              ),
+                          ],
+                          selected: {if (_days > 0) _days},
+                          onSelectionChanged: (value) {
+                            if (value.isEmpty) return;
+                            final days = value.first;
+                            setState(() {
+                              _days = days;
+                              _range = null;
+                            });
+                            cubit.load(
+                              using: () => widget.repository.fetch(days: days),
+                            );
+                          },
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: _chooseRange,
+                          icon: const Icon(Icons.date_range_outlined),
+                          label: Text(switch (_range) {
+                            null => l10n.customRange,
+                            final range =>
+                              '${MaterialLocalizations.of(context).formatShortDate(range.start)}'
+                                  ' – '
+                                  '${MaterialLocalizations.of(context).formatShortDate(range.end)}',
+                          }),
+                        ),
                       ],
-                      selected: {_days},
-                      onSelectionChanged: (value) {
-                        final days = value.first;
-                        setState(() => _days = days);
-                        cubit.load(
-                          using: () => widget.repository.fetch(days: days),
-                        );
-                      },
                     ),
+                  ),
+                  const SizedBox(height: JobySpace.lg),
+                  KpiGrid(
+                    items: [
+                      Kpi(
+                        label: l10n.totalJobs,
+                        value: report.jobs.total,
+                        icon: Icons.work_outline_rounded,
+                      ),
+                      Kpi(
+                        label: l10n.statusPublished,
+                        value: report.jobs.published,
+                        icon: Icons.check_circle_outline,
+                      ),
+                      Kpi(
+                        label: l10n.visibilityLocked,
+                        value: report.jobs.locked,
+                        icon: Icons.lock_outline,
+                      ),
+                      Kpi(
+                        label: l10n.statusExpired,
+                        value: report.jobs.expired,
+                        icon: Icons.schedule,
+                      ),
+                    ],
                   ),
                   const SizedBox(height: JobySpace.lg),
                   if (report.isEmpty)

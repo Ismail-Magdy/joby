@@ -1,0 +1,9 @@
+# Copy to .dev.vars for local development. Never commit .dev.vars.
+ENVIRONMENT=development
+# Allows signing in with only an email address, on localhost only.
+DEV_LOGIN=true
+ADMIN_ORIGINS=http://localhost:8080
+GOOGLE_CLIENT_ID=
+# Any long random strings. The website and the collector must use the same ones.
+WEB_API_SECRET=
+INGEST_SECRET=

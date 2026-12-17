@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joby_admin/core/data/app_failure.dart';
-import 'package:joby_admin/features/jobs/data/mock_jobs_repository.dart';
+import 'fakes/mock_jobs_repository.dart';
 import 'package:joby_admin/features/jobs/domain/job.dart';
 import 'package:joby_admin/features/jobs/domain/job_query.dart';
 import 'package:joby_admin/features/jobs/domain/job_rules.dart';
@@ -20,7 +20,11 @@ void main() {
   });
 
   test('publishing needs everything visitors see', () {
-    expect(publishProblems(empty, today), containsAll(JobField.values));
+    // The location is the one optional field.
+    expect(
+      publishProblems(empty, today),
+      JobField.values.toSet().difference({JobField.location}),
+    );
   });
 
   test('only https and mailto application links are accepted', () {

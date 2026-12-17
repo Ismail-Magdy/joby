@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 import { JobCard } from "@/features/jobs/components/job-card";
-import { jobsRepository } from "@/features/jobs/data/jobs-repository";
-import { categories } from "@/features/jobs/model/catalog";
+import { getReference, latestJobs } from "@/features/jobs/data/jobs-repository";
+import { categoryIcon } from "@/features/jobs/model/catalog";
 import { Icon } from "@/shared/components/icon";
 import { StatusMessage } from "@/shared/components/status-message";
 import { getDictionary, resolveLocale } from "@/shared/i18n/get-dictionary";
@@ -16,7 +16,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const dictionary = getDictionary(locale);
   const { home, jobs: t } = dictionary;
   const jobsPath = localizedPath("/jobs", locale);
-  const latest = await jobsRepository.latest(4);
+  const [latest, { categories }] = await Promise.all([latestJobs(4), getReference()]);
 
   return (
     <>
@@ -39,7 +39,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           {categories.map((category) => (
             <li key={category.id}>
               <Link className="category-tile" href={`${jobsPath}?category=${category.id}`}>
-                <Icon name={category.icon} />
+                <Icon name={categoryIcon(category.id)} />
                 {category.name[locale]}
               </Link>
             </li>

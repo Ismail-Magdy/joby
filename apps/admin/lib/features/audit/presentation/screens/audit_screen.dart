@@ -39,6 +39,7 @@ class _AuditScreenState extends State<AuditScreen> {
             builder: (context, state) => LoadView<List<AuditEntry>>(
               status: state.status,
               data: state.data,
+              error: state.error,
               onRetry: context.read<LoadCubit<List<AuditEntry>>>().load,
               builder: (context, entries) {
                 final found = [

@@ -21,7 +21,7 @@ export function toShareMetadata(job: PublicJob, locale: "en" | "ar", lockedDescr
   }
 
   return {
-    title: `${textIn(job.title, locale).value} – ${textIn(job.companyName, locale).value}`,
+    title: `${textIn(job.title, locale).value} – ${job.companyName}`,
     description:
       description.length > MAX_DESCRIPTION_LENGTH
         ? `${description.slice(0, MAX_DESCRIPTION_LENGTH - 1).trimEnd()}…`

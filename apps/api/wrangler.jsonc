@@ -1,0 +1,22 @@
+{
+  "name": "joby-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Structured logs, kept for a few days on the free plan.
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["17 3 * * *"] },
+  "d1_databases": [
+    // Replace database_id with the id printed by `wrangler d1 create joby-web`.
+    { "binding": "DB", "database_name": "joby-web", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ],
+  // Replace id with the id printed by `wrangler kv namespace create LOGOS`.
+  "kv_namespaces": [{ "binding": "LOGOS", "id": "00000000000000000000000000000000" }],
+  "vars": {
+    "ENVIRONMENT": "production",
+    // Comma-separated origins of the admin dashboard.
+    "ADMIN_ORIGINS": "",
+    // Public OAuth client id of the admin dashboard. Not a secret.
+    "GOOGLE_CLIENT_ID": ""
+  }
+  // Secrets (`wrangler secret put`): WEB_API_SECRET, INGEST_SECRET.
+}

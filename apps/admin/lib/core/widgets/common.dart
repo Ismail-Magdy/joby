@@ -3,6 +3,7 @@ import 'package:joby_design_system/joby_design_system.dart';
 
 import '../../features/jobs/domain/job.dart';
 import '../../l10n/app_localizations.dart';
+import '../data/app_failure.dart';
 import '../state/load_cubit.dart';
 import 'labels.dart';
 
@@ -14,11 +15,13 @@ class LoadView<T> extends StatelessWidget {
     required this.data,
     required this.onRetry,
     required this.builder,
+    this.error,
   });
 
   final LoadStatus status;
   final T? data;
   final VoidCallback onRetry;
+  final FailureCode? error;
   final Widget Function(BuildContext context, T data) builder;
 
   @override
@@ -34,7 +37,7 @@ class LoadView<T> extends StatelessWidget {
             JobyStatusView(
               icon: Icons.cloud_off_outlined,
               title: l10n.errorTitle,
-              message: l10n.errorNetwork,
+              message: l10n.failure(error ?? FailureCode.network),
             ),
             const SizedBox(height: JobySpace.lg),
             FilledButton(onPressed: onRetry, child: Text(l10n.retry)),

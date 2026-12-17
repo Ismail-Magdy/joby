@@ -5,7 +5,6 @@ import type { Locale } from "@/shared/i18n/config";
 import type { Dictionary } from "@/shared/i18n/dictionaries/en";
 import { localizedPath } from "@/shared/i18n/routing";
 
-import { categories, locations } from "../model/catalog";
 import type { PublicJob, TextBlock } from "../model/job";
 import { textIn } from "../model/public-job";
 import { boldRuns } from "../model/rich-text";
@@ -45,15 +44,14 @@ export function JobUnavailable({ locale, dictionary }: { locale: Locale; diction
 export function JobDetailsView({ job, locale, dictionary }: { job: PublicJob; locale: Locale; dictionary: Dictionary }) {
   const t = dictionary.jobs;
   const title = textIn(job.title, locale);
-  const company = textIn(job.companyName, locale);
   const sharePath = `${localizedPath("/jobs", locale)}?job=${job.id}`;
 
   const header = (
     <header className="job-details__head">
-      <CompanyAvatar name={company.value} logoUrl={job.companyLogoUrl} />
+      <CompanyAvatar name={job.companyName} logoUrl={job.companyLogoUrl} />
       <div>
         <h2 id={jobTitleId} lang={title.lang} dir="auto">{title.value}</h2>
-        <p lang={company.lang} dir="auto">{company.value}</p>
+        <p dir="auto">{job.companyName}</p>
       </div>
     </header>
   );
@@ -78,7 +76,10 @@ export function JobDetailsView({ job, locale, dictionary }: { job: PublicJob; lo
     );
   }
 
-  const useArabic = locale === "ar" && job.description.ar;
+  const useArabic = locale === "ar" && job.description.ar !== undefined;
+  const description = (useArabic && job.description.ar) || job.description.en;
+  const requirements = (useArabic && job.requirements.ar) || job.requirements.en;
+  const language = { lang: useArabic ? "ar" : "en", dir: useArabic ? "rtl" : "ltr" } as const;
 
   return (
     <article className="job-details">
@@ -89,15 +90,24 @@ export function JobDetailsView({ job, locale, dictionary }: { job: PublicJob; lo
         <span className="tag">{dictionary.levels[job.level]}</span>
       </p>
       <dl className="facts">
-        <div><dt>{t.location}</dt><dd>{locations.find((item) => item.id === job.locationId)?.name[locale]}</dd></div>
-        <div><dt>{t.category}</dt><dd>{categories.find((item) => item.id === job.categoryId)?.name[locale]}</dd></div>
+        {job.location && <div><dt>{t.location}</dt><dd>{job.location[locale]}</dd></div>}
+        {job.category && <div><dt>{t.category}</dt><dd>{job.category[locale]}</dd></div>}
+        {job.salary && <div><dt>{t.salary}</dt><dd dir="auto">{job.salary}</dd></div>}
         <div><dt>{t.posted}</dt><dd>{formatDate(job.publishedAt, locale)}</dd></div>
         <div><dt>{t.closes}</dt><dd>{formatDate(job.expiresAt, locale)}</dd></div>
       </dl>
       {locale === "ar" && !useArabic && <p className="note"><Icon name="info" />{t.englishOnly}</p>}
-      <div className="rich-text" lang={useArabic ? "ar" : "en"} dir={useArabic ? "rtl" : "ltr"}>
-        <Blocks blocks={(useArabic && job.description.ar) || job.description.en} />
+      <div className="rich-text" {...language}>
+        <Blocks blocks={description} />
       </div>
+      {requirements.length > 0 && (
+        <section>
+          <h3>{t.requirements}</h3>
+          <div className="rich-text" {...language}>
+            <Blocks blocks={requirements} />
+          </div>
+        </section>
+      )}
       <div className="job-details__actions">
         {job.applyUrl && <ApplyButton jobId={job.id} href={job.applyUrl} label={t.apply} />}
         <ShareButton path={sharePath} title={title.value} labels={t} />

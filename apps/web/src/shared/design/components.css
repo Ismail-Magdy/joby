@@ -89,7 +89,6 @@
 .directional { display: inline-flex; }
 .note { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-button-small); background: var(--color-tint-blue); color: var(--color-text-primary); font-size: var(--font-size-chip); }
 .note .icon { color: var(--color-primary); }
-.sample-banner { padding: var(--space-xxs) var(--space-lg); background: var(--color-tint-blue); font-size: var(--font-size-caption); text-align: center; }
 .site-footer { border-block-start: 1px solid var(--color-border); padding-block: var(--space-xxl); color: var(--color-text-secondary); font-size: var(--font-size-chip); }
 .site-footer .container { display: flex; flex-wrap: wrap; gap: var(--space-md); }
 .site-footer strong { font-family: var(--font-display); color: var(--color-primary); }

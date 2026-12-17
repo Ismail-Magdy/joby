@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: scripts/verify.sh [mobile|design|admin|web|all]
+# Usage: scripts/verify.sh [mobile|design|api|collector|web|admin|all]
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -75,6 +75,19 @@ admin() {
   run "${flutter[@]}" build web --release --no-web-resources-cdn
 }
 
+# Every Node package: a clean install, then whatever checks it defines.
+node_package() {
+  clean_appledouble
+  cd "$root/apps/$1"
+  run npm ci
+  run npm run typecheck
+  run npm test
+}
+
+api() { node_package api; }
+
+collector() { node_package collector; }
+
 web() {
   clean_appledouble
   (design)
@@ -89,8 +102,10 @@ web() {
 case "$target" in
   mobile) mobile ;;
   design) design ;;
+  api) (api) ;;
+  collector) (collector) ;;
   admin) admin ;;
   web) web ;;
-  all) (mobile); (admin); (web) ;;
-  *) echo "Usage: $0 [mobile|design|admin|web|all]"; exit 2 ;;
+  all) (mobile); (api); (collector); (web); (admin) ;;
+  *) echo "Usage: $0 [mobile|design|api|collector|web|admin|all]"; exit 2 ;;
 esac

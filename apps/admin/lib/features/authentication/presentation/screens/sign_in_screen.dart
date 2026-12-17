@@ -6,10 +6,10 @@ import '../../../../core/config/app_config.dart';
 import '../../../../core/di/injector.dart';
 import '../../../../core/localization/locale_cubit.dart';
 import '../../../../core/routing/app_routes.dart';
-import '../../../../core/widgets/feedback.dart';
 import '../../../../core/widgets/labels.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../auth_cubit.dart';
+import '../widgets/google_button.dart';
 
 final RegExp emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
@@ -24,39 +24,24 @@ class SignInScreen extends StatefulWidget {
 class _SignInScreenState extends State<SignInScreen> {
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
-  final _password = TextEditingController();
-  bool _obscure = true;
 
   @override
   void dispose() {
     _email.dispose();
-    _password.dispose();
     super.dispose();
   }
 
   void _submit() {
     if (_form.currentState!.validate()) {
-      context.read<AuthCubit>().signIn(_email.text, _password.text);
+      context.read<AuthCubit>().signInForDevelopment(_email.text);
     }
-  }
-
-  Future<void> _forgotPassword() async {
-    final cubit = context.read<AuthCubit>();
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = AppLocalizations.of(context);
-    final email = await showDialog<String>(
-      context: context,
-      builder: (_) => _ResetDialog(initial: _email.text),
-    );
-    if (email == null) return;
-    await cubit.sendPasswordReset(email);
-    showMessage(messenger, l10n.resetSent);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final config = getIt<AppConfig>();
 
     return BlocConsumer<AuthCubit, AuthState>(
       listenWhen: (before, after) => before.user == null && after.user != null,
@@ -74,28 +59,56 @@ class _SignInScreenState extends State<SignInScreen> {
                 ),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 400),
-                  child: Form(
-                    key: _form,
-                    child: AutofillGroup(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const Center(child: JobyLogo()),
-                          const SizedBox(height: JobySpace.sm),
-                          Text(
-                            l10n.signInTitle,
-                            textAlign: TextAlign.center,
-                            style: text.bodyMedium?.copyWith(
-                              color: JobyColors.textMuted,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Center(child: JobyLogo()),
+                      const SizedBox(height: JobySpace.sm),
+                      Text(
+                        l10n.signInTitle,
+                        textAlign: TextAlign.center,
+                        style: text.bodyMedium?.copyWith(
+                          color: JobyColors.textMuted,
+                        ),
+                      ),
+                      const SizedBox(height: JobySpace.huge),
+                      if (error != null)
+                        Semantics(
+                          liveRegion: true,
+                          child: Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: JobySpace.md,
+                            ),
+                            child: Text(
+                              l10n.failure(error),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: JobyColors.error),
                             ),
                           ),
-                          const SizedBox(height: JobySpace.huge),
-                          TextFormField(
+                        ),
+                      if (state.submitting)
+                        const Center(child: CircularProgressIndicator())
+                      else if (config.googleClientId.isNotEmpty)
+                        GoogleSignInButton(
+                          clientId: config.googleClientId,
+                          onIdToken: context.read<AuthCubit>().signInWithGoogle,
+                          onError: context.read<AuthCubit>().signInFailed,
+                        )
+                      else if (!config.devSignIn)
+                        Text(
+                          l10n.signInNotConfigured,
+                          textAlign: TextAlign.center,
+                        ),
+                      if (config.devSignIn) ...[
+                        const SizedBox(height: JobySpace.xl),
+                        Form(
+                          key: _form,
+                          child: TextFormField(
                             key: const Key('email'),
                             controller: _email,
                             keyboardType: TextInputType.emailAddress,
                             autofillHints: const [AutofillHints.username],
-                            textInputAction: TextInputAction.next,
+                            onFieldSubmitted: (_) => _submit(),
                             decoration: InputDecoration(
                               hintText: l10n.emailHint,
                               prefixIcon: const Icon(Icons.email_outlined),
@@ -105,88 +118,30 @@ class _SignInScreenState extends State<SignInScreen> {
                                 ? null
                                 : l10n.validationEmail,
                           ),
-                          const SizedBox(height: JobySpace.lg),
-                          TextFormField(
-                            key: const Key('password'),
-                            controller: _password,
-                            obscureText: _obscure,
-                            autofillHints: const [AutofillHints.password],
-                            onFieldSubmitted: (_) => _submit(),
-                            decoration: InputDecoration(
-                              hintText: l10n.passwordHint,
-                              prefixIcon: const Icon(Icons.lock_outline),
-                              suffixIcon: IconButton(
-                                tooltip: _obscure
-                                    ? l10n.showPassword
-                                    : l10n.hidePassword,
-                                onPressed: () =>
-                                    setState(() => _obscure = !_obscure),
-                                icon: Icon(
-                                  _obscure
-                                      ? Icons.visibility_off
-                                      : Icons.visibility,
-                                ),
-                              ),
-                            ),
-                            validator: (value) => (value ?? '').isEmpty
-                                ? l10n.validationPassword
-                                : null,
-                          ),
-                          Align(
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: TextButton(
-                              onPressed: _forgotPassword,
-                              child: Text(l10n.forgotPassword),
+                        ),
+                        const SizedBox(height: JobySpace.md),
+                        FilledButton(
+                          onPressed: state.submitting ? null : _submit,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(
+                              JobySize.buttonHeightLarge,
                             ),
                           ),
-                          if (error != null)
-                            Semantics(
-                              liveRegion: true,
-                              child: Padding(
-                                padding: const EdgeInsets.only(
-                                  bottom: JobySpace.md,
-                                ),
-                                child: Text(
-                                  l10n.failure(error),
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: JobyColors.error,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          FilledButton(
-                            onPressed: state.submitting ? null : _submit,
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size.fromHeight(
-                                JobySize.buttonHeightLarge,
-                              ),
-                            ),
-                            child: state.submitting
-                                ? const SizedBox.square(
-                                    dimension: JobySpace.xl,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : Text(l10n.signIn),
-                          ),
-                          const SizedBox(height: JobySpace.md),
-                          Text(
-                            getIt<AppConfig>().demoEnabled
-                                ? l10n.demoSignInHint
-                                : l10n.errorDemoDisabled,
-                            textAlign: TextAlign.center,
-                            style: text.bodySmall,
-                          ),
-                          const SizedBox(height: JobySpace.lg),
-                          TextButton(
-                            onPressed: context.read<LocaleCubit>().toggle,
-                            child: Text(l10n.switchLanguage),
-                          ),
-                        ],
+                          child: Text(l10n.devSignIn),
+                        ),
+                        const SizedBox(height: JobySpace.sm),
+                        Text(
+                          l10n.devSignInHint,
+                          textAlign: TextAlign.center,
+                          style: text.bodySmall,
+                        ),
+                      ],
+                      const SizedBox(height: JobySpace.lg),
+                      TextButton(
+                        onPressed: context.read<LocaleCubit>().toggle,
+                        child: Text(l10n.switchLanguage),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),
@@ -194,66 +149,6 @@ class _SignInScreenState extends State<SignInScreen> {
           ),
         );
       },
-    );
-  }
-}
-
-class _ResetDialog extends StatefulWidget {
-  const _ResetDialog({required this.initial});
-
-  final String initial;
-
-  @override
-  State<_ResetDialog> createState() => _ResetDialogState();
-}
-
-class _ResetDialogState extends State<_ResetDialog> {
-  final _form = GlobalKey<FormState>();
-  late final _email = TextEditingController(text: widget.initial);
-
-  @override
-  void dispose() {
-    _email.dispose();
-    super.dispose();
-  }
-
-  void _send() {
-    if (_form.currentState!.validate()) {
-      Navigator.of(context).pop(_email.text.trim());
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.forgotPassword),
-      content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 400),
-        child: Form(
-          key: _form,
-          child: TextFormField(
-            controller: _email,
-            autofocus: true,
-            keyboardType: TextInputType.emailAddress,
-            onFieldSubmitted: (_) => _send(),
-            decoration: InputDecoration(
-              hintText: l10n.emailHint,
-              prefixIcon: const Icon(Icons.email_outlined),
-            ),
-            validator: (value) => emailPattern.hasMatch(value?.trim() ?? '')
-                ? null
-                : l10n.validationEmail,
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(onPressed: _send, child: Text(l10n.sendReset)),
-      ],
     );
   }
 }

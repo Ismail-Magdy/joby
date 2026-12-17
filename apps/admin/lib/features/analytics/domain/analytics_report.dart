@@ -30,13 +30,35 @@ class TopJob extends Equatable {
   List<Object?> get props => [jobId, title, views, applyClicks];
 }
 
+/// How many jobs there are now, whatever the chosen period.
+class JobCounts extends Equatable {
+  const JobCounts({
+    this.total = 0,
+    this.published = 0,
+    this.locked = 0,
+    this.expired = 0,
+  });
+
+  final int total;
+  final int published;
+
+  /// Published jobs whose details are locked.
+  final int locked;
+  final int expired;
+
+  @override
+  List<Object?> get props => [total, published, locked, expired];
+}
+
 class AnalyticsReport extends Equatable {
   const AnalyticsReport({
+    this.jobs = const JobCounts(),
     required this.totals,
     required this.viewsByDay,
     required this.topJobs,
   });
 
+  final JobCounts jobs;
   final Map<AnalyticsEvent, int> totals;
   final List<DailyCount> viewsByDay;
   final List<TopJob> topJobs;
@@ -44,5 +66,5 @@ class AnalyticsReport extends Equatable {
   bool get isEmpty => totals.values.every((count) => count == 0);
 
   @override
-  List<Object?> get props => [totals, viewsByDay, topJobs];
+  List<Object?> get props => [jobs, totals, viewsByDay, topJobs];
 }

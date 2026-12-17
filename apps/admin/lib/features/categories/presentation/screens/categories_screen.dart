@@ -98,6 +98,7 @@ class CategoriesScreen extends StatelessWidget {
         builder: (context, state) => LoadView<List<Category>>(
           status: state.status,
           data: state.data,
+          error: state.error,
           onRetry: context.read<LoadCubit<List<Category>>>().load,
           builder: (context, categories) => PageBody(
             maxWidth: 800,

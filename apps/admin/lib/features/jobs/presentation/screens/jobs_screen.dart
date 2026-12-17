@@ -40,6 +40,7 @@ class JobsScreen extends StatelessWidget {
         builder: (context, state) => LoadView<List<Job>>(
           status: state.status,
           data: state.jobs,
+          error: state.error,
           onRetry: context.read<JobsCubit>().load,
           builder: (context, jobs) => _content(context, state, jobs),
         ),
