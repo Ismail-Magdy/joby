@@ -14,8 +14,8 @@
 
 1. [Executive Summary](#executive-summary)
 2. [Technology Stack](#technology-stack)
-3. [Module A -- Job Seeker (Talent) Application](#module-a----job-seeker-talent-application)
-4. [Module B -- Company (Employer) Application](#module-b----company-employer-application)
+3. [Module A - Job Seeker (Talent) Application](#module-a----job-seeker-talent-application)
+4. [Module B - Company (Employer) Application](#module-b----company-employer-application)
 5. [Database Schema (Supabase)](#database-schema-supabase)
 6. [Architecture Overview](#architecture-overview)
 7. [Installation and Setup](#installation-and-setup)
@@ -52,7 +52,7 @@ The codebase follows **Clean Architecture** (`data / manager / presentation`) wi
 
 ---
 
-## Module A -- Job Seeker (Talent) Application
+## Module A - Job Seeker (Talent) Application
 
 ### Key Features
 
@@ -98,7 +98,7 @@ lib/features/users/
 
 ---
 
-## Module B -- Company (Employer) Application
+## Module B - Company (Employer) Application
 
 ### Key Features
 
