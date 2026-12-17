@@ -18,7 +18,7 @@ import "package:supabase_flutter/supabase_flutter.dart";
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // ---- Debug logging ----
+  // Debug logging
   AppLogger.info("APP", "App starting...");
   Bloc.observer = AppBlocObserver();
 

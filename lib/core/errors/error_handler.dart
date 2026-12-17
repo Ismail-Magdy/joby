@@ -5,7 +5,7 @@ import 'package:joby/core/helpers/app_logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ErrorHandler {
-  /// Converts any given exception into a user-friendly string message.
+  /// Converts any given exception into a user friendly string message.
   /// Every error is also logged (with its real details) to the Debug Console.
   static String handleError(dynamic error, [StackTrace? stackTrace]) {
     _logError(error, stackTrace ?? StackTrace.current);
