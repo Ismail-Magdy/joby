@@ -7,7 +7,7 @@
 // Safe to run again. It asks before creating or changing anything online.
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { createInterface } from "node:readline/promises";
@@ -88,6 +88,12 @@ function setSetting(file, key, value) {
   writeFileSync(file, text.replace(pattern, (_, start) => `${start}${JSON.stringify(value)}`));
 }
 
+/** The real wrangler.jsonc holds this account's ids, so it stays out of Git. The first run copies the example. */
+function ensureConfig(file) {
+  const example = file.replace(/wrangler\.jsonc$/, "wrangler.example.jsonc");
+  if (!existsSync(file) && existsSync(example)) copyFileSync(example, file);
+}
+
 function deployedUrl(output, worker) {
   const url = output.match(new RegExp(`https://${worker}\\.[a-z0-9-]+\\.workers\\.dev`))?.[0];
   return url ?? fail(`no workers.dev address for ${worker}. In the Cloudflare dashboard open "Workers & Pages" once to choose your subdomain, then run again`);
@@ -130,6 +136,8 @@ function assertNoSecrets(folder, secrets) {
     }
   }
 }
+
+for (const app of [api, web, admin]) ensureConfig(join(app, "wrangler.jsonc"));
 
 // --- checks before anything online ------------------------------------------
 if (!existsSync(join(api, "node_modules"))) run("npm", ["ci"], { cwd: api });

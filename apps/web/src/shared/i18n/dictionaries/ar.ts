@@ -70,6 +70,7 @@ export const ar: Dictionary = {
     salary: "الراتب",
     requirements: "المتطلبات",
     englishOnly: "الوظيفة دي متاحة بالإنجليزية فقط.",
+    openUntilFilled: "متاحة حتى اكتمال العدد",
     closes: "آخر موعد",
     posted: "نُشرت",
     unavailableTitle: "الوظيفة دي مبقتش متاحة",

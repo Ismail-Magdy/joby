@@ -452,13 +452,37 @@ class _EditorFormState extends State<_EditorForm> {
           helper: l10n.applyUrlHelp,
           key: const Key('applyUrl'),
         ),
-        OutlinedButton.icon(
-          onPressed: _pickDate,
-          icon: const Icon(Icons.event_outlined),
-          label: Text(
-            end == null
-                ? l10n.fieldExpiresAt
-                : l10n.closesOn(material.formatMediumDate(end)),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const Key('closing-date'),
+                onPressed: _pickDate,
+                icon: const Icon(Icons.event_outlined),
+                label: Text(
+                  end == null
+                      ? l10n.fieldExpiresAt
+                      : l10n.closesOn(material.formatMediumDate(end)),
+                ),
+              ),
+            ),
+            if (end != null)
+              IconButton(
+                key: const Key('clear-closing-date'),
+                tooltip: l10n.clearClosingDate,
+                onPressed: () {
+                  _expiresAt = null;
+                  _changed();
+                },
+                icon: const Icon(Icons.close),
+              ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: JobySpace.xs),
+          child: Text(
+            l10n.closingDateHelp,
+            style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
         if (_error(JobField.expiresAt) case final message?)

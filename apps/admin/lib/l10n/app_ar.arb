@@ -63,7 +63,7 @@
   "fieldDescriptionEn": "الوصف والمتطلبات (إنجليزي)",
   "fieldDescriptionAr": "الوصف والمتطلبات (عربي)",
   "fieldApplyUrl": "رابط التقديم",
-  "fieldExpiresAt": "آخر موعد للتقديم",
+  "fieldExpiresAt": "آخر موعد للتقديم (اختياري)",
   "auditJobCreated": "إنشاء وظيفة",
   "auditJobUpdated": "تعديل وظيفة",
   "auditJobPublished": "نشر وظيفة",
@@ -79,7 +79,7 @@
   "validationRequired": "مطلوب",
   "validationEmail": "اكتب بريد إلكتروني صحيح",
   "validationUrl": "استخدم رابط https:// كامل أو عنوان mailto:",
-  "validationExpiry": "اختار تاريخ من النهارده أو بعده",
+  "validationExpiry": "تاريخ الانتهاء ما ينفعش يكون في الماضي",
   "listSeparator": "، ",
   "fixFields": "من فضلك أكمل: {fields}",
   "newJob": "وظيفة جديدة",
@@ -288,5 +288,8 @@
   "feedbackDeleted": "تم حذف الرسالة",
   "feedbackConfirmDelete": "هتتحذف الرسالة دي ومش هينفع ترجعها. متأكدة؟",
   "feedbackEmptyTitle": "مفيش رسائل هنا",
-  "feedbackEmptyBody": "الشكاوى والاقتراحات اللي بتتبعت من الموقع بتظهر هنا."
+  "feedbackEmptyBody": "الشكاوى والاقتراحات اللي بتتبعت من الموقع بتظهر هنا.",
+  "closingDateHelp": "اختياري: من غيره الوظيفة بتفضل ظاهرة لحد ما تقفليها.",
+  "noClosingDate": "بدون تاريخ انتهاء",
+  "clearClosingDate": "شيل تاريخ الانتهاء"
 }

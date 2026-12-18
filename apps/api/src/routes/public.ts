@@ -23,7 +23,7 @@ const detailColumns = `j.id, j.category_id, j.location_id, j.job_type, j.work_mo
 type CardRow = { id: string; title_en: string; title_ar: string; visibility: "public" | "locked"; company_name: string; logo_key: string | null };
 type DetailRow = {
   id: string; category_id: string; location_id: string | null; job_type: string; work_mode: string; level: string;
-  published_at: string; expires_on: string; description_en: string; description_ar: string;
+  published_at: string; expires_on: string | null; description_en: string; description_ar: string;
   requirements_en: string; requirements_ar: string; salary_text: string; apply_url: string;
 };
 
@@ -69,7 +69,7 @@ async function present(db: D1Database, cards: CardRow[]) {
 const oneOf = <T extends string>(value: string | undefined, allowed: readonly T[]) => allowed.find((item) => item === value) ?? "";
 
 /** Listed means published and not past its closing date. */
-const listed = "j.status = 'published' AND j.expires_on >= ?";
+const listed = "j.status = 'published' AND (j.expires_on IS NULL OR j.expires_on >= ?)";
 const from = "FROM jobs j JOIN companies co ON co.id = j.company_id";
 
 export function publicRoutes() {
@@ -122,7 +122,7 @@ export function publicRoutes() {
     // A locked job's closing date is hidden, so it must not affect its position.
     const order =
       query("sort") === "closing"
-        ? "(j.visibility = 'locked'), CASE WHEN j.visibility = 'public' THEN j.expires_on END, j.published_at DESC, j.id"
+        ? "(j.visibility = 'locked'), (j.visibility = 'public' AND j.expires_on IS NULL), CASE WHEN j.visibility = 'public' THEN j.expires_on END, j.published_at DESC, j.id"
         : "j.published_at DESC, j.id";
     const { results } = await c.env.DB.prepare(`SELECT ${cardColumns} ${from} ${clause} ORDER BY ${order} LIMIT ? OFFSET ?`)
       .bind(...values, pageSize, (page - 1) * pageSize)

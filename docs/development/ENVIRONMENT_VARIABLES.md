@@ -14,7 +14,7 @@ browser bundle, the dashboard or the mobile app.
 | `WEB_API_SECRET` | **yes** | `wrangler secret put` | Shared with the website |
 | `INGEST_SECRET` | **yes** | `wrangler secret put` | Shared with the collector |
 | `GEMINI_API_KEY` | only for the dashboard PDF import | `wrangler secret put` | Google AI Studio key. The uploaded PDF is sent to Google. Without it the import answers `import_unavailable` |
-| `GEMINI_MODEL` | no | `wrangler.jsonc` (`gemini-flash-latest`) | Change it if Google refuses the name |
+| `GEMINI_MODEL` | no | `wrangler.jsonc` (`gemini-flash-lite-latest`) | Change it if Google refuses the name |
 
 ## Website (`apps/web/.env.local` locally)
 

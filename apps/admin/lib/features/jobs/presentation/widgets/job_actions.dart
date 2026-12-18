@@ -219,7 +219,9 @@ class JobRow extends StatelessWidget {
                 l10n.closesOn(material.formatMediumDate(end)),
                 color: soon ? JobyColors.warning : null,
                 icon: soon ? Icons.warning_amber_rounded : Icons.event_outlined,
-              ),
+              )
+            else
+              Tag(l10n.noClosingDate, icon: Icons.all_inclusive),
             Tag(
               l10n.jobStats(job.views, job.applyClicks),
               icon: Icons.bar_chart_rounded,

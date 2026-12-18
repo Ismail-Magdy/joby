@@ -15,3 +15,14 @@
 # Files the deploy script sets aside while building.
 *.hold
 deploy-report.log
+
+# Each account has its own ids in wrangler.jsonc. Only wrangler.example.jsonc is committed;
+# `node scripts/deploy.mjs` (or `cp wrangler.example.jsonc wrangler.jsonc`) creates the real one.
+apps/api/wrangler.jsonc
+apps/web/wrangler.jsonc
+apps/admin/wrangler.jsonc
+
+# Files used to move work between computers, and local reports
+*.tar.gz
+_up*
+*.hold

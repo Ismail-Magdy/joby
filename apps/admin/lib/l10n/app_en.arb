@@ -63,7 +63,7 @@
   "fieldDescriptionEn": "Description and requirements (English)",
   "fieldDescriptionAr": "Description and requirements (Arabic)",
   "fieldApplyUrl": "Application link",
-  "fieldExpiresAt": "Closing date",
+  "fieldExpiresAt": "Closing date (optional)",
   "auditJobCreated": "Job created",
   "auditJobUpdated": "Job updated",
   "auditJobPublished": "Job published",
@@ -79,7 +79,7 @@
   "validationRequired": "Required",
   "validationEmail": "Enter a valid email address",
   "validationUrl": "Use a full https:// link or a mailto: address",
-  "validationExpiry": "Choose a closing date from today onwards",
+  "validationExpiry": "The closing date cannot be in the past",
   "listSeparator": ", ",
   "fixFields": "Please complete: {fields}",
   "@fixFields": {
@@ -485,5 +485,8 @@
   "feedbackDeleted": "Feedback deleted",
   "feedbackConfirmDelete": "Delete this message? This cannot be undone.",
   "feedbackEmptyTitle": "No messages here",
-  "feedbackEmptyBody": "Complaints and suggestions sent from the website appear here."
+  "feedbackEmptyBody": "Complaints and suggestions sent from the website appear here.",
+  "closingDateHelp": "Optional: without one, the job stays listed until you close it.",
+  "noClosingDate": "No closing date",
+  "clearClosingDate": "Remove closing date"
 }

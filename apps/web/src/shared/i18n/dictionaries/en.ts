@@ -69,6 +69,7 @@ export const en = {
     requirements: "Requirements",
     englishOnly: "This job is available in English only.",
     closes: "Closes",
+    openUntilFilled: "Open until filled",
     posted: "Posted",
     unavailableTitle: "This job is no longer available",
     unavailableBody: "It may have been filled or has passed its closing date.",

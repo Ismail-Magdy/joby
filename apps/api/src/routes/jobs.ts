@@ -69,7 +69,8 @@ export function publishProblems(job: JobInput): string[] {
   if (!job.categoryId) problems.push("category");
   if (!job.descriptionEn) problems.push("description");
   if (!job.applyUrl) problems.push("applyUrl");
-  if (!job.expiresOn || job.expiresOn < today()) problems.push("expiresAt");
+  // A closing date is optional. A job without one stays listed until it is closed by hand.
+  if (job.expiresOn && job.expiresOn < today()) problems.push("expiresAt");
   return problems;
 }
 
@@ -189,7 +190,7 @@ export function jobRoutes() {
     // A live job stays complete, although its closing date may have passed.
     let problems: string[] = [];
     if (republish) problems = publishProblems(job);
-    else if (current.status === "published") problems = publishProblems(job).filter((field) => field !== "expiresAt" || !job.expiresOn);
+    else if (current.status === "published") problems = publishProblems(job).filter((field) => field !== "expiresAt");
     if (problems.length) throw incomplete(problems);
     await assertLogoExists(c.env.LOGOS, job);
     const db = c.env.DB;

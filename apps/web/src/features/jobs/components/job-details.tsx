@@ -94,7 +94,7 @@ export function JobDetailsView({ job, locale, dictionary }: { job: PublicJob; lo
         {job.category && <div><dt>{t.category}</dt><dd>{job.category[locale]}</dd></div>}
         {job.salary && <div><dt>{t.salary}</dt><dd dir="auto">{job.salary}</dd></div>}
         <div><dt>{t.posted}</dt><dd>{formatDate(job.publishedAt, locale)}</dd></div>
-        <div><dt>{t.closes}</dt><dd>{formatDate(job.expiresAt, locale)}</dd></div>
+        <div><dt>{t.closes}</dt><dd>{job.expiresAt ? formatDate(job.expiresAt, locale) : t.openUntilFilled}</dd></div>
       </dl>
       {locale === "ar" && !useArabic && <p className="note"><Icon name="info" />{t.englishOnly}</p>}
       <div className="rich-text" {...language}>

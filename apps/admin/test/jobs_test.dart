@@ -21,9 +21,63 @@ void main() {
 
   test('publishing needs everything visitors see', () {
     // The location is the one optional field.
+    // The location and the closing date are optional.
     expect(
       publishProblems(empty, today),
-      JobField.values.toSet().difference({JobField.location}),
+      JobField.values.toSet().difference({
+        JobField.location,
+        JobField.expiresAt,
+      }),
+    );
+  });
+
+  test('a closing date, when set, cannot be in the past', () {
+    final complete = Job(
+      id: '',
+      createdAt: testNow,
+      updatedAt: testNow,
+      titleEn: 'Designer',
+      companyName: 'Nileview',
+      categoryId: 'design',
+      descriptionEn: 'Role',
+      applyUrl: 'https://example.com/apply',
+    );
+    expect(publishProblems(complete, today), isEmpty);
+    expect(
+      publishProblems(
+        complete.copyWith(expiresAt: today.subtract(const Duration(days: 1))),
+        today,
+      ),
+      {JobField.expiresAt},
+    );
+    expect(
+      publishProblems(
+        complete.copyWith(expiresAt: today.add(const Duration(days: 3))),
+        today,
+      ),
+      isEmpty,
+    );
+  });
+
+  test('a job without a closing date can be published and never expires', () async {
+    final repository = MockJobsRepository(testBackend());
+    final published = await repository.publish(
+      Job(
+        id: '',
+        createdAt: testNow,
+        updatedAt: testNow,
+        titleEn: 'Open ended',
+        companyName: 'Nileview',
+        categoryId: 'design',
+        descriptionEn: 'Role',
+        applyUrl: 'https://example.com/apply',
+      ),
+    );
+    expect(published.status, JobStatus.published);
+    expect(published.expiresAt, isNull);
+    expect(
+      published.statusOn(today.add(const Duration(days: 4000))),
+      JobStatus.published,
     );
   });
 

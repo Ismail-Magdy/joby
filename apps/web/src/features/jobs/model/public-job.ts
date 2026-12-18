@@ -19,7 +19,7 @@ export type ApiJob = {
       workMode: WorkMode;
       level: ExperienceLevel;
       publishedAt: string;
-      expiresOn: string;
+      expiresOn: string | null;
       descriptionEn: string;
       descriptionAr: string;
       requirementsEn: string;
@@ -63,7 +63,7 @@ export function fromApi(job: ApiJob, reference: Reference): PublicJob {
     workMode: job.workMode,
     level: job.level,
     publishedAt: job.publishedAt,
-    expiresAt: job.expiresOn,
+    expiresAt: job.expiresOn ?? null,
     salary: job.salaryText,
     applyUrl: safeApplyUrl(job.applyUrl),
     description: rich(job.descriptionEn, job.descriptionAr),

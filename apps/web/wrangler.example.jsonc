@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "joby-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  // `global_fetch_strictly_public` lets this Worker call the API Worker over
+  // its public address.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  // Set before the first deployment. WEB_API_SECRET is a secret:
+  //   npx wrangler secret put WEB_API_SECRET
+  "vars": { "SITE_URL": "", "API_URL": "", "GOOGLE_PLAY_URL": "" }
+}

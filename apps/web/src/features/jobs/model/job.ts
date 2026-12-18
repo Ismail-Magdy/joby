@@ -36,7 +36,8 @@ export type JobDetails = {
   level: ExperienceLevel;
   /** ISO dates, `YYYY-MM-DD`. */
   publishedAt: string;
-  expiresAt: string;
+  /** `null` when the job has no closing date: it stays open until it is closed. */
+  expiresAt: string | null;
   /** Free text, empty when not stated. */
   salary: string;
   /** `null` when the stored address is not safe to open. */

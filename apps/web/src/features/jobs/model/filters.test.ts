@@ -53,3 +53,10 @@ test("Arabic falls back to English", () => {
   assert.deepEqual(textIn({ en: "Designer" }, "ar"), { value: "Designer", lang: "en" });
   assert.deepEqual(textIn({ en: "Designer", ar: "مصمم" }, "ar"), { value: "مصمم", lang: "ar" });
 });
+
+test("a job without a closing date maps to null, a dated one keeps its date", () => {
+  const open = fromApi({ ...job, expiresOn: null } as ApiJob, reference);
+  const dated = fromApi(job, reference);
+  assert.equal(open.visibility === "public" && open.expiresAt, null);
+  assert.equal(dated.visibility === "public" && dated.expiresAt, "2027-01-01");
+});

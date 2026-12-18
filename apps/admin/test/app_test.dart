@@ -8,6 +8,8 @@ import 'package:joby_admin/core/di/injector.dart';
 import 'package:joby_admin/core/widgets/common.dart';
 import 'package:joby_admin/core/storage/key_value_store.dart';
 import 'package:joby_admin/features/authentication/presentation/auth_cubit.dart';
+import 'package:joby_admin/features/jobs/domain/job.dart';
+import 'package:joby_admin/features/jobs/domain/jobs_repository.dart';
 import 'package:joby_admin/features/jobs/domain/pdf_import.dart';
 import 'package:joby_design_system/joby_design_system.dart';
 
@@ -222,5 +224,32 @@ void main() {
     await tester.tap(find.text('Delete').last);
     await tester.pumpAndSettle();
     expect(find.text('Please add a filter for remote jobs.'), findsNothing);
+  });
+
+  testWidgets('a job without a closing date says so in the list', (
+    tester,
+  ) async {
+    useWidth(tester, 1200);
+    await tester.pumpWidget(const AdminApp());
+    await tester.pumpAndSettle();
+    await signIn(tester);
+    await getIt<JobsRepository>().publish(
+      Job(
+        id: '',
+        createdAt: DateTime(2026, 12, 1),
+        updatedAt: DateTime(2026, 12, 1),
+        titleEn: 'Open ended role',
+        companyName: 'Nileview',
+        categoryId: 'design',
+        descriptionEn: 'Role',
+        applyUrl: 'https://example.com/apply',
+      ),
+    );
+    await tester.tap(find.byIcon(Icons.work_outline_rounded).first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('jobSearch')), 'open ended');
+    await tester.pumpAndSettle();
+    expect(find.text('Open ended role'), findsOneWidget);
+    expect(find.text('No closing date'), findsOneWidget);
   });
 }

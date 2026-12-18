@@ -25,8 +25,8 @@ export function insightRoutes() {
     const jobs = await db
       .prepare(
         `SELECT COUNT(*) AS total,
-          COALESCE(SUM(status = 'published' AND expires_on >= ?1), 0) AS published,
-          COALESCE(SUM(status = 'published' AND expires_on >= ?1 AND visibility = 'locked'), 0) AS locked,
+          COALESCE(SUM(status = 'published' AND (expires_on IS NULL OR expires_on >= ?1)), 0) AS published,
+          COALESCE(SUM(status = 'published' AND (expires_on IS NULL OR expires_on >= ?1) AND visibility = 'locked'), 0) AS locked,
           COALESCE(SUM(status = 'published' AND expires_on < ?1), 0) AS expired,
           COALESCE(SUM(status = 'draft'), 0) AS drafts,
           COALESCE(SUM(status = 'archived'), 0) AS archived

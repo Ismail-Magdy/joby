@@ -42,7 +42,7 @@ export function JobCard({ job, href, locale, dictionary }: Props) {
                 <span className="tag">{dictionary.modes[job.workMode]}</span>
                 <span className="tag">{dictionary.levels[job.level]}</span>
                 <span className="tag tag--plain">
-                  {t.closes} {formatDate(job.expiresAt, locale)}
+                  {job.expiresAt ? `${t.closes} ${formatDate(job.expiresAt, locale)}` : t.openUntilFilled}
                 </span>
               </span>
             </>

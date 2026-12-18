@@ -27,7 +27,7 @@ test("a draft needs only a title and is invisible to visitors", async () => {
   assert.equal((await h.call("GET", `/v1/public/jobs/${draft.id}`)).status, 404);
   const published = await act(draft.id, "publish");
   assert.equal(published.status, 422);
-  assert.deepEqual(published.json.fields.sort(), ["applyUrl", "category", "company", "description", "expiresAt"]);
+  assert.deepEqual(published.json.fields.sort(), ["applyUrl", "category", "company", "description"]);
   assert.equal((await h.call("DELETE", `/v1/admin/jobs/${draft.id}`, { token })).status, 204);
 });
 
@@ -195,4 +195,21 @@ test("every change is in an append-only activity log", async () => {
   assert.equal(entries[0].actor, "Owner");
   await assert.rejects(h.env.DB.prepare("DELETE FROM audit_log").run(), /append_only/);
   await assert.rejects(h.env.DB.prepare("UPDATE audit_log SET actor_name = 'x'").run(), /append_only/);
+});
+
+test("a closing date is optional: such a job stays listed until it is closed", async () => {
+  const job = await create({ titleEn: "No closing date", expiresOn: null });
+  assert.equal(job.status, "published");
+  assert.equal(job.expiresOn, null);
+  assert.ok((await titles()).includes("No closing date"));
+  assert.equal((await h.call("GET", `/v1/public/jobs/${job.id}`)).json.job.expiresOn, null);
+  const first = await search("?sort=closing");
+  const all: string[] = [];
+  for (let page = 1; page <= first.pageCount; page++) all.push(...(await titles(`?sort=closing&page=${page}`)));
+  const at = all.indexOf("No closing date");
+  for (const dated of all.filter((title) => title.startsWith("Paged"))) {
+    assert.ok(all.indexOf(dated) < at, "jobs without a date come after dated ones");
+  }
+  assert.equal((await act(job.id, "close")).json.job.status, "expired");
+  assert.ok(!(await titles()).includes("No closing date"));
 });

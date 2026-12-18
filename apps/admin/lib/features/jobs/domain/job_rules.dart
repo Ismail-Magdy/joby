@@ -41,7 +41,8 @@ Set<JobField> publishProblems(Job job, DateTime today) {
     if (job.categoryId == null) JobField.category,
     if (job.descriptionEn.trim().isEmpty) JobField.description,
     if (!isValidApplyUrl(job.applyUrl)) JobField.applyUrl,
-    if (end == null || end.isBefore(today)) JobField.expiresAt,
+    // The closing date is optional; one that is set must not be in the past.
+    if (end != null && end.isBefore(today)) JobField.expiresAt,
   };
 }
 
