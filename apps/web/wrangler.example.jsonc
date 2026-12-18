@@ -10,5 +10,5 @@
   "observability": { "enabled": true },
   // Set before the first deployment. WEB_API_SECRET is a secret:
   //   npx wrangler secret put WEB_API_SECRET
-  "vars": { "SITE_URL": "", "API_URL": "", "GOOGLE_PLAY_URL": "" }
+  "vars": { "SITE_URL": "", "API_URL": "", "GOOGLE_PLAY_URL": "", "APK_URL": "" }
 }

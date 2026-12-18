@@ -320,3 +320,9 @@ dialog:focus, dialog:focus-visible { outline: none; }
   .chip, .filters-toggle, .sort .input, .nav-link { min-height: 44px; }
   .site-footer__feedback { min-height: 44px; }
 }
+
+/* Direct Android download while the app is not in a store */
+.apk { display: grid; gap: var(--space-lg); justify-items: center; width: min(520px, 100%); margin-inline: auto; }
+.apk .button { display: inline-flex; align-items: center; gap: var(--space-xs); }
+.apk .icon { width: 20px; height: 20px; }
+.apk__steps { display: grid; gap: var(--space-sm); width: 100%; padding-inline-start: var(--space-xxl); color: var(--color-text-secondary); text-align: start; }

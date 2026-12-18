@@ -105,6 +105,13 @@ export const en = {
     benefits: ["A profile with your CV and links", "Daily games and rewards", "Get discovered by companies"],
     cta: "Get it on Google Play",
     comingSoon: "The Google Play link is coming soon.",
+    apkCta: "Download for Android (APK)",
+    apkSteps: [
+      "Download the file. If Google Drive says it cannot scan it for viruses, choose Download anyway.",
+      "Open the file. When your phone asks, allow your browser to install apps.",
+      "Tap Install. If Play Protect warns about an unknown app, choose Install anyway.",
+    ],
+    apkNote: "This is a direct download, not from Google Play. Updates are installed by downloading the new file.",
     androidOnly: "Available for Android. You can browse jobs on this site from any device.",
   },
   errors: {

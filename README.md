@@ -22,6 +22,41 @@ Copyright © 2026 Menna Elwan. All rights reserved.
 | [`apps/mobile`](apps/mobile/README.md) | The existing Flutter app for job seekers and companies, with its own backend. Untouched by the web platform |
 | [`packages/`](docs/design/DESIGN_SYSTEM.md) | Design tokens and the shared Flutter design package |
 
+## How it fits together
+
+```mermaid
+flowchart LR
+  V([Visitor]) --> W["Website<br/>Next.js"]
+  A([Administrator]) --> D["Dashboard<br/>Flutter Web"]
+  W -->|public API| API["API<br/>Cloudflare Worker"]
+  D -->|administrator API<br/>Google sign-in| API
+  C["Collector<br/>local script"] -->|suggestions only<br/>own secret| API
+  API --> DB[("D1 database")]
+  API --> KV[("KV: company logos")]
+  API -.->|optional: read PDF or text| G["Gemini<br/>free tier"]
+  M["Mobile app<br/>own backend"] -.- X(("no connection"))
+  X -.- API
+```
+
+The mobile app and its backend are never touched by the web platform.
+
+### How a job goes live
+
+```mermaid
+flowchart LR
+  S1["Collector feed"] --> R
+  S2["PDF / text import"] --> R
+  S3["Written by hand"] --> DR
+  R["Review queue<br/>(pending suggestion)"] -->|administrator approves| DR["Draft"]
+  DR -->|administrator publishes| P["Published<br/>public or locked"]
+  P -->|closing date passes<br/>or administrator closes| E["Expired"]
+  P --> AR["Archived"]
+  E -->|renew| P
+```
+
+Nothing reaches visitors without an administrator's decision. A locked job shows
+only its card: its details are never sent to the browser.
+
 ## Features
 
 - **Nothing is published by itself.** Suggestions from the collector or from an imported

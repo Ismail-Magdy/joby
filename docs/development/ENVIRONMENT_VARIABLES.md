@@ -24,6 +24,7 @@ browser bundle, the dashboard or the mobile app.
 | `SITE_URL` | no | Public address of the site, used in share links |
 | `WEB_API_SECRET` | **yes** | Same as the API's |
 | `GOOGLE_PLAY_URL` | no | Empty shows "coming soon" |
+| `APK_URL` | no | A Google Drive share link to the Android APK ("Anyone with the link"). Shows a download button and install steps on `/download`. Set it with `deploy.mjs --apk-url <link>` |
 
 None is prefixed `NEXT_PUBLIC_`: all are read on the server. In production set
 `SITE_URL`, `API_URL`, `GOOGLE_PLAY_URL` in `apps/web/wrangler.jsonc` and also

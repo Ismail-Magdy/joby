@@ -2,7 +2,7 @@
 // own computer. No token is stored in the project: it uses `wrangler login`.
 //
 //   cd apps/api && npx wrangler login        (once)
-//   node scripts/deploy.mjs --email you@gmail.com --name "Your Name" [--google-client-id <id>]
+//   node scripts/deploy.mjs --email you@gmail.com --name "Your Name" [--google-client-id <id>] [--apk-url <Google Drive link>]
 //
 // Safe to run again. It asks before creating or changing anything online.
 import { spawnSync } from "node:child_process";
@@ -36,6 +36,7 @@ const option = (name) => (args.includes(name) ? (args[args.indexOf(name) + 1] ??
 const email = option("--email").toLowerCase();
 const name = option("--name");
 const clientId = option("--google-client-id");
+const apkUrl = option("--apk-url");
 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !name || name.startsWith("--")) fail('usage: node scripts/deploy.mjs --email you@gmail.com --name "Your Name" [--google-client-id <id>]');
 if (clientId && !/^[\w-]+\.apps\.googleusercontent\.com$/.test(clientId)) fail("that is not a Google OAuth client id");
 
@@ -198,6 +199,12 @@ note(`API deployed: ${apiUrl}`);
 const webConfig = join(web, "wrangler.jsonc");
 setSetting(webConfig, "SITE_URL", siteUrl);
 setSetting(webConfig, "API_URL", apiUrl);
+if (args.includes("--apk-url")) {
+  if (!/^https:\/\/(drive|docs)\.google\.com\//.test(apkUrl) && apkUrl !== "") fail("--apk-url must be a https://drive.google.com/ link (or empty to remove it)");
+  const text = readFileSync(webConfig, "utf8");
+  if (!text.includes('"APK_URL"')) writeFileSync(webConfig, text.replace('"GOOGLE_PLAY_URL": ""', '"GOOGLE_PLAY_URL": "", "APK_URL": ""'));
+  setSetting(webConfig, "APK_URL", apkUrl);
+}
 const secrets = localSecrets();
 // The website is built from a copy on the computer's own disk: external drives
 // add "._*" files while Next.js builds, which stops OpenNext. The copy leaves out
