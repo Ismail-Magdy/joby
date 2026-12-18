@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joby_admin/app.dart';
+import 'package:joby_admin/core/config/app_config.dart';
 import 'package:joby_admin/core/di/injector.dart';
 import 'package:joby_admin/core/widgets/common.dart';
 import 'package:joby_admin/core/storage/key_value_store.dart';
@@ -147,11 +148,10 @@ void main() {
     await tester.tap(find.byKey(const Key('import-pdf')));
     await tester.pumpAndSettle();
     expect(find.textContaining('2 new for review'), findsOneWidget);
-    // The selected job is also shown in the preview, so look at the list cards.
-    final firstCard = find.widgetWithText(SoftCard, 'Imported First');
-    final secondCard = find.widgetWithText(SoftCard, 'Imported Second');
-    expect(firstCard, findsOneWidget);
-    expect(secondCard, findsOneWidget);
+    // The selected job is also shown in the preview card, which comes after
+    // the list in the tree, so the first match is the one in the list.
+    final firstCard = find.widgetWithText(SoftCard, 'Imported First').first;
+    final secondCard = find.widgetWithText(SoftCard, 'Imported Second').first;
     final first = tester.getTopLeft(firstCard).dy;
     final second = tester.getTopLeft(secondCard).dy;
     expect(first, lessThan(second));
@@ -176,5 +176,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('This file is not a PDF.'), findsOneWidget);
     expect(find.text('Imported First'), findsNothing);
+  });
+
+  testWidgets('shows the version of the deployment', (tester) async {
+    useWidth(tester, 1200);
+    await getIt.reset();
+    configureDependencies(
+      const AppConfig(devSignIn: true, version: '1.2.3+20261218.1245'),
+      data: registerFakeData,
+    );
+    await tester.pumpWidget(const AdminApp());
+    await tester.pumpAndSettle();
+    expect(find.text('v1.2.3 · 20261218.1245'), findsOneWidget);
+    await signIn(tester);
+    expect(find.text('v1.2.3'), findsOneWidget);
+    expect(find.text('20261218.1245'), findsOneWidget);
   });
 }

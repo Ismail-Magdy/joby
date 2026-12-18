@@ -57,6 +57,9 @@ export default async function LocaleLayout({ children, params }: Props) {
           <div className="container">
             <strong>{dictionary.footer.rights}</strong>
             <span>{dictionary.footer.tagline}</span>
+            <small className="build-version" dir="ltr">
+              v{process.env.NEXT_PUBLIC_APP_VERSION ?? "dev"}
+            </small>
           </div>
         </footer>
       </body>

@@ -39,6 +39,16 @@ const clientId = option("--google-client-id");
 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !name || name.startsWith("--")) fail('usage: node scripts/deploy.mjs --email you@gmail.com --name "Your Name" [--google-client-id <id>]');
 if (clientId && !/^[\w-]+\.apps\.googleusercontent\.com$/.test(clientId)) fail("that is not a Google OAuth client id");
 
+// One version for the website and the dashboard: the number in the VERSION file
+// (changed by hand for a release) plus the time of this deployment, so every
+// deployment shows a new value. The time is the computer's own, as numbers.
+const stamp = new Date();
+const two = (value) => String(value).padStart(2, "0");
+const baseVersion = readFileSync(join(root, "VERSION"), "utf8").trim();
+if (!/^\d+\.\d+\.\d+$/.test(baseVersion)) fail("VERSION must look like 1.0.0");
+const appVersion = `${baseVersion}+${stamp.getFullYear()}${two(stamp.getMonth() + 1)}${two(stamp.getDate())}.${two(stamp.getHours())}${two(stamp.getMinutes())}`;
+note(`Version: ${appVersion}`);
+
 /** Runs a command. With `capture`, the output is returned as well as shown. */
 // FLUTTER="fvm flutter" (or a full path) picks which Flutter to use, like verify.sh.
 const flutter = (process.env.FLUTTER || "flutter").trim().split(/\s+/);
@@ -188,7 +198,7 @@ const buildDir = mkdtempSync(join(tmpdir(), "joby-web-"));
 const skipped = new Set(["node_modules", ".next", ".open-next", ".wrangler", ...envFiles, ...envFiles.map((file) => `${file}.hold`)]);
 cpSync(web, buildDir, { recursive: true, filter: (source) => !skipped.has(basename(source)) && !basename(source).startsWith("._") });
 run("npm", ["ci"], { cwd: buildDir });
-run("npm", ["run", "cf:build"], { cwd: buildDir, env: { SITE_URL: siteUrl, API_URL: apiUrl } });
+run("npm", ["run", "cf:build"], { cwd: buildDir, env: { SITE_URL: siteUrl, API_URL: apiUrl, NEXT_PUBLIC_APP_VERSION: appVersion } });
 assertNoSecrets(join(buildDir, ".open-next"), secrets);
 note("Website build: passed, no local settings or secrets in it");
 const webOutput = run("npx", ["opennextjs-cloudflare", "deploy"], { cwd: buildDir, capture: true });
@@ -205,7 +215,7 @@ if (!has("joby-api") || !has("joby-web")) {
 note("Website to API secret: set");
 
 // --- dashboard ---------------------------------------------------------------
-writeFileSync(join(admin, "env/production.json"), `${JSON.stringify({ API_URL: apiUrl, GOOGLE_CLIENT_ID: clientId }, null, 2)}\n`);
+writeFileSync(join(admin, "env/production.json"), `${JSON.stringify({ API_URL: apiUrl, GOOGLE_CLIENT_ID: clientId, APP_VERSION: appVersion }, null, 2)}\n`);
 rmSync(join(admin, "build/web"), { recursive: true, force: true });
 flutterRun(["build", "web", "--release", "--no-web-resources-cdn", "--dart-define-from-file=env/production.json"], { cwd: admin });
 run("node", ["scripts/admin-headers.mjs"]);

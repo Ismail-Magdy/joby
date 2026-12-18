@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:joby_design_system/joby_design_system.dart';
 
+import '../../../core/config/app_config.dart';
+import '../../../core/di/injector.dart';
 import '../../../core/localization/locale_cubit.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../l10n/app_localizations.dart';
@@ -93,6 +95,8 @@ class AdminShell extends StatelessWidget {
                 title: Text(l10n.signOut),
                 onTap: () => Navigator.of(context).pop('signOut'),
               ),
+              const _VersionLabel(onDark: false),
+              const SizedBox(height: JobySpace.sm),
             ],
           ),
         ),
@@ -136,6 +140,7 @@ class AdminShell extends StatelessWidget {
                       onPressed: () => _signOut(context),
                       icon: const Icon(Icons.logout),
                     ),
+                    const _VersionLabel(onDark: true),
                     const SizedBox(height: JobySpace.md),
                   ],
                 ),
@@ -188,6 +193,40 @@ class AdminShell extends StatelessWidget {
                   ? _more(context)
                   : _go(context, AdminSection.values[index]),
             ),
+    );
+  }
+}
+
+/// The version of this deployment, so it is clear which one is open.
+class _VersionLabel extends StatelessWidget {
+  const _VersionLabel({required this.onDark});
+
+  final bool onDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final config = getIt<AppConfig>();
+    final color = onDark
+        ? JobyColors.onPrimary.withValues(alpha: 0.75)
+        : Theme.of(context).hintColor;
+    final style = Theme.of(context).textTheme.labelSmall?.copyWith(
+      color: color,
+      fontSize: 10,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: JobySpace.xs),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(config.versionName, style: style, textAlign: TextAlign.center),
+          if (config.versionBuild.isNotEmpty)
+            Text(
+              config.versionBuild,
+              style: style,
+              textAlign: TextAlign.center,
+            ),
+        ],
+      ),
     );
   }
 }

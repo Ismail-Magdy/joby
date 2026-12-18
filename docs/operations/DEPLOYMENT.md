@@ -114,3 +114,12 @@ cd apps/api && npx wrangler deploy -c ../admin/wrangler.jsonc
 
 `npx wrangler rollback` (in `apps/api` or `apps/web`) returns to the previous
 version. Migrations are not rolled back by it: back up before applying one.
+
+## Version number
+
+The website footer, the dashboard sign-in page and the dashboard menu show
+`v<VERSION>` and the deployment time (for example `v1.0.0` and `20261218.1245`).
+The release number is the `VERSION` file at the repository root: change it by
+hand for a release. The time is added by `scripts/deploy.mjs` on every
+deployment, so each deployment shows a new value. Outside a deployment the
+apps show `dev`.

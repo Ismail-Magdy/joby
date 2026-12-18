@@ -141,6 +141,15 @@ class _SignInScreenState extends State<SignInScreen> {
                         onPressed: context.read<LocaleCubit>().toggle,
                         child: Text(l10n.switchLanguage),
                       ),
+                      Text(
+                        [
+                          getIt<AppConfig>().versionName,
+                          getIt<AppConfig>().versionBuild,
+                        ].where((part) => part.isNotEmpty).join(' · '),
+                        key: const Key('app-version'),
+                        textAlign: TextAlign.center,
+                        style: text.bodySmall,
+                      ),
                     ],
                   ),
                 ),

@@ -9,6 +9,7 @@ class AppConfig extends Equatable {
     this.apiUrl = 'http://localhost:8787',
     this.googleClientId = '',
     this.devSignIn = false,
+    this.version = 'dev',
   });
 
   factory AppConfig.fromEnvironment() {
@@ -20,6 +21,7 @@ class AppConfig extends Equatable {
       apiUrl: apiUrl.replaceAll(RegExp(r'/+$'), ''),
       googleClientId: const String.fromEnvironment('GOOGLE_CLIENT_ID'),
       devSignIn: const bool.fromEnvironment('DEV_SIGN_IN'),
+      version: const String.fromEnvironment('APP_VERSION', defaultValue: 'dev'),
     );
   }
 
@@ -30,9 +32,21 @@ class AppConfig extends Equatable {
   /// this computer in development, so it cannot open a deployed system.
   final bool devSignIn;
 
+  /// `1.0.0+20261218.1245`: the release number and the time of the deployment.
+  /// `dev` outside a deployment. Public, like everything else here.
+  final String version;
+
+  /// The release number, e.g. `v1.0.0`.
+  String get versionName =>
+      version == 'dev' ? 'dev' : 'v${version.split('+').first}';
+
+  /// The deployment time, e.g. `20261218.1245`. Empty outside a deployment.
+  String get versionBuild =>
+      version.contains('+') ? version.split('+').last : '';
+
   /// The public address of an uploaded company logo.
   String logoUrl(String key) => '$apiUrl/v1/public/logos/$key';
 
   @override
-  List<Object?> get props => [apiUrl, googleClientId, devSignIn];
+  List<Object?> get props => [apiUrl, googleClientId, devSignIn, version];
 }

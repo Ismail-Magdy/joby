@@ -200,3 +200,5 @@ body:has(dialog[open]) { overflow: hidden; }
 .banner :focus-visible { outline-color: var(--color-on-primary); }
 
 @media (prefers-reduced-motion: reduce) { .progress, .spinner { animation: none; } }
+
+.site-footer .build-version { margin-inline-start: auto; color: var(--color-text-muted); }
