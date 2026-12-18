@@ -6,9 +6,9 @@ class DevicePdfPicker implements PdfPicker {
   @override
   Future<PickedPdf?> pick() async {
     const type = XTypeGroup(
-      label: 'PDF',
-      extensions: ['pdf'],
-      mimeTypes: ['application/pdf'],
+      label: 'PDF or text',
+      extensions: ['pdf', 'txt', 'md'],
+      mimeTypes: ['application/pdf', 'text/plain', 'text/markdown'],
     );
     final file = await openFile(acceptedTypeGroups: [type]);
     if (file == null) return null;

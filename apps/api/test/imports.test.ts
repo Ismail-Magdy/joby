@@ -84,3 +84,25 @@ test("jobs the model returns beyond the limit are reported, not lost silently", 
   assert.equal(done.status, 200, done.text);
   assert.deepEqual([done.json.found, done.json.created, done.json.leftOut], [30, 25, 5]);
 });
+
+const sendText = (body: string, name = "today.txt", env: object = { GEMINI_API_KEY: "KEY-123" }) =>
+  h.call("POST", `/v1/admin/imports/text?name=${encodeURIComponent(name)}`, { token, raw: body, headers: { "content-type": "text/plain" }, env });
+
+test("a text file is read the same way, and only as text", async () => {
+  seen.length = 0;
+  assert.equal((await sendText("short", "a.txt")).status, 422);
+  assert.equal((await sendText("x".repeat(250_000), "big.txt")).status, 413);
+  assert.equal((await sendText("Flutter developer at Nileview, Cairo. Apply at jobs@nileview.example", "a.txt", {})).status, 503);
+  assert.equal(seen.length, 0);
+
+  answer = reply([job(7), job(8)]);
+  const text = 'Job 1: "Flutter" at Nileview \\ remote.\nJob 2: another one, with quotes "like this" and Arabic وظيفة.';
+  const done = await sendText(text, "today.txt");
+  assert.equal(done.status, 200, done.text);
+  assert.deepEqual([done.json.found, done.json.created], [2, 2]);
+  // The text is inside the request as one safely escaped string.
+  const sent = JSON.parse(seen[0]!.body!);
+  assert.ok(sent.contents[0].parts[0].text.includes(text));
+  const queue = (await h.call("GET", "/v1/admin/candidates", { token })).json.candidates.filter((item: any) => item.sourceName === "Text: today");
+  assert.deepEqual(queue.map((item: any) => item.titleEn), ["Flutter Developer 7", "Flutter Developer 8"]);
+});

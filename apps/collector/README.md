@@ -90,7 +90,7 @@ npm test    # also runs one test against the real API; needs `npm ci` in ../api
 ## Importing from the dashboard
 
 The same import is available in the admin dashboard: **Review → Import jobs
-from a PDF**. The file (up to 3 MB, at most 25 jobs) is read by the API using
+from a file**. The file, a PDF (up to 3 MB) or a text file `.txt`/`.md` (up to 200 KB), with at most 25 jobs, is read by the API using
 the `GEMINI_API_KEY` Worker secret; the jobs arrive in the review queue in the
 order of the PDF and nothing is published. This script remains useful for
 large files and for checking a PDF with `--describe`.

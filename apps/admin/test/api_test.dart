@@ -219,4 +219,45 @@ void main() {
       isNull,
     );
   });
+
+  test('a text file is sent as the text itself, to its own address', () async {
+    final server = Server(
+      (request) => json({
+        'found': 2,
+        'created': 2,
+        'duplicates': 0,
+        'refused': 0,
+        'leftOut': 0,
+        'ids': <Object>[],
+      }),
+    );
+    const text = 'Flutter developer at Nileview, Cairo. وظيفة مطور فلاتر.';
+    final result = await ApiJobsRepository(
+      server.api,
+    ).importPdf(PickedPdf('today.TXT', Uint8List.fromList(utf8.encode(text))));
+    final request = server.requests.single;
+    expect(request.url.path, '/v1/admin/imports/text');
+    expect(request.url.queryParameters['name'], 'today.TXT');
+    expect(request.body, text);
+    expect(result.created, 2);
+  });
+
+  test('checkDocument accepts readable text and refuses the rest', () {
+    PickedPdf text(List<int> bytes, [String name = 'jobs.txt']) =>
+        PickedPdf(name, Uint8List.fromList(bytes));
+    expect(
+      checkDocument(text(utf8.encode('Flutter developer at Nileview, Cairo.'))),
+      isNull,
+    );
+    expect(checkDocument(text(utf8.encode('short'))), PdfProblem.notAPdf);
+    expect(checkDocument(text([0xff, 0xfe, 0xfd])), PdfProblem.notAPdf);
+    expect(
+      checkDocument(text(List.filled(maxTextBytes + 1, 0x61))),
+      PdfProblem.tooLarge,
+    );
+    expect(
+      checkDocument(text([1, 2, 3, 4, 5, 6], 'jobs.pdf')),
+      PdfProblem.notAPdf,
+    );
+  });
 }

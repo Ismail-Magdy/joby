@@ -165,9 +165,11 @@ class ApiJobsRepository implements JobsRepository {
 
   @override
   Future<PdfImportResult> importPdf(PickedPdf pdf) async {
+    // A PDF travels as base64 text; a text file as the text itself.
+    final text = isTextFile(pdf.name);
     final response = await _api.uploadText(
-      '/v1/admin/imports/pdf',
-      base64Encode(pdf.bytes),
+      text ? '/v1/admin/imports/text' : '/v1/admin/imports/pdf',
+      text ? utf8.decode(pdf.bytes) : base64Encode(pdf.bytes),
       query: {'name': pdf.name},
     );
     return PdfImportResult(

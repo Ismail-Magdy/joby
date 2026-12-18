@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:equatable/equatable.dart';
@@ -6,7 +7,28 @@ import 'package:equatable/equatable.dart';
 /// service with a free quota.
 const int maxPdfBytes = 3 * 1024 * 1024;
 
+/// A text file is only wrapped and sent: keep it to about 60 pages.
+const int maxTextBytes = 200 * 1024;
+
 enum PdfProblem { notAPdf, tooLarge }
+
+/// Plain text (`.txt`, `.md`) instead of a PDF.
+bool isTextFile(String name) {
+  final lower = name.toLowerCase();
+  return lower.endsWith('.txt') || lower.endsWith('.md');
+}
+
+/// Checks a chosen file by its content: a PDF, or UTF-8 text.
+PdfProblem? checkDocument(PickedPdf file) {
+  if (!isTextFile(file.name)) return checkPdf(file.bytes);
+  if (file.bytes.length > maxTextBytes) return PdfProblem.tooLarge;
+  try {
+    final text = utf8.decode(file.bytes);
+    return text.trim().length < 30 ? PdfProblem.notAPdf : null;
+  } on FormatException {
+    return PdfProblem.notAPdf;
+  }
+}
 
 /// Checks the content, not the file name.
 PdfProblem? checkPdf(Uint8List bytes) {

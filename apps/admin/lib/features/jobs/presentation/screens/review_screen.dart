@@ -39,7 +39,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final l10n = AppLocalizations.of(context);
     final picked = await getIt<PdfPicker>().pick();
     if (picked == null) return;
-    final problem = checkPdf(picked.bytes);
+    final problem = checkDocument(picked);
     if (problem != null) {
       showMessage(
         messenger,

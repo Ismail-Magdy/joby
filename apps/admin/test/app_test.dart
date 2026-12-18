@@ -174,7 +174,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('import-pdf')));
     await tester.pumpAndSettle();
-    expect(find.text('This file is not a PDF.'), findsOneWidget);
+    expect(find.text('Only PDF or text files (.txt, .md) with readable text are supported.'), findsOneWidget);
     expect(find.text('Imported First'), findsNothing);
   });
 
