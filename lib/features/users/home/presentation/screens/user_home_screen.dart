@@ -294,8 +294,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                                 arguments: user,
                               );
                               if (result == true && mounted) {
-                                () =>
-                                    context.read<UserHomeCubit>().getUserData();
+                                context.read<UserHomeCubit>().getUserData();
                               }
                             },
                     ),

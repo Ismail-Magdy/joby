@@ -236,6 +236,7 @@ class ProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
                     ],
                   ),
                   child: CircleAvatar(
+                    key: ValueKey(avatarUrl),
                     radius: avatarRadius,
                     backgroundColor: Colors.grey.shade100,
                     backgroundImage: avatarUrl != null

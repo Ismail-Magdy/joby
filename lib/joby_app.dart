@@ -1,11 +1,17 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_offline/flutter_offline.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:joby/core/helpers/app_observers.dart';
 import 'package:joby/core/routes/app_router.dart';
+import 'package:joby/core/routes/routes.dart';
 import 'package:joby/core/widgets/offline_mode_widget.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-class JobyApp extends StatelessWidget {
+class JobyApp extends StatefulWidget {
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
+
   const JobyApp({
     super.key,
     required this.appRouter,
@@ -13,6 +19,34 @@ class JobyApp extends StatelessWidget {
   });
   final AppRouter appRouter;
   final String initialRoute;
+
+  @override
+  State<JobyApp> createState() => _JobyAppState();
+}
+
+class _JobyAppState extends State<JobyApp> {
+  StreamSubscription<AuthState>? _authSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _authSub = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+      if (data.event == AuthChangeEvent.passwordRecovery) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          JobyApp.navigatorKey.currentState?.pushNamedAndRemoveUntil(
+            Routes.updatePasswordScreen,
+            (_) => false,
+          );
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,11 +61,12 @@ class JobyApp extends StatelessWidget {
         onTap: () => FocusScope.of(context).unfocus(),
         //
         child: MaterialApp(
+          navigatorKey: JobyApp.navigatorKey,
           //
           theme: ThemeData(useMaterial3: true, fontFamily: "Poppins"),
           //
-          initialRoute: initialRoute,
-          onGenerateRoute: appRouter.generateRoute,
+          initialRoute: widget.initialRoute,
+          onGenerateRoute: widget.appRouter.generateRoute,
           navigatorObservers: [AppRouteObserver()],
           //
           debugShowCheckedModeBanner: false,

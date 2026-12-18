@@ -19,7 +19,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Debug logging
-  AppLogger.info("APP", "App starting...");
+  AppLogger.info("APP", "App starting");
   Bloc.observer = AppBlocObserver();
 
   FlutterError.onError = (details) {

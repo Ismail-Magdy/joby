@@ -22,7 +22,10 @@ class ForgotPasswordRepoImpl implements ForgotPasswordRepo {
         );
       }
 
-      await supabaseClient.auth.resetPasswordForEmail(email);
+      await supabaseClient.auth.resetPasswordForEmail(
+        email,
+        redirectTo: "io.supabase.joby://login-callback",
+      );
 
       return const Right(null);
     } catch (error) {

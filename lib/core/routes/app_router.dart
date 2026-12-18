@@ -5,6 +5,7 @@ import 'package:joby/core/di/dependency_injection.dart';
 import 'package:joby/core/widgets/unknown_route_screen.dart';
 import 'package:joby/features/common/forgot_password/manager/forgot_password_cubit.dart';
 import 'package:joby/features/common/forgot_password/presentation/screens/forgot_password_screen.dart';
+import 'package:joby/features/common/forgot_password/presentation/screens/update_password_screen.dart';
 import 'package:joby/features/common/on_boarding/presentation/screens/on_boarding_screen.dart';
 import 'package:joby/features/common/on_boarding/manager/on_boarding_cubit.dart';
 import 'package:joby/features/common/auth/presentation/screens/auth_screen.dart';
@@ -86,6 +87,13 @@ class AppRouter {
             create: (context) => getIt<ForgotPasswordCubit>(),
             child: const ForgotPasswordScreen(),
           ),
+        );
+
+      /// Update Password Screen (Recovery Deep Link)
+      case Routes.updatePasswordScreen:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const UpdatePasswordScreen(),
         );
 
       /// User Info Screen
