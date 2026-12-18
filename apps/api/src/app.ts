@@ -67,7 +67,7 @@ export function createApp(options: { googleKeys?: JWTVerifyGetKey; gemini?: type
 
   app.onError((error, c) => {
     const known = error instanceof ApiError ? error : fromDatabase(error);
-    if (known) return c.json({ error: known.code, fields: known.fields }, known.status);
+    if (known) return c.json({ error: known.code, fields: known.fields, detail: known.detail }, known.status);
     // Details go to the logs, never to the client.
     const id = crypto.randomUUID();
     console.error(JSON.stringify({ id, path: c.req.path, method: c.req.method, error: error instanceof Error ? error.message : String(error) }));

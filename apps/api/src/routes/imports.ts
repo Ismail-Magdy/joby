@@ -59,15 +59,28 @@ export function importRoutes(request: typeof fetch = (...args) => fetch(...args)
         await new Promise((done) => setTimeout(done, wait));
         response = await send();
       }
-    } catch {
-      throw new ApiError(502, "ai_failed");
+    } catch (error) {
+      // The reason (timeout, network) goes to the logs and to the administrator.
+      const why = error instanceof Error ? `${error.name}: ${error.message}`.slice(0, 160) : "request failed";
+      console.error(JSON.stringify({ import: "gemini_request", why }));
+      throw new ApiError(502, "ai_failed", undefined, why);
     }
     if (response.status === 429) throw new ApiError(429, "ai_quota");
-    if (!response.ok) throw new ApiError(502, "ai_failed");
+    if (!response.ok) {
+      const text = (await response.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 200);
+      console.error(JSON.stringify({ import: "gemini_status", status: response.status, text }));
+      throw new ApiError(502, "ai_failed", undefined, `Gemini ${response.status}: ${text}`);
+    }
 
     const answer = (await response.json().catch(() => null)) as { candidates?: { content?: { parts?: { text?: string }[] } }[] } | null;
     const jobs = readJobs(answer?.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("") ?? "");
-    if (!jobs) throw new ApiError(502, "ai_failed");
+    if (!jobs) {
+      const first = answer?.candidates?.[0] as { finishReason?: string } | undefined;
+      const text = (answer?.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("") ?? "").replace(/\s+/g, " ");
+      const why = `unreadable answer (finish: ${first?.finishReason ?? "none"}, ${text.length} characters, starts: ${text.slice(0, 80)})`;
+      console.error(JSON.stringify({ import: "gemini_answer", why, ends: text.slice(-80) }));
+      throw new ApiError(502, "ai_failed", undefined, why);
+    }
 
     const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", body as Uint8Array<ArrayBuffer>));
     const pdfId = [...digest.subarray(0, 8)].map((byte) => byte.toString(16).padStart(2, "0")).join("");

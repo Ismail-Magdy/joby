@@ -5,12 +5,15 @@ export class ApiError extends Error {
   readonly status: ContentfulStatusCode;
   readonly code: string;
   readonly fields: string[] | undefined;
+  /** A short, safe hint for the administrator. Never a secret. */
+  readonly detail: string | undefined;
 
-  constructor(status: ContentfulStatusCode, code: string, fields?: string[]) {
+  constructor(status: ContentfulStatusCode, code: string, fields?: string[], detail?: string) {
     super(code);
     this.status = status;
     this.code = code;
     this.fields = fields;
+    this.detail = detail;
   }
 }
 
