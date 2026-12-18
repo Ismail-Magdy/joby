@@ -18,7 +18,7 @@
     // Public OAuth client id of the admin dashboard. Not a secret.
     "GOOGLE_CLIENT_ID": "149747745627-aupp02h0mklh9rh8ehf4iuff8psn4ohn.apps.googleusercontent.com",
     // Model used to read PDFs of job ads. The key is a secret: GEMINI_API_KEY.
-    "GEMINI_MODEL": "gemini-flash-latest"
+    "GEMINI_MODEL": "gemini-flash-lite-latest"
   }
   // Secrets (`wrangler secret put`): WEB_API_SECRET, INGEST_SECRET.
 }
