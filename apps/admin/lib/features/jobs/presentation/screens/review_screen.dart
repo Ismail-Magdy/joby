@@ -72,7 +72,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
         isError: result.found == 0,
       );
     } on AppFailure catch (error) {
-      showMessage(messenger, l10n.failure(error.code), isError: true);
+      final hint = error.detail;
+      showMessage(
+        messenger,
+        hint == null ? l10n.failure(error.code) : '${l10n.failure(error.code)} ($hint)',
+        isError: true,
+      );
     } finally {
       if (mounted) setState(() => _importing = false);
     }

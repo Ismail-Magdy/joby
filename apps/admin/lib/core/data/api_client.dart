@@ -107,7 +107,8 @@ class ApiClient {
       await clearToken();
       onSessionExpired?.call();
     }
-    throw AppFailure(code);
+    final detail = data['detail'];
+    throw AppFailure(code, detail is String && detail.isNotEmpty ? detail : null);
   }
 
   static Map<String, dynamic> _decode(http.Response response) {

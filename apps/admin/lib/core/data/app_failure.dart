@@ -25,9 +25,12 @@ enum FailureCode {
 }
 
 class AppFailure implements Exception {
-  const AppFailure(this.code);
+  const AppFailure(this.code, [this.detail]);
 
   final FailureCode code;
+
+  /// A short hint from the server, for the administrator. Never a secret.
+  final String? detail;
 
   @override
   String toString() => 'AppFailure(${code.name})';
