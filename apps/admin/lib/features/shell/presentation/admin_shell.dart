@@ -17,7 +17,8 @@ enum AdminSection {
   admins(AppRoutes.admins, Icons.group_outlined),
   analytics(AppRoutes.analytics, Icons.bar_chart_rounded),
   audit(AppRoutes.audit, Icons.history_rounded),
-  sources(AppRoutes.sources, Icons.rss_feed_rounded);
+  sources(AppRoutes.sources, Icons.rss_feed_rounded),
+  feedback(AppRoutes.feedback, Icons.forum_outlined);
 
   const AdminSection(this.route, this.icon);
 
@@ -33,6 +34,7 @@ enum AdminSection {
     AdminSection.analytics => l10n.navAnalytics,
     AdminSection.audit => l10n.navAudit,
     AdminSection.sources => l10n.navSources,
+    AdminSection.feedback => l10n.navFeedback,
   };
 }
 

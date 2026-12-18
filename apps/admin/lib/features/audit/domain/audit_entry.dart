@@ -19,6 +19,8 @@ enum AuditAction {
   jobUnpublished,
   sourceSaved,
   sourceDeleted,
+  feedbackUpdated,
+  feedbackDeleted,
   pdfImported,
 }
 

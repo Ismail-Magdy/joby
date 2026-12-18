@@ -12,6 +12,7 @@ import { importRoutes } from "./routes/imports.ts";
 import { ingestRoutes } from "./routes/ingest.ts";
 import { insightRoutes } from "./routes/insights.ts";
 import { jobRoutes } from "./routes/jobs.ts";
+import { feedbackRoutes } from "./routes/feedback.ts";
 import { logoRoutes } from "./routes/logos.ts";
 import { publicRoutes } from "./routes/public.ts";
 import { sourceRoutes } from "./routes/sources.ts";
@@ -60,6 +61,7 @@ export function createApp(options: { googleKeys?: JWTVerifyGetKey; gemini?: type
   admin.route("/logos", logoRoutes());
   admin.route("/sources", sourceRoutes());
   admin.route("/imports", importRoutes(options.gemini));
+  admin.route("/feedback", feedbackRoutes());
   admin.route("/", insightRoutes());
   app.route("/v1/admin", admin);
 

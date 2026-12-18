@@ -271,5 +271,22 @@
   "importTooLarge": "الملف كبير. الـ PDF لحد ٣ ميجا والنصي لحد ٢٠٠ كيلو، قسّميه لأجزاء.",
   "importNoJobs": "ملقتش إعلانات وظايف في الملف ده.",
   "importDone": "{created} جديدة للمراجعة، {duplicates} معروفة قبل كده، {refused} اتخطّت.",
-  "importLeftOut": "{count} وظيفة زيادة اتساب برّه. ارفعي الملف تاني بعد ما تقرري في دول."
+  "importLeftOut": "{count} وظيفة زيادة اتساب برّه. ارفعي الملف تاني بعد ما تقرري في دول.",
+  "navFeedback": "الشكاوى والاقتراحات",
+  "auditFeedbackUpdated": "تحديث رسالة",
+  "auditFeedbackDeleted": "حذف رسالة",
+  "feedbackAll": "الكل",
+  "feedbackNew": "جديدة",
+  "feedbackRead": "مقروءة",
+  "feedbackResolved": "تم الحل",
+  "feedbackComplaint": "شكوى",
+  "feedbackSuggestion": "اقتراح",
+  "feedbackOther": "أخرى",
+  "feedbackMarkRead": "تعليم كمقروءة",
+  "feedbackMarkResolved": "تعليم كتم الحل",
+  "feedbackUpdated": "تم تحديث الرسالة",
+  "feedbackDeleted": "تم حذف الرسالة",
+  "feedbackConfirmDelete": "هتتحذف الرسالة دي ومش هينفع ترجعها. متأكدة؟",
+  "feedbackEmptyTitle": "مفيش رسائل هنا",
+  "feedbackEmptyBody": "الشكاوى والاقتراحات اللي بتتبعت من الموقع بتظهر هنا."
 }

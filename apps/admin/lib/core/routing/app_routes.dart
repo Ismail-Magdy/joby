@@ -9,6 +9,7 @@ abstract final class AppRoutes {
   static const String analytics = '/analytics';
   static const String audit = '/audit';
   static const String sources = '/sources';
+  static const String feedback = '/feedback';
 
   static const String editPrefix = '/jobs/edit/';
 

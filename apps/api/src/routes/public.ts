@@ -5,6 +5,7 @@ import type { AppContext } from "../env.ts";
 import { ApiError, invalid, notFound } from "../lib/errors.ts";
 import { clientAddress, fromWebsite, limit, softLimit } from "../lib/limits.ts";
 import { likePattern } from "../lib/text.ts";
+import { saveFeedback } from "./feedback.ts";
 import { today } from "../lib/time.ts";
 import { jobTypes, levels, logoKey, parseBody, workModes } from "../lib/validate.ts";
 
@@ -167,6 +168,8 @@ export function publicRoutes() {
       .run();
     return c.body(null, 204);
   });
+
+  routes.post("/feedback", async (c) => saveFeedback(c, await clientAddress(c)));
 
   routes.all("*", () => {
     throw new ApiError(404, "not_found");

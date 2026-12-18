@@ -192,4 +192,35 @@ void main() {
     expect(find.text('v1.2.3'), findsOneWidget);
     expect(find.text('20261218.1245'), findsOneWidget);
   });
+
+  testWidgets('lists feedback, marks it and deletes it', (tester) async {
+    useWidth(tester, 1200);
+    await tester.pumpWidget(const AdminApp());
+    await tester.pumpAndSettle();
+    await signIn(tester);
+    await tester.tap(find.byIcon(Icons.forum_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.text('The search page is slow on my phone.'), findsOneWidget);
+    expect(find.text('Please add a filter for remote jobs.'), findsOneWidget);
+    expect(find.text('New (1)'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('filter-read')));
+    await tester.pumpAndSettle();
+    expect(find.text('The search page is slow on my phone.'), findsNothing);
+    expect(find.text('Please add a filter for remote jobs.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('filter-all')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('mark-resolved-f1')));
+    await tester.pumpAndSettle();
+    expect(find.text('New (0)'), findsOneWidget);
+    expect(find.text('Resolved (1)'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('delete-f2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Please add a filter for remote jobs.'), findsNothing);
+  });
 }

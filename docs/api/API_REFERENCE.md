@@ -32,6 +32,7 @@ add an `id` that appears in the logs; no internal details are returned.
 | `GET /v1/public/jobs/:id` | `{ job }`, or 404 for drafts, expired, archived and unknown ids |
 | `GET /v1/public/logos/:key` | Image bytes |
 | `POST /v1/public/events` | `{ event, jobId }`, events `job_card_click`, `job_details_view`, `locked_job_click`, `apply_now_click`. 60 a minute per visitor |
+| `POST /v1/public/feedback` | `{ kind: complaint\|suggestion\|other, message (10-2000), name?, contact?, locale }`. 204. 3 an hour per visitor and 200 a day in total. The website sends it through its own `/api/feedback`, which adds a honeypot and a same-origin check |
 
 A locked item holds only `id`, `titleEn`, `titleAr`, `companyName`, `logoKey`,
 `visibility`.
@@ -65,6 +66,7 @@ All under `/v1/admin`.
 | `POST /logos` | Raw PNG, JPEG or WebP, up to 1 MB. Returns `{ key }` |
 | `GET /companies` | |
 | `GET /sources`, `POST /sources`, `PUT /sources/:id`, `DELETE /sources/:id` | `{ name, kind, url, companyName, termsNote, active }` |
+| `GET /feedback?status=new\|read\|resolved`, `PUT /feedback/:id`, `DELETE /feedback/:id` | `{ status }`. The list returns `feedback` and `counts`. Changes are written to the audit log |
 | `GET /analytics?from=&to=` | Dates `YYYY-MM-DD`, up to 366 days, default 30 |
 | `GET /audit?limit=&before=` | Newest first |
 

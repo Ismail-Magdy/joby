@@ -20,7 +20,9 @@ export type AuditAction =
   | "adminRemoved"
   | "sourceSaved"
   | "sourceDeleted"
-  | "pdfImported";
+  | "pdfImported"
+  | "feedbackUpdated"
+  | "feedbackDeleted";
 
 /** A statement to put in the same batch as the change it records. */
 export function audit(db: D1Database, actor: Admin, action: AuditAction, subject: string, entityId = ""): D1PreparedStatement {

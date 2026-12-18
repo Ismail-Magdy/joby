@@ -468,5 +468,22 @@
         "type": "int"
       }
     }
-  }
+  },
+  "navFeedback": "Feedback",
+  "auditFeedbackUpdated": "Feedback updated",
+  "auditFeedbackDeleted": "Feedback deleted",
+  "feedbackAll": "All",
+  "feedbackNew": "New",
+  "feedbackRead": "Read",
+  "feedbackResolved": "Resolved",
+  "feedbackComplaint": "Complaint",
+  "feedbackSuggestion": "Suggestion",
+  "feedbackOther": "Other",
+  "feedbackMarkRead": "Mark as read",
+  "feedbackMarkResolved": "Mark as resolved",
+  "feedbackUpdated": "Feedback updated",
+  "feedbackDeleted": "Feedback deleted",
+  "feedbackConfirmDelete": "Delete this message? This cannot be undone.",
+  "feedbackEmptyTitle": "No messages here",
+  "feedbackEmptyBody": "Complaints and suggestions sent from the website appear here."
 }

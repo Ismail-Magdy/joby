@@ -67,6 +67,8 @@ extension Labels on AppLocalizations {
     AuditAction.jobUnpublished => auditJobUnpublished,
     AuditAction.sourceSaved => auditSourceSaved,
     AuditAction.sourceDeleted => auditSourceDeleted,
+    AuditAction.feedbackUpdated => auditFeedbackUpdated,
+    AuditAction.feedbackDeleted => auditFeedbackDeleted,
     AuditAction.pdfImported => auditPdfImported,
   };
 

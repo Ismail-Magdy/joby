@@ -17,6 +17,8 @@ import '../../features/jobs/data/device_pdf_picker.dart';
 import '../../features/jobs/domain/jobs_repository.dart';
 import '../../features/jobs/domain/logo.dart';
 import '../../features/jobs/domain/pdf_import.dart';
+import '../../features/feedback/data/api_feedback_repository.dart';
+import '../../features/feedback/domain/feedback_repository.dart';
 import '../../features/sources/data/api_sources_repository.dart';
 import '../../features/sources/domain/sources_repository.dart';
 import '../config/app_config.dart';
@@ -51,6 +53,9 @@ void registerApiData(GetIt getIt) {
       () => ApiAnalyticsRepository(getIt()),
     )
     ..registerLazySingleton<AuditRepository>(() => ApiAuditRepository(getIt()))
+    ..registerLazySingleton<FeedbackRepository>(
+      () => ApiFeedbackRepository(getIt()),
+    )
     ..registerLazySingleton<SourcesRepository>(
       () => ApiSourcesRepository(getIt()),
     );

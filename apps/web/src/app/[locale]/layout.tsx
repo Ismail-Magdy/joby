@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 
+import { SiteFooter } from "@/shared/components/site-footer";
 import { SiteHeader } from "@/shared/components/site-header";
 import { env } from "@/shared/config/env";
 import { themeColor } from "@/shared/design/theme-color";
@@ -53,15 +54,7 @@ export default async function LocaleLayout({ children, params }: Props) {
         <a className="skip-link" href="#content">{dictionary.skipToContent}</a>
         <SiteHeader locale={locale} dictionary={dictionary} />
         <main id="content" className="container">{children}</main>
-        <footer className="site-footer">
-          <div className="container">
-            <strong>{dictionary.footer.rights}</strong>
-            <span>{dictionary.footer.tagline}</span>
-            <small className="build-version" dir="ltr">
-              v{process.env.NEXT_PUBLIC_APP_VERSION ?? "dev"}
-            </small>
-          </div>
-        </footer>
+        <SiteFooter locale={locale} dictionary={dictionary} />
       </body>
     </html>
   );

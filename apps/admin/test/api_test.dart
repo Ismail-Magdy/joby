@@ -10,6 +10,8 @@ import 'package:joby_admin/core/storage/key_value_store.dart';
 import 'package:joby_admin/features/analytics/data/api_analytics_repository.dart';
 import 'package:joby_admin/features/analytics/domain/analytics_report.dart';
 import 'package:joby_admin/features/authentication/data/api_auth_repository.dart';
+import 'package:joby_admin/features/feedback/data/api_feedback_repository.dart';
+import 'package:joby_admin/features/feedback/domain/feedback_item.dart';
 import 'package:joby_admin/features/jobs/data/api_jobs_repository.dart';
 import 'package:joby_admin/features/jobs/domain/job.dart';
 import 'package:joby_admin/features/jobs/domain/pdf_import.dart';
@@ -240,6 +242,39 @@ void main() {
     expect(request.url.queryParameters['name'], 'today.TXT');
     expect(request.body, text);
     expect(result.created, 2);
+  });
+
+  test('reads feedback and sets its status', () async {
+    final server = Server(
+      (request) => request.method == 'GET'
+          ? json({
+              'feedback': [
+                {
+                  'id': 'a1',
+                  'kind': 'suggestion',
+                  'message': 'Add a remote filter please.',
+                  'name': '',
+                  'contact': 'x@example.com',
+                  'locale': 'ar',
+                  'status': 'new',
+                  'createdAt': '2026-12-17T10:00:00.000Z',
+                },
+              ],
+              'counts': {'new': 1, 'read': 0, 'resolved': 0},
+            })
+          : http.Response('', 204),
+    );
+    final repository = ApiFeedbackRepository(server.api);
+    final items = await repository.fetchAll();
+    expect(items.single.kind, FeedbackKind.suggestion);
+    expect(items.single.status, FeedbackStatus.received);
+    expect(items.single.locale, 'ar');
+
+    await repository.setStatus('a1', FeedbackStatus.resolved);
+    final put = server.requests.last;
+    expect(put.method, 'PUT');
+    expect(put.url.path, '/v1/admin/feedback/a1');
+    expect(jsonDecode(put.body), {'status': 'resolved'});
   });
 
   test('checkDocument accepts readable text and refuses the rest', () {

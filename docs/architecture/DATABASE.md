@@ -179,6 +179,22 @@ Remembers deleted suggestions so the collector does not add them again.
 | `last_run_at` | TEXT |
 | `last_result` | TEXT NOT NULL DEFAULT '' |
 
+### feedback
+
+Added by `0003_feedback.sql`. Complaints and suggestions sent from the website.
+No IP address or other tracking data is stored.
+
+| Column | Definition |
+|---|---|
+| `id` | TEXT PRIMARY KEY |
+| `kind` | TEXT NOT NULL, `complaint`, `suggestion` or `other` |
+| `message` | TEXT NOT NULL, 10 to 2000 characters |
+| `name` | TEXT NOT NULL DEFAULT '', up to 100 |
+| `contact` | TEXT NOT NULL DEFAULT '', up to 200 |
+| `locale` | TEXT NOT NULL DEFAULT 'en', `en` or `ar` |
+| `status` | TEXT NOT NULL DEFAULT 'new', `new`, `read` or `resolved` |
+| `created_at` | TEXT NOT NULL |
+
 ### audit_log
 
 | Column | Definition |

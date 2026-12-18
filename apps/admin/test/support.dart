@@ -7,6 +7,7 @@ import 'package:joby_admin/features/audit/domain/audit_repository.dart';
 import 'package:joby_admin/features/authentication/domain/auth_repository.dart';
 import 'package:joby_admin/features/categories/domain/categories_repository.dart';
 import 'package:joby_admin/features/jobs/domain/jobs_repository.dart';
+import 'package:joby_admin/features/feedback/domain/feedback_repository.dart';
 import 'package:joby_admin/features/sources/domain/sources_repository.dart';
 
 import 'fakes/fake_config.dart';
@@ -17,6 +18,7 @@ import 'fakes/mock_auth_repository.dart';
 import 'fakes/mock_backend.dart';
 import 'fakes/mock_categories_repository.dart';
 import 'fakes/mock_jobs_repository.dart';
+import 'fakes/mock_feedback_repository.dart';
 import 'fakes/mock_sources_repository.dart';
 
 /// No latency and a fixed clock, so results do not depend on the day.
@@ -51,6 +53,9 @@ void registerFakeData(GetIt getIt) {
       () => MockAnalyticsRepository(getIt()),
     )
     ..registerLazySingleton<AuditRepository>(() => MockAuditRepository(getIt()))
+    ..registerLazySingleton<FeedbackRepository>(
+      () => MockFeedbackRepository(getIt()),
+    )
     ..registerLazySingleton<SourcesRepository>(
       () => MockSourcesRepository(getIt()),
     );

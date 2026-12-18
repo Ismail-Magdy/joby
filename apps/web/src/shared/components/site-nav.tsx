@@ -11,10 +11,11 @@ import { Icon, type IconName } from "./icon";
 
 type Props = { locale: Locale; labels: Dictionary["nav"]; variant: "top" | "bottom" };
 
-const items: { path: string; icon: IconName; label: "home" | "jobs" | "download" }[] = [
+const items: { path: string; icon: IconName; label: "home" | "jobs" | "download" | "feedback" }[] = [
   { path: "/", icon: "home", label: "home" },
   { path: "/jobs", icon: "jobs", label: "jobs" },
   { path: "/download", icon: "download", label: "download" },
+  { path: "/feedback", icon: "support", label: "feedback" },
 ];
 
 /** Header links on wide screens, the floating pill on narrow ones. */
@@ -30,12 +31,14 @@ export function SiteNav({ locale, labels, variant }: Props) {
           href={localizedPath(path, locale)}
           aria-current={current === path ? "page" : undefined}
         >
-          {variant === "bottom" && (
+          {variant === "bottom" ? (
             <span className="bottom-nav__icon">
               <Icon name={icon} />
             </span>
+          ) : (
+            <Icon name={icon} />
           )}
-          {labels[label]}
+          <span className="nav-label">{labels[label]}</span>
         </Link>
       ))}
     </nav>

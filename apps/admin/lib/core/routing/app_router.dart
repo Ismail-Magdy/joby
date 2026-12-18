@@ -23,6 +23,9 @@ import '../../features/jobs/presentation/jobs_cubit.dart';
 import '../../features/jobs/presentation/screens/job_editor_screen.dart';
 import '../../features/jobs/presentation/screens/jobs_screen.dart';
 import '../../features/jobs/presentation/screens/review_screen.dart';
+import '../../features/feedback/domain/feedback_item.dart';
+import '../../features/feedback/domain/feedback_repository.dart';
+import '../../features/feedback/presentation/screens/feedback_screen.dart';
 import '../../features/sources/domain/job_source.dart';
 import '../../features/sources/domain/sources_repository.dart';
 import '../../features/sources/presentation/screens/sources_screen.dart';
@@ -111,6 +114,10 @@ abstract final class AppRouter {
       AppRoutes.sources => (_) => _load<List<JobSourceFeed>>(
         getIt<SourcesRepository>().fetchAll,
         SourcesScreen(repository: getIt<SourcesRepository>()),
+      ),
+      AppRoutes.feedback => (_) => _load<List<FeedbackItem>>(
+        getIt<FeedbackRepository>().fetchAll,
+        FeedbackScreen(repository: getIt<FeedbackRepository>()),
       ),
       AppRoutes.audit => (_) => _load<List<AuditEntry>>(
         getIt<AuditRepository>().fetchAll,
