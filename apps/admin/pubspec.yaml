@@ -18,6 +18,8 @@ dependencies:
   equatable: ^2.1.0
   get_it: ^9.2.1
   image_picker: ^1.2.3
+  # Chooses the PDF of job ads to import.
+  file_selector: ^1.0.3
   shared_preferences: ^2.5.5
   http: ^1.2.0
   # Google Sign-In for the browser. No passwords are stored anywhere.

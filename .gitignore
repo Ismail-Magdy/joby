@@ -11,3 +11,7 @@
 
 # macOS metadata files on external drives
 ._*
+
+# Files the deploy script sets aside while building.
+*.hold
+deploy-report.log

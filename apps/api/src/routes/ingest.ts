@@ -2,12 +2,12 @@ import { Hono } from "hono";
 import { z } from "zod";
 
 import type { AppContext } from "../env.ts";
-import { newId, sameSecret } from "../lib/crypto.ts";
+import { addCandidates } from "../lib/candidates.ts";
+import { sameSecret } from "../lib/crypto.ts";
 import { ApiError, notFound } from "../lib/errors.ts";
 import { clientAddress, limit } from "../lib/limits.ts";
-import { fingerprint } from "../lib/text.ts";
-import { nowIso, today } from "../lib/time.ts";
-import { candidateInput, parseBody } from "../lib/validate.ts";
+import { nowIso } from "../lib/time.ts";
+import { parseBody } from "../lib/validate.ts";
 import { presentSource } from "./sources.ts";
 
 const maxBatch = 20;
@@ -47,56 +47,13 @@ export function ingestRoutes() {
 
   routes.post("/candidates", async (c) => {
     const { candidates } = await parseBody(c, z.strictObject({ candidates: z.array(z.unknown()).min(1).max(maxBatch) }));
-    const db = c.env.DB;
-    let created = 0;
-    let duplicates = 0;
-    const rejected: { index: number; fields: string[] }[] = [];
-
-    for (const [index, raw] of candidates.entries()) {
-      // One bad record must not lose the rest of the batch.
-      const parsed = candidateInput.safeParse(raw);
-      if (!parsed.success) {
-        rejected.push({ index, fields: [...new Set(parsed.error.issues.map((issue) => issue.path.join(".")))] });
-        continue;
-      }
-      const job = parsed.data;
-      if (job.expiresOn && job.expiresOn < today()) {
-        rejected.push({ index, fields: ["expiresOn"] });
-        continue;
-      }
-      const print = await fingerprint(job.titleEn, job.companyName, job.locationId);
-      const seen = await db
-        .prepare(
-          `SELECT 1 FROM job_candidates WHERE source_url = ?1 OR fingerprint = ?2
-           UNION ALL SELECT 1 FROM ignored_candidates WHERE source_url = ?1 OR fingerprint = ?2
-           UNION ALL SELECT 1 FROM job_details WHERE source_url = ?1
-           UNION ALL SELECT 1 FROM jobs WHERE fingerprint = ?2 AND status <> 'archived' LIMIT 1`,
-        )
-        .bind(job.sourceUrl, print)
-        .first();
-      if (seen) {
-        duplicates++;
-        continue;
-      }
-      const now = nowIso();
-      const result = await db
-        .prepare(
-          `INSERT INTO job_candidates (id, fingerprint, source_url, source_name, title_en, title_ar, company_name, category_id, location_id,
-            job_type, work_mode, level, description_en, description_ar, requirements_en, requirements_ar, salary_text, apply_url, expires_on,
-            needs_translation, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, (SELECT id FROM categories WHERE id = ?), (SELECT id FROM locations WHERE id = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-           ON CONFLICT (source_url) DO NOTHING`,
-        )
-        .bind(
-          `cand-${newId()}`, print, job.sourceUrl, job.sourceName, job.titleEn, job.titleAr, job.companyName, job.categoryId, job.locationId,
-          job.jobType, job.workMode, job.level, job.descriptionEn, job.descriptionAr, job.requirementsEn, job.requirementsAr, job.salaryText,
-          job.applyUrl, job.expiresOn, Number(job.needsTranslation), now, now,
-        )
-        .run();
-      if (result.meta.changes) created++;
-      else duplicates++;
-    }
-    return c.json({ created, duplicates, rejected });
+    const results = await addCandidates(c.env.DB, candidates);
+    const rejected = results.flatMap((result, index) => (result.status === "rejected" ? [{ index, fields: result.fields }] : []));
+    return c.json({
+      created: results.filter((result) => result.status === "created").length,
+      duplicates: results.filter((result) => result.status === "duplicate").length,
+      rejected,
+    });
   });
 
   routes.get("/untranslated", async (c) => {

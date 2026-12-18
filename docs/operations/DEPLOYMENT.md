@@ -4,6 +4,26 @@
 public page is yours to do or approve. No step needs a card; stop if one is asked
 for.
 
+## Recommended: one command
+
+After section 1 (accounts) and `cd apps/api && npx wrangler login`, from the
+repository root:
+
+```bash
+node scripts/deploy.mjs --email you@gmail.com --name "Your Name" \
+  --google-client-id <id>.apps.googleusercontent.com
+```
+
+It asks before creating anything, runs the checks, creates the database and the
+logo store, deploys the API, website and dashboard, sets the website's API
+secret, checks the live addresses and writes `deploy-report.log`. It is safe to
+run again. Without `--google-client-id` nobody can sign in to the dashboard: run
+it once, create the Google client with the dashboard address it prints, then run
+it again with the id.
+
+Sections 2 to 4 are the same steps by hand. The script does not set
+`INGEST_SECRET`; set it when you start using the collector.
+
 ## Before
 
 1. `bash scripts/verify.sh api collector web admin` one target at a time, all passing.
@@ -36,6 +56,7 @@ npm run db:migrate:remote
 npm run deploy
 npx wrangler secret put WEB_API_SECRET     # openssl rand -hex 32
 npx wrangler secret put INGEST_SECRET      # a different one
+npx wrangler secret put GEMINI_API_KEY     # optional: dashboard PDF import
 npm run admin:add -- you@gmail.com "Your Name" --remote
 curl https://joby-api.<you>.workers.dev/v1/health
 ```
@@ -51,11 +72,16 @@ same values for the build:
 
 ```bash
 cd apps/web
+# First move .env, .env.local, .env.production* and .dev.vars out of this folder.
 export SITE_URL=https://joby-web.<you>.workers.dev API_URL=https://joby-api.<you>.workers.dev
 npm run cf:deploy
 npx wrangler secret put WEB_API_SECRET     # the API's value
 curl https://joby-web.<you>.workers.dev/api/health
 ```
+
+**Do not run `cf:deploy` while a local env file is in `apps/web`.** OpenNext
+copies its values, secrets included, into the uploaded Worker.
+`scripts/deploy.mjs` sets those files aside and checks the build output.
 
 Then check the Workers CPU time graph. If requests fail with "exceeded CPU",
 the website does not fit the free plan: see the architecture document.

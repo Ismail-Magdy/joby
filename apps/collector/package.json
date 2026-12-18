@@ -9,7 +9,8 @@
   "scripts": {
     "collect": "node --env-file-if-exists=.env src/main.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"test/**/*.test.ts\""
+    "test": "node --test \"test/**/*.test.ts\"",
+    "import-pdf": "node --env-file-if-exists=.env src/import-pdf.ts"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1"

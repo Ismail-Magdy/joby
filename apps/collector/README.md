@@ -46,6 +46,36 @@ publishing. Without a model, suggestions arrive marked as needing translation.
 Classification (category, level, type, work mode) uses keyword rules, not the
 model, so it behaves the same on every machine. Correct it during review.
 
+## Import a PDF of jobs with Gemini (optional)
+
+For a PDF of job advertisements in any layout, Arabic or English:
+
+```bash
+npm run import-pdf -- ~/Downloads/jobs-today.pdf
+```
+
+Gemini reads the PDF and returns each job in Arabic and English. They arrive in
+the review queue like any other suggestion: **nothing is published**. Open
+Review in the dashboard, check each one and approve it as a draft.
+
+Set up once, in `.env`:
+
+1. In Google AI Studio create a **new** API key on a free project. Never reuse
+   a key that was ever committed or pasted anywhere.
+2. `GEMINI_API_KEY=` the new key. `GEMINI_MODEL=` a current model name that
+   Google AI Studio lists for free use (the default may be out of date).
+
+Things to know:
+
+- **The PDF is sent to Google.** Only import PDFs you may share and publish.
+- **Free limits change.** The script stops with a message when the quota ends
+  (exit code 3). It never enables billing; keep billing off in Google Cloud.
+- Up to 12 MB and 100 jobs per run. Importing the same PDF twice adds nothing,
+  and a job already known from another PDF or feed is skipped.
+- The source link of these suggestions is not a real page; the source name is
+  `PDF: <file name>`.
+- AI makes mistakes: read the Arabic and the details before approving.
+
 ## Run every day
 
 See `com.joby.collector.plist.example`.
@@ -56,3 +86,11 @@ See `com.joby.collector.plist.example`.
 npm run typecheck
 npm test    # also runs one test against the real API; needs `npm ci` in ../api
 ```
+
+## Importing from the dashboard
+
+The same import is available in the admin dashboard: **Review → Import jobs
+from a PDF**. The file (up to 3 MB, at most 25 jobs) is read by the API using
+the `GEMINI_API_KEY` Worker secret; the jobs arrive in the review queue in the
+order of the PDF and nothing is published. This script remains useful for
+large files and for checking a PDF with `--describe`.

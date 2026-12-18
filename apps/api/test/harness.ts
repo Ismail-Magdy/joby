@@ -22,7 +22,7 @@ type Options = { token?: string; body?: unknown; headers?: Record<string, string
 const apiRoot = fileURLToPath(new URL("..", import.meta.url));
 
 /** A fresh local database with every migration applied, and the app on top. */
-export async function setup() {
+export async function setup(options: { gemini?: typeof fetch } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "joby-api-"));
   execFileSync("npx", ["wrangler", "d1", "migrations", "apply", "joby-web", "--local", "--persist-to", dir], {
     cwd: apiRoot,
@@ -45,7 +45,7 @@ export async function setup() {
 
   const { publicKey, privateKey } = await generateKeyPair("RS256");
   const jwks = createLocalJWKSet({ keys: [{ ...(await exportJWK(publicKey)), alg: "RS256", kid: "test" }] });
-  const app = createApp({ googleKeys: jwks });
+  const app = createApp({ googleKeys: jwks, gemini: options.gemini });
 
   const googleToken = (claims: Record<string, unknown> = {}, expires = "5m") =>
     new SignJWT({ email: "owner@joby.test", email_verified: true, sub: "google-1", aud: clientId, iss: "https://accounts.google.com", ...claims })

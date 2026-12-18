@@ -13,6 +13,8 @@ browser bundle, the dashboard or the mobile app.
 | `GOOGLE_CLIENT_ID` | no | `wrangler.jsonc` | OAuth web client id |
 | `WEB_API_SECRET` | **yes** | `wrangler secret put` | Shared with the website |
 | `INGEST_SECRET` | **yes** | `wrangler secret put` | Shared with the collector |
+| `GEMINI_API_KEY` | only for the dashboard PDF import | `wrangler secret put` | Google AI Studio key. The uploaded PDF is sent to Google. Without it the import answers `import_unavailable` |
+| `GEMINI_MODEL` | no | `wrangler.jsonc` (`gemini-flash-latest`) | Change it if Google refuses the name |
 
 ## Website (`apps/web/.env.local` locally)
 
@@ -48,3 +50,10 @@ for the build, and `WEB_API_SECRET` with `wrangler secret put`.
 
 `SUPABASE_URL` and `SUPABASE_ANON_KEY` of the mobile app's own backend. The web
 platform does not read them. Never put a service role key here.
+
+## Collector: PDF import
+
+| Variable | Meaning |
+|---|---|
+| `GEMINI_API_KEY` | Secret. A new Google AI Studio key, in `apps/collector/.env` only. The PDF is sent to Google. |
+| `GEMINI_MODEL` | Model name, default `gemini-flash-latest`. Change it if Google refuses the name. |

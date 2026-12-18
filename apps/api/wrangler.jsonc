@@ -7,16 +7,18 @@
   "triggers": { "crons": ["17 3 * * *"] },
   "d1_databases": [
     // Replace database_id with the id printed by `wrangler d1 create joby-web`.
-    { "binding": "DB", "database_name": "joby-web", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "joby-web", "database_id": "b4197884-78e3-4422-b626-25d938405f11", "migrations_dir": "migrations" }
   ],
   // Replace id with the id printed by `wrangler kv namespace create LOGOS`.
-  "kv_namespaces": [{ "binding": "LOGOS", "id": "00000000000000000000000000000000" }],
+  "kv_namespaces": [{ "binding": "LOGOS", "id": "b440154297584957989b99ec1f0f8438" }],
   "vars": {
     "ENVIRONMENT": "production",
     // Comma-separated origins of the admin dashboard.
-    "ADMIN_ORIGINS": "",
+    "ADMIN_ORIGINS": "https://joby-admin.joby-webmenna-jobyworkersdev.workers.dev",
     // Public OAuth client id of the admin dashboard. Not a secret.
-    "GOOGLE_CLIENT_ID": ""
+    "GOOGLE_CLIENT_ID": "149747745627-aupp02h0mklh9rh8ehf4iuff8psn4ohn.apps.googleusercontent.com",
+    // Model used to read PDFs of job ads. The key is a secret: GEMINI_API_KEY.
+    "GEMINI_MODEL": "gemini-flash-latest"
   }
   // Secrets (`wrangler secret put`): WEB_API_SECRET, INGEST_SECRET.
 }

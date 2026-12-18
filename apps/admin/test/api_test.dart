@@ -12,6 +12,7 @@ import 'package:joby_admin/features/analytics/domain/analytics_report.dart';
 import 'package:joby_admin/features/authentication/data/api_auth_repository.dart';
 import 'package:joby_admin/features/jobs/data/api_jobs_repository.dart';
 import 'package:joby_admin/features/jobs/domain/job.dart';
+import 'package:joby_admin/features/jobs/domain/pdf_import.dart';
 
 Matcher failsWith(FailureCode code) =>
     throwsA(isA<AppFailure>().having((error) => error.code, 'code', code));
@@ -168,5 +169,54 @@ void main() {
     expect(report.viewsByDay.map((day) => day.count), [0, 5, 0]);
     expect(report.totals[AnalyticsEvent.applyNowClick], 2);
     expect(report.jobs.locked, 1);
+  });
+
+  test('a PDF is sent as base64 text and the counts come back', () async {
+    final server = Server(
+      (request) => json({
+        'found': 3,
+        'created': 2,
+        'duplicates': 1,
+        'refused': 0,
+        'leftOut': 0,
+        'ids': <Object>[],
+      }),
+    );
+    final result = await ApiJobsRepository(server.api).importPdf(
+      PickedPdf('jobs list.pdf', Uint8List.fromList([0x25, 0x50, 0x44, 0x46])),
+    );
+    final request = server.requests.single;
+    expect(request.url.path, '/v1/admin/imports/pdf');
+    expect(request.url.queryParameters['name'], 'jobs list.pdf');
+    expect(request.headers['Content-Type'], startsWith('text/plain'));
+    expect(request.body, base64Encode([0x25, 0x50, 0x44, 0x46]));
+    expect(result.created, 2);
+    expect(result.duplicates, 1);
+  });
+
+  test('the import errors become messages the dashboard can show', () async {
+    Future<void> failing(int status, String error, FailureCode code) async {
+      final server = Server((request) => json({'error': error}, status));
+      await expectLater(
+        ApiJobsRepository(server.api).importPdf(
+          PickedPdf('a.pdf', Uint8List.fromList([1])),
+        ),
+        failsWith(code),
+      );
+    }
+
+    await failing(503, 'import_unavailable', FailureCode.importUnavailable);
+    await failing(429, 'ai_quota', FailureCode.aiQuota);
+    await failing(502, 'ai_failed', FailureCode.aiFailed);
+    await failing(429, 'rate_limited', FailureCode.tooManyAttempts);
+  });
+
+  test('checkPdf reads the content, not the name', () {
+    expect(checkPdf(Uint8List.fromList([1, 2, 3, 4, 5, 6])), PdfProblem.notAPdf);
+    expect(checkPdf(Uint8List(maxPdfBytes + 1)), PdfProblem.tooLarge);
+    expect(
+      checkPdf(Uint8List.fromList([0x25, 0x50, 0x44, 0x46, 0x2D, 0x31])),
+      isNull,
+    );
   });
 }

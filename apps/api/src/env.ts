@@ -10,6 +10,9 @@ export type Env = {
   WEB_API_SECRET?: string;
   /** The collector's only credential. */
   INGEST_SECRET?: string;
+  /** Secret. Reads PDFs of job ads for the dashboard's import. Absent: import is off. */
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL?: string;
 };
 
 export type Admin = { id: string; email: string; name: string };

@@ -149,8 +149,10 @@ deploys. Each workflow runs the checks first and stops if one fails.
 ### Without GitHub
 
 The same result from your computer, with no token stored anywhere:
-`DEPLOYMENT.md`, steps 3 and 4. This is the simplest choice for the first
-release.
+`node scripts/deploy.mjs` (see `DEPLOYMENT.md`). This is the simplest choice for
+the first release, and it replaces steps 1 to 7 above. Avoid a manual
+`npm run cf:deploy` on a computer that has `apps/web/.env.local`: the build would
+upload its values.
 
 Cloudflare's own Git integration (Workers Builds) is another option for the
 website. It gives Cloudflare access to the repository and deploys on push by
@@ -168,7 +170,7 @@ keep the spending limit at 0.
 | GitHub variable | `GOOGLE_CLIENT_ID` | no | OAuth web client id |
 | `apps/web/wrangler.jsonc` | `SITE_URL`, `API_URL`, `GOOGLE_PLAY_URL` | no | Website settings |
 | `apps/api/wrangler.jsonc` | `ADMIN_ORIGINS`, `GOOGLE_CLIENT_ID` | no | API settings |
-| Cloudflare secret (API) | `WEB_API_SECRET`, `INGEST_SECRET` | **yes** | Random, 64 hex characters |
+| Cloudflare secret (API) | `WEB_API_SECRET`, `INGEST_SECRET`, `GEMINI_API_KEY` (optional) | **yes** | Random, 64 hex characters |
 | Cloudflare secret (website) | `WEB_API_SECRET` | **yes** | Same as the API's |
 
 No `.env`, `.dev.vars` or `env/*.json` with real values goes to GitHub. Never

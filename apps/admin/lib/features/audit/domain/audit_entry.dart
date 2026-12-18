@@ -19,6 +19,7 @@ enum AuditAction {
   jobUnpublished,
   sourceSaved,
   sourceDeleted,
+  pdfImported,
 }
 
 class AuditEntry extends Equatable {

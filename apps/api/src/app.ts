@@ -8,6 +8,7 @@ import { adminRoutes } from "./routes/admins.ts";
 import { authRoutes, googleKeys, requireAdmin } from "./routes/auth.ts";
 import { candidateRoutes } from "./routes/candidates.ts";
 import { categoryRoutes } from "./routes/categories.ts";
+import { importRoutes } from "./routes/imports.ts";
 import { ingestRoutes } from "./routes/ingest.ts";
 import { insightRoutes } from "./routes/insights.ts";
 import { jobRoutes } from "./routes/jobs.ts";
@@ -16,7 +17,7 @@ import { publicRoutes } from "./routes/public.ts";
 import { sourceRoutes } from "./routes/sources.ts";
 
 /** `googleKeys` is replaceable so tests can sign their own tokens. */
-export function createApp(options: { googleKeys?: JWTVerifyGetKey } = {}) {
+export function createApp(options: { googleKeys?: JWTVerifyGetKey; gemini?: typeof fetch } = {}) {
   const app = new Hono<AppContext>();
 
   app.use("*", async (c, next) => {
@@ -58,6 +59,7 @@ export function createApp(options: { googleKeys?: JWTVerifyGetKey } = {}) {
   admin.route("/admins", adminRoutes());
   admin.route("/logos", logoRoutes());
   admin.route("/sources", sourceRoutes());
+  admin.route("/imports", importRoutes(options.gemini));
   admin.route("/", insightRoutes());
   app.route("/v1/admin", admin);
 

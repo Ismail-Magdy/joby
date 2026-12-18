@@ -67,6 +67,7 @@ extension Labels on AppLocalizations {
     AuditAction.jobUnpublished => auditJobUnpublished,
     AuditAction.sourceSaved => auditSourceSaved,
     AuditAction.sourceDeleted => auditSourceDeleted,
+    AuditAction.pdfImported => auditPdfImported,
   };
 
   String failure(FailureCode code) => switch (code) {
@@ -83,5 +84,8 @@ extension Labels on AppLocalizations {
     FailureCode.incompleteJob => errorIncompleteJob,
     FailureCode.notFound => errorNotFound,
     FailureCode.tooManyAttempts => errorTooManyAttempts,
+    FailureCode.importUnavailable => errorImportUnavailable,
+    FailureCode.aiQuota => errorAiQuota,
+    FailureCode.aiFailed => errorAiFailed,
   };
 }

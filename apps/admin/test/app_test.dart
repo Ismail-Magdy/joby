@@ -1,11 +1,16 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joby_admin/app.dart';
 import 'package:joby_admin/core/di/injector.dart';
+import 'package:joby_admin/core/widgets/common.dart';
 import 'package:joby_admin/core/storage/key_value_store.dart';
 import 'package:joby_admin/features/authentication/presentation/auth_cubit.dart';
+import 'package:joby_admin/features/jobs/domain/pdf_import.dart';
 import 'package:joby_design_system/joby_design_system.dart';
 
+import 'fakes/fake_pdf_picker.dart';
 import 'support.dart';
 
 Future<void> signIn(WidgetTester tester) async {
@@ -122,5 +127,54 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Easy Money Agent'), findsOneWidget);
     expect(find.text('Return to review'), findsOneWidget);
+  });
+
+  testWidgets('imports a PDF and lists its jobs in the file order', (
+    tester,
+  ) async {
+    useWidth(tester, 1200);
+    await getIt.reset();
+    configureDependencies(
+      testConfig,
+      data: registerFakeData,
+      pdfPicker: FakePdfPicker(samplePdf()),
+    );
+    await tester.pumpWidget(const AdminApp());
+    await tester.pumpAndSettle();
+    await signIn(tester);
+    await tester.tap(find.byIcon(Icons.fact_check_outlined).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('import-pdf')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('2 new for review'), findsOneWidget);
+    // The selected job is also shown in the preview, so look at the list cards.
+    final firstCard = find.widgetWithText(SoftCard, 'Imported First');
+    final secondCard = find.widgetWithText(SoftCard, 'Imported Second');
+    expect(firstCard, findsOneWidget);
+    expect(secondCard, findsOneWidget);
+    final first = tester.getTopLeft(firstCard).dy;
+    final second = tester.getTopLeft(secondCard).dy;
+    expect(first, lessThan(second));
+  });
+
+  testWidgets('refuses a file that is not a PDF', (tester) async {
+    useWidth(tester, 1200);
+    await getIt.reset();
+    configureDependencies(
+      testConfig,
+      data: registerFakeData,
+      pdfPicker: FakePdfPicker(
+        PickedPdf('notes.pdf', Uint8List.fromList([1, 2, 3, 4, 5, 6])),
+      ),
+    );
+    await tester.pumpWidget(const AdminApp());
+    await tester.pumpAndSettle();
+    await signIn(tester);
+    await tester.tap(find.byIcon(Icons.fact_check_outlined).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('import-pdf')));
+    await tester.pumpAndSettle();
+    expect(find.text('This file is not a PDF.'), findsOneWidget);
+    expect(find.text('Imported First'), findsNothing);
   });
 }

@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:joby_design_system/joby_design_system.dart';
 
+import '../../../../core/data/app_failure.dart';
+import '../../../../core/di/injector.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/widgets/common.dart';
 import '../../../../core/widgets/feedback.dart';
@@ -11,6 +13,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../shell/presentation/admin_shell.dart';
 import '../../domain/job.dart';
 import '../../domain/job_rules.dart';
+import '../../domain/pdf_import.dart';
 import '../jobs_cubit.dart';
 import '../widgets/job_preview.dart';
 import '../widgets/rejected_list.dart';
@@ -27,6 +30,87 @@ class ReviewScreen extends StatefulWidget {
 class _ReviewScreenState extends State<ReviewScreen> {
   String? _selectedId;
   bool _rejected = false;
+  bool _importing = false;
+
+  /// Reads a PDF of job ads. The new jobs join the queue in file order.
+  Future<void> _importPdf() async {
+    final cubit = context.read<JobsCubit>();
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    final picked = await getIt<PdfPicker>().pick();
+    if (picked == null) return;
+    final problem = checkPdf(picked.bytes);
+    if (problem != null) {
+      showMessage(
+        messenger,
+        problem == PdfProblem.tooLarge ? l10n.importTooLarge : l10n.importNotPdf,
+        isError: true,
+      );
+      return;
+    }
+    setState(() => _importing = true);
+    try {
+      final result = await cubit.repository.importPdf(picked);
+      await cubit.load();
+      if (!mounted) return;
+      setState(() {
+        _selectedId = null;
+        _rejected = false;
+      });
+      final summary = result.found == 0
+          ? l10n.importNoJobs
+          : l10n.importDone(
+              result.created,
+              result.duplicates,
+              result.refused,
+            );
+      showMessage(
+        messenger,
+        result.leftOut > 0
+            ? '$summary ${l10n.importLeftOut(result.leftOut)}'
+            : summary,
+        isError: result.found == 0,
+      );
+    } on AppFailure catch (error) {
+      showMessage(messenger, l10n.failure(error.code), isError: true);
+    } finally {
+      if (mounted) setState(() => _importing = false);
+    }
+  }
+
+  Widget _importBar(AppLocalizations l10n) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      JobySpace.lg,
+      JobySpace.md,
+      JobySpace.lg,
+      0,
+    ),
+    child: Wrap(
+      spacing: JobySpace.md,
+      runSpacing: JobySpace.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      alignment: WrapAlignment.center,
+      children: [
+        OutlinedButton.icon(
+          key: const Key('import-pdf'),
+          onPressed: _importing ? null : _importPdf,
+          icon: _importing
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.upload_file_outlined),
+          label: Text(_importing ? l10n.importReading : l10n.importPdf),
+        ),
+        if (!_importing)
+          Text(
+            l10n.importPdfHint,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +134,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                   ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
             return Column(
               children: [
+                _importBar(l10n),
                 Padding(
                   padding: const EdgeInsets.only(top: JobySpace.md),
                   child: SegmentedButton<bool>(

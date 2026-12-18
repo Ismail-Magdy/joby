@@ -6,6 +6,7 @@ import { after, before, test } from "node:test";
 
 import { ingestSecret, setup, type Harness } from "../../api/test/harness.ts";
 import { collect, type Options } from "../src/collect.ts";
+import { importPdf } from "../src/pdf-import.ts";
 
 let h: Harness;
 let token: string;
@@ -57,4 +58,28 @@ test("a feed becomes reviewable suggestions, translated, published by nobody", a
   assert.equal((await h.call("GET", "/v1/public/jobs")).json.total, 0);
   const sources = (await h.call("GET", "/v1/admin/sources", { token })).json.sources;
   assert.match(sources[0].lastResult, /3 read/);
+});
+
+test("a PDF becomes pending suggestions; approving one makes a draft, nothing goes public", async () => {
+  const jobs = [
+    { titleEn: "Data Analyst", titleAr: "محلل بيانات", companyName: "Lotus", categoryId: "data-ai", locationId: "cairo", jobType: "fullTime", workMode: "hybrid", level: "mid", descriptionEn: "Analyse.", descriptionAr: "حلل.", requirementsEn: "SQL", requirementsAr: "", salaryText: "", applyUrl: "mailto:hr@lotus.example", expiresOn: null },
+  ];
+  const gemini = (async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ jobs }) }] } }] }))) as typeof fetch;
+  const options = { apiUrl: "http://localhost:8787", secret: ingestSecret, geminiKey: "k", model: "m", pdf: new TextEncoder().encode("%PDF-1.7 daily"), fileName: "daily", apiFetch, geminiFetch: gemini, log: () => {} };
+  assert.deepEqual(await importPdf(options), { found: 1, created: 1, duplicates: 0, refused: 0 });
+  // The same PDF again adds nothing.
+  assert.deepEqual(await importPdf(options), { found: 1, created: 0, duplicates: 1, refused: 0 });
+
+  const pending = (await h.call("GET", "/v1/admin/candidates", { token })).json.candidates.filter((item: any) => item.sourceName === "PDF: daily");
+  assert.equal(pending.length, 1);
+  assert.equal(pending[0].status, "pending");
+  const job = pending[0];
+  const approved = await h.call("POST", `/v1/admin/candidates/${job.id}/approve`, {
+    token,
+    body: { job: { titleEn: job.titleEn, titleAr: job.titleAr, companyName: job.companyName, categoryId: job.categoryId, locationId: job.locationId, jobType: job.jobType, workMode: job.workMode, level: job.level, descriptionEn: job.descriptionEn, descriptionAr: job.descriptionAr, requirementsEn: job.requirementsEn, requirementsAr: job.requirementsAr, salaryText: job.salaryText, applyUrl: job.applyUrl, expiresOn: null, sourceUrl: job.sourceUrl, visibility: "public" }, publish: false },
+  });
+  assert.equal(approved.status, 201, approved.text);
+  const created = (await h.call("GET", `/v1/admin/jobs/${approved.json.jobId}`, { token })).json;
+  assert.equal((created.job ?? created).status, "draft");
+  assert.equal((await h.call("GET", "/v1/public/jobs")).json.total, 0);
 });

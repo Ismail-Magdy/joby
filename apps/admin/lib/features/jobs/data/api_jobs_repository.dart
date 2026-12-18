@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import '../../../core/data/api_client.dart';
 import '../../../core/data/app_failure.dart';
 import '../../../core/data/json.dart';
 import '../domain/job.dart';
 import '../domain/jobs_repository.dart';
+import '../domain/pdf_import.dart';
 import '../domain/reference_data.dart';
 
 /// Jobs and the collector's suggestions, over the API.
@@ -158,6 +161,22 @@ class ApiJobsRepository implements JobsRepository {
   @override
   Future<void> acceptAsDraft(String id) async {
     await save(await fetch(id));
+  }
+
+  @override
+  Future<PdfImportResult> importPdf(PickedPdf pdf) async {
+    final response = await _api.uploadText(
+      '/v1/admin/imports/pdf',
+      base64Encode(pdf.bytes),
+      query: {'name': pdf.name},
+    );
+    return PdfImportResult(
+      found: response.number('found'),
+      created: response.number('created'),
+      duplicates: response.number('duplicates'),
+      refused: response.number('refused'),
+      leftOut: response.number('leftOut'),
+    );
   }
 }
 

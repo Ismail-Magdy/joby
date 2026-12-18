@@ -13,6 +13,15 @@ enum FailureCode {
   incompleteJob,
   notFound,
   tooManyAttempts,
+
+  /// The PDF import is not set up on the server.
+  importUnavailable,
+
+  /// The AI service has no free quota left for now.
+  aiQuota,
+
+  /// The AI service could not read the PDF.
+  aiFailed,
 }
 
 class AppFailure implements Exception {

@@ -4,6 +4,7 @@ import 'package:joby_admin/features/audit/domain/audit_entry.dart';
 import 'package:joby_admin/features/jobs/domain/job.dart';
 import 'package:joby_admin/features/jobs/domain/job_rules.dart';
 import 'package:joby_admin/features/jobs/domain/jobs_repository.dart';
+import 'package:joby_admin/features/jobs/domain/pdf_import.dart';
 import 'package:joby_admin/features/jobs/domain/reference_data.dart';
 
 class MockJobsRepository implements JobsRepository {
@@ -214,5 +215,34 @@ class MockJobsRepository implements JobsRepository {
     final actor = await _backend.write();
     _store(original);
     _backend.log(actor, AuditAction.jobRestored, original.titleEn);
+  }
+
+  /// Imports [importedTitles] in order, as the server would after reading the
+  /// PDF. The default is two jobs.
+  List<String> importedTitles = ['Imported First', 'Imported Second'];
+
+  @override
+  Future<PdfImportResult> importPdf(PickedPdf pdf) async {
+    final actor = await _backend.write();
+    final template = _backend.jobs.firstWhere((job) => job.id == 'job-20');
+    // New items go on top, so the first title is stored last: the list then
+    // shows the file's order, as the server's newest-first list does.
+    for (var number = importedTitles.length; number >= 1; number--) {
+      final title = importedTitles[number - 1];
+      _store(
+        template.copyWith(
+          id: 'imported-$number',
+          titleEn: title,
+        ),
+      );
+    }
+    _backend.log(actor, AuditAction.pdfImported, pdf.name);
+    return PdfImportResult(
+      found: importedTitles.length,
+      created: importedTitles.length,
+      duplicates: 0,
+      refused: 0,
+      leftOut: 0,
+    );
   }
 }

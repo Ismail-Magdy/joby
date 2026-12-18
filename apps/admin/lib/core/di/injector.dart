@@ -13,8 +13,10 @@ import '../../features/categories/data/api_categories_repository.dart';
 import '../../features/categories/domain/categories_repository.dart';
 import '../../features/jobs/data/api_jobs_repository.dart';
 import '../../features/jobs/data/device_logo_picker.dart';
+import '../../features/jobs/data/device_pdf_picker.dart';
 import '../../features/jobs/domain/jobs_repository.dart';
 import '../../features/jobs/domain/logo.dart';
+import '../../features/jobs/domain/pdf_import.dart';
 import '../../features/sources/data/api_sources_repository.dart';
 import '../../features/sources/domain/sources_repository.dart';
 import '../config/app_config.dart';
@@ -60,12 +62,14 @@ void configureDependencies(
   AppConfig config, {
   KeyValueStore? store,
   LogoPicker? logoPicker,
+  PdfPicker? pdfPicker,
   DataRegistration data = registerApiData,
 }) {
   getIt
     ..registerSingleton<AppConfig>(config)
     ..registerSingleton<KeyValueStore>(store ?? MemoryStore())
-    ..registerSingleton<LogoPicker>(logoPicker ?? DeviceLogoPicker());
+    ..registerSingleton<LogoPicker>(logoPicker ?? DeviceLogoPicker())
+    ..registerSingleton<PdfPicker>(pdfPicker ?? DevicePdfPicker());
   data(getIt);
   getIt
     ..registerLazySingleton<AuthCubit>(() => AuthCubit(getIt()))

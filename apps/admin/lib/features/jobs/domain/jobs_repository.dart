@@ -1,4 +1,5 @@
 import 'job.dart';
+import 'pdf_import.dart';
 import 'reference_data.dart';
 
 /// Jobs as administrators manage them. The API enforces every rule.
@@ -48,4 +49,8 @@ abstract interface class JobsRepository {
 
   /// Undoes [archive], given the job as it was before.
   Future<void> undoArchive(Job original);
+
+  /// Reads a PDF of job ads and adds each job to the review queue, in the
+  /// order of the file. Nothing is published.
+  Future<PdfImportResult> importPdf(PickedPdf pdf);
 }

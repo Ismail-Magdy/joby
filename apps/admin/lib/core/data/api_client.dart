@@ -50,12 +50,27 @@ class ApiClient {
   Future<Map<String, dynamic>> upload(String path, Uint8List bytes) =>
       _json('POST', path, bytes: bytes);
 
+  /// Sends text (a PDF as base64) and waits longer: an AI reads it first.
+  Future<Map<String, dynamic>> uploadText(
+    String path,
+    String text, {
+    Map<String, String>? query,
+  }) => _json(
+    'POST',
+    path,
+    query: query,
+    text: text,
+    wait: const Duration(minutes: 3),
+  );
+
   Future<Map<String, dynamic>> _json(
     String method,
     String path, {
     Map<String, String>? query,
     Object? body,
     Uint8List? bytes,
+    String? text,
+    Duration? wait,
   }) async {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: query);
     final request = http.Request(method, uri);
@@ -67,12 +82,17 @@ class ApiClient {
     } else if (bytes != null) {
       request.headers['Content-Type'] = 'application/octet-stream';
       request.bodyBytes = bytes;
+    } else if (text != null) {
+      request.headers['Content-Type'] = 'text/plain; charset=utf-8';
+      request.body = text;
     }
 
     final http.Response response;
     try {
-      final streamed = await _client.send(request).timeout(timeout);
-      response = await http.Response.fromStream(streamed).timeout(timeout);
+      final streamed = await _client.send(request).timeout(wait ?? timeout);
+      response = await http.Response.fromStream(
+        streamed,
+      ).timeout(wait ?? timeout);
     } on TimeoutException {
       throw const AppFailure(FailureCode.network);
     } on http.ClientException {
@@ -117,7 +137,15 @@ class ApiClient {
       error == 'incomplete'
           ? FailureCode.incompleteJob
           : FailureCode.invalidInput,
-    429 => FailureCode.tooManyAttempts,
+    429 =>
+      error == 'ai_quota'
+          ? FailureCode.aiQuota
+          : FailureCode.tooManyAttempts,
+    502 => error == 'ai_failed' ? FailureCode.aiFailed : FailureCode.server,
+    503 =>
+      error == 'import_unavailable'
+          ? FailureCode.importUnavailable
+          : FailureCode.server,
     _ => FailureCode.server,
   };
 }
