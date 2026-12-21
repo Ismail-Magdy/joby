@@ -6,12 +6,14 @@ import "package:flutter_bloc/flutter_bloc.dart";
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import "package:flutter_screenutil/flutter_screenutil.dart";
 import "package:joby/core/di/dependency_injection.dart";
+import "package:joby/core/errors/error_handler.dart";
 import "package:joby/core/helpers/app_logger.dart";
 import "package:joby/core/helpers/app_observers.dart";
 import "package:joby/core/helpers/constants.dart";
 import "package:joby/core/helpers/shared_prefrences_helper.dart";
 import "package:joby/core/routes/app_router.dart";
 import "package:joby/core/routes/routes.dart";
+import "package:joby/core/services/app_config_service.dart";
 import "package:joby/joby_app.dart";
 import "package:supabase_flutter/supabase_flutter.dart";
 
@@ -63,8 +65,24 @@ void main() async {
 
   // Determine initial route from session state
   String initialRoute = Routes.onBoardingScreen;
+  bool isBannedOnStartup = false;
 
-  final session = Supabase.instance.client.auth.currentSession;
+  var session = Supabase.instance.client.auth.currentSession;
+  if (session != null) {
+    try {
+      await Supabase.instance.client.auth.getUser();
+    } on AuthException catch (e) {
+      if (ErrorHandler.isBannedAuthError(e)) {
+        isBannedOnStartup = true;
+        await Supabase.instance.client.auth.signOut();
+        session = null;
+        initialRoute = Routes.authScreen;
+      }
+    } catch (_) {
+      // Fail open on network error so offline mode still works
+    }
+  }
+
   AppLogger.info(
     "APP",
     "Saved session: ${session != null ? "yes (${session.user.email})" : "no"}",
@@ -146,9 +164,20 @@ void main() async {
     }
   }
 
+  final appConfigResult = await AppConfigService.checkAppConfig(
+    Supabase.instance.client,
+  );
+
   await ScreenUtil.ensureScreenSize();
 
   AppLogger.info("APP", "Initial route: $initialRoute");
 
-  runApp(JobyApp(appRouter: AppRouter(), initialRoute: initialRoute));
+  runApp(
+    JobyApp(
+      appRouter: AppRouter(),
+      initialRoute: initialRoute,
+      appConfigResult: appConfigResult,
+      isBannedOnStartup: isBannedOnStartup,
+    ),
+  );
 }

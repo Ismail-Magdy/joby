@@ -261,6 +261,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       linkedin: _linkedinController.text,
       github: _githubController.text,
       behance: _behanceController.text,
+      previousAvatarUrl: widget.currentUserInfo?.avatarUrl,
+      previousCvUrl: widget.currentUserInfo?.cvUrl,
     );
   }
 
@@ -655,4 +657,3 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 }
-// 620

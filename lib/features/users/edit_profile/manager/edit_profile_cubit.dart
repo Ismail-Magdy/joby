@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:joby/core/di/dependency_injection.dart';
 import 'package:joby/core/helpers/extensions.dart';
+import 'package:joby/core/helpers/storage_cleanup_helper.dart';
 import 'package:joby/features/users/notification/services/local_notification_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../data/repos/edit_profile_repo.dart';
@@ -85,6 +86,8 @@ class EditProfileCubit extends Cubit<EditProfileState> {
     required String linkedin,
     required String github,
     required String behance,
+    String? previousAvatarUrl,
+    String? previousCvUrl,
   }) async {
     emit(EditProfileLoading());
 
@@ -133,6 +136,22 @@ class EditProfileCubit extends Cubit<EditProfileState> {
       );
 
       if (success) {
+        if (finalAvatarUrl != null) {
+          await StorageCleanupHelper.deleteOldFileIfOwned(
+            client: supabaseClient,
+            bucketName: "avatars",
+            oldUrl: previousAvatarUrl,
+            newUrl: finalAvatarUrl,
+          );
+        }
+        if (finalCvUrl != null) {
+          await StorageCleanupHelper.deleteOldFileIfOwned(
+            client: supabaseClient,
+            bucketName: "cvs",
+            oldUrl: previousCvUrl,
+            newUrl: finalCvUrl,
+          );
+        }
         await getIt<LocalNotificationService>().syncUserNotifications();
         emit(EditProfileSuccess());
       } else {

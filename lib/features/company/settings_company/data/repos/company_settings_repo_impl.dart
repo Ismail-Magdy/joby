@@ -4,6 +4,7 @@ import 'package:dartz/dartz.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:joby/core/errors/error_handler.dart';
 import 'package:joby/core/helpers/constants.dart';
+import 'package:joby/core/helpers/storage_cleanup_helper.dart';
 import 'package:joby/features/users/settings_users/data/models/app_rating_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -127,6 +128,15 @@ class CompanySettingsRepoImpl implements CompanySettingsRepo {
           .from(AppConstants.companiesTable)
           .update({'name': trimmedName, 'avatar_url': finalAvatarUrl})
           .eq('id', userId);
+
+      if (newAvatarFile != null) {
+        await StorageCleanupHelper.deleteOldFileIfOwned(
+          client: supabaseClient,
+          bucketName: 'avatars',
+          oldUrl: existingAvatarUrl,
+          newUrl: finalAvatarUrl,
+        );
+      }
 
       final updated = CompanySettingsProfile(
         name: trimmedName,

@@ -57,6 +57,11 @@ class AuthRepoImpl implements AuthRepo {
         return const Left("Sign Up Failed");
       }
     } catch (error, stackTrace) {
+      if (ErrorHandler.isBannedAuthError(error)) {
+        try {
+          await supabaseClient.auth.signOut();
+        } catch (_) {}
+      }
       return Left(ErrorHandler.handleError(error, stackTrace));
     }
   }
@@ -82,6 +87,11 @@ class AuthRepoImpl implements AuthRepo {
         return const Left("Sign In Failed");
       }
     } catch (error, stackTrace) {
+      if (ErrorHandler.isBannedAuthError(error)) {
+        try {
+          await supabaseClient.auth.signOut();
+        } catch (_) {}
+      }
       return Left(ErrorHandler.handleError(error, stackTrace));
     }
   }
@@ -223,6 +233,11 @@ class AuthRepoImpl implements AuthRepo {
       );
     } catch (error, stackTrace) {
       // ErrorHandler logs the full error details.
+      if (ErrorHandler.isBannedAuthError(error)) {
+        try {
+          await supabaseClient.auth.signOut();
+        } catch (_) {}
+      }
       return Left(ErrorHandler.handleError(error, stackTrace));
     }
   }

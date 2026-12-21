@@ -5,8 +5,17 @@ import 'package:joby/core/helpers/app_logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ErrorHandler {
-  /// Converts any given exception into a user friendly string message.
-  /// Every error is also logged (with its real details) to the Debug Console.
+  static bool isBannedAuthError(dynamic error) {
+    if (error is! AuthException) return false;
+    final msg = error.message.toLowerCase();
+    final code = (error.code ?? '').toLowerCase();
+    return msg.contains('banned') ||
+        msg.contains('suspended') ||
+        code == 'user_banned';
+  }
+
+  /// Converts any given exception into a user friendly string message
+  /// Every error is also logged (with its real details) to the Debug Console
   static String handleError(dynamic error, [StackTrace? stackTrace]) {
     _logError(error, stackTrace ?? StackTrace.current);
 
@@ -16,7 +25,11 @@ class ErrorHandler {
 
     // 1. Handle Supabase Auth Exceptions
     if (error is AuthException) {
-      switch (error.message.toLowerCase()) {
+      final msg = error.message.toLowerCase();
+      if (isBannedAuthError(error)) {
+        return "Your account has been suspended by the administrator.";
+      }
+      switch (msg) {
         case "invalid login credentials":
           return "Invalid Email Or Password";
         case "user already registered":

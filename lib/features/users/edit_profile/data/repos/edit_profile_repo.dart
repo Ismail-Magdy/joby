@@ -14,7 +14,8 @@ class EditProfileRepo {
         return null;
       }
 
-      final fileName = '$userId.jpg';
+      final fileName =
+          '${userId}_${DateTime.now().millisecondsSinceEpoch}.jpg';
       final bytes = await file.readAsBytes();
 
       await _supabaseClient.storage
@@ -44,7 +45,8 @@ class EditProfileRepo {
       }
 
       // CV
-      final fileName = "$userId.pdf";
+      final fileName =
+          "${userId}_${DateTime.now().millisecondsSinceEpoch}.pdf";
       final bytes = await file.readAsBytes();
 
       await _supabaseClient.storage

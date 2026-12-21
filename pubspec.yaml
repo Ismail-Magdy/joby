@@ -57,6 +57,7 @@ dependencies:
   http: ^1.2.2
   firebase_core: ^4.7.0
   flutter_cached_pdfview: ^0.4.3
+  package_info_plus: ^8.3.0
 
   # Secure Data
   flutter_secure_storage: ^9.0.0
