@@ -32,6 +32,7 @@ import '../../features/users/user_info/manager/user_info_cubit.dart';
 import '../../features/users/user_info/presentation/screens/user_info_screen.dart';
 import '../../features/users/points/manager/points_cubit.dart';
 import '../../features/users/points/presentation/screens/points_screen.dart';
+import '../../features/users/streak/manager/streak_cubit.dart';
 import '../../features/users/games/manager/games_cubit.dart';
 import '../../features/users/games/presentation/screens/games_hub_screen.dart';
 import '../../features/users/games/presentation/screens/spin_wheel_game_screen.dart';
@@ -117,6 +118,9 @@ class AppRouter {
               ),
               BlocProvider<PointsCubit>(
                 create: (context) => getIt<PointsCubit>(),
+              ),
+              BlocProvider<StreakCubit>(
+                create: (context) => getIt<StreakCubit>(),
               ),
               BlocProvider<ProfileViewsCubit>(
                 create: (context) => getIt<ProfileViewsCubit>(),

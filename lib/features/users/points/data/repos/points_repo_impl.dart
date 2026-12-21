@@ -35,6 +35,12 @@ class PointsRepoImpl implements PointsRepo {
         params: {'p_local_date': localDate},
       );
       if (response == true) {
+        try {
+          await supabaseClient.rpc(
+            'record_daily_activity',
+            params: {'p_points': 10},
+          );
+        } catch (_) {}
         await fetchTotalPoints();
       }
       return Right(response);
@@ -64,6 +70,15 @@ class PointsRepoImpl implements PointsRepo {
           .from("seekers")
           .update({"total_points": newTotalPoints})
           .eq("id", userId);
+
+      if (pointsToAdd > 0) {
+        try {
+          await supabaseClient.rpc(
+            'record_daily_activity',
+            params: {'p_points': pointsToAdd},
+          );
+        } catch (_) {}
+      }
 
       updatePointsCache(newTotalPoints);
       return Right(newTotalPoints);

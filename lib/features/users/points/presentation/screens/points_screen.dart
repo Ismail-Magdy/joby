@@ -1,16 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:ionicons/ionicons.dart';
 import 'package:joby/core/helpers/spacing.dart';
 import 'package:joby/core/themes/app_colors.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:joby/core/widgets/app_skeletonizer.dart';
+import 'package:joby/features/users/streak/data/models/daily_activity_model.dart';
+import 'package:joby/features/users/streak/manager/streak_cubit.dart';
+import 'package:joby/features/users/streak/manager/streak_state.dart';
+import 'package:joby/features/users/streak/presentation/widgets/streak_heatmap_card.dart';
 import 'package:joby/features/users/home/manager/user_home_cubit.dart';
 import 'package:joby/features/users/home/manager/user_home_state.dart';
 import '../widgets/points_benefit_card.dart';
 
-class PointsScreen extends StatelessWidget {
+class PointsScreen extends StatefulWidget {
   const PointsScreen({super.key});
+
+  @override
+  State<PointsScreen> createState() => _PointsScreenState();
+}
+
+class _PointsScreenState extends State<PointsScreen> {
+  final GlobalKey _heatmapKey = GlobalKey();
+
+  void _scrollToHeatmap() {
+    final ctx = _heatmapKey.currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +50,7 @@ class PointsScreen extends StatelessWidget {
               //
               SliverAppBar(
                 automaticallyImplyLeading: false,
-                expandedHeight: 200.h,
+                expandedHeight: 225.h,
                 pinned: true,
                 elevation: 0,
                 backgroundColor: AppColors.primaryColor,
@@ -71,7 +94,7 @@ class PointsScreen extends StatelessWidget {
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 20.sp,
-                                fontWeight: .bold,
+                                fontWeight: FontWeight.bold,
                                 fontFamily: "BrunoAceSC",
                               ),
                             ),
@@ -153,24 +176,64 @@ class PointsScreen extends StatelessWidget {
                                   },
                                 ),
                                 //
-                                verticalSpace(15),
+                                verticalSpace(12),
                                 //
-                                Container(
-                                  padding: .symmetric(
-                                    horizontal: 16.w,
-                                    vertical: 6.h,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.2),
-                                    borderRadius: .circular(20.r),
-                                  ),
-                                  child: Text(
-                                    "Keep Checking in To Level Up",
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 14.sp,
+                                Wrap(
+                                  alignment: .center,
+                                  spacing: 8.w,
+                                  runSpacing: 8.h,
+                                  children: [
+                                    Container(
+                                      padding: .symmetric(
+                                        horizontal: 16.w,
+                                        vertical: 6.h,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.2,
+                                        ),
+                                        borderRadius: .circular(20.r),
+                                      ),
+                                      child: Text(
+                                        "Keep Checking in To Level Up",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 13.sp,
+                                        ),
+                                      ),
                                     ),
-                                  ),
+                                    BlocBuilder<StreakCubit, StreakState>(
+                                      builder: (context, streakState) {
+                                        final streakDays =
+                                            streakState is StreakLoaded
+                                            ? streakState.stats.currentStreak
+                                            : 0;
+                                        return GestureDetector(
+                                          onTap: _scrollToHeatmap,
+                                          child: Container(
+                                            padding: .symmetric(
+                                              horizontal: 12.w,
+                                              vertical: 6.h,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius: .circular(20.r),
+                                            ),
+                                            child: Text(
+                                              streakDays == 1
+                                                  ? "1 day"
+                                                  : "$streakDays days",
+                                              style: TextStyle(
+                                                color: AppColors.primaryColor,
+                                                fontSize: 12.5.sp,
+                                                fontWeight: .bold,
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ],
                                 ),
                                 //
                               ],
@@ -229,6 +292,39 @@ class PointsScreen extends StatelessWidget {
                       icon: Ionicons.sparklesOutline,
                     ),
                     //
+                    verticalSpace(24),
+                    //
+                    Text(
+                      "Activity Streak",
+                      style: TextStyle(
+                        fontSize: 20.sp,
+                        fontWeight: .bold,
+                        color: Colors.black87,
+                        fontFamily: "BrunoAceSC",
+                      ),
+                    ),
+                    //
+                    verticalSpace(14),
+                    //
+                    Container(
+                      key: _heatmapKey,
+                      child: BlocBuilder<StreakCubit, StreakState>(
+                        builder: (context, streakState) {
+                          final isLoading =
+                              streakState is StreakLoading ||
+                              streakState is StreakInitial;
+                          final stats = streakState is StreakLoaded
+                              ? streakState.stats
+                              : const StreakStats();
+
+                          return AppSkeletonizer(
+                            enabled: isLoading,
+                            child: StreakHeatmapCard(stats: stats),
+                          );
+                        },
+                      ),
+                    ),
+                    //
                     verticalSpace(90),
                     //
                   ]),
@@ -242,4 +338,3 @@ class PointsScreen extends StatelessWidget {
     );
   }
 }
-// 260

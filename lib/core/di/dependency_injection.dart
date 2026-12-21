@@ -27,6 +27,9 @@ import '../../features/users/user_info/manager/user_info_cubit.dart';
 import '../../features/users/points/data/repos/points_repo.dart';
 import '../../features/users/points/data/repos/points_repo_impl.dart';
 import '../../features/users/points/manager/points_cubit.dart';
+import '../../features/users/streak/data/repos/streak_repo.dart';
+import '../../features/users/streak/data/repos/streak_repo_impl.dart';
+import '../../features/users/streak/manager/streak_cubit.dart';
 import '../../features/users/games/data/repos/games_repo.dart';
 import '../../features/users/games/data/repos/games_repo_impl.dart';
 import '../../features/users/games/manager/games_cubit.dart';
@@ -131,6 +134,18 @@ Future<void> initGetIt() async {
       pointsRepo: getIt<PointsRepo>(),
       sharedPrefs: getIt<SharedPreferences>(),
     ),
+  );
+
+  /// Streak Feature
+  getIt.registerLazySingleton<StreakRepo>(
+    () => StreakRepoImpl(
+      supabaseClient: getIt<SupabaseClient>(),
+      sharedPrefs: getIt<SharedPreferences>(),
+      pointsRepo: getIt<PointsRepo>(),
+    ),
+  );
+  getIt.registerFactory<StreakCubit>(
+    () => StreakCubit(streakRepo: getIt<StreakRepo>()),
   );
 
   /// Games Feature
