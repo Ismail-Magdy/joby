@@ -8,6 +8,7 @@ import "package:joby/features/users/robot/widgets/companion_stage.dart";
 import "package:joby/features/users/home/presentation/screens/user_home_screen.dart";
 import "package:joby/features/users/notification/services/local_notification_service.dart";
 import "package:joby/features/users/points/presentation/screens/points_screen.dart";
+import "package:joby/features/users/streak/manager/streak_cubit.dart";
 import "package:joby/features/users/profile_views/manager/profile_views_cubit.dart";
 import "package:joby/features/users/settings_users/presentation/screens/settings_users_screen.dart.dart";
 import "package:joby/features/users/store/manager/store_cubit.dart";
@@ -32,6 +33,7 @@ class _UserRootScreenState extends State<UserRootScreen> {
       requestPermissionIfNeeded: true,
     );
     context.read<ProfileViewsCubit>().fetchViews();
+    context.read<StreakCubit>().loadStreak(recordOpen: true);
   }
 
   void _onTabSelected(int index) {
